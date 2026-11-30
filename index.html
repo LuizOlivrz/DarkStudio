@@ -15,10 +15,25 @@
     document.head.appendChild(stylesheet);
   </script>
   <style>
-    html.ds-boot, html.ds-boot body { background: #000 !important; }
-    html.ds-boot #Website-Container { opacity: 0 !important; visibility: hidden !important; }
-    html #Website-Container { transition: opacity 1.2s cubic-bezier(.22, 1, .36, 1) !important; }
-    @media (prefers-reduced-motion: reduce) { html #Website-Container { transition: none !important; } }
+    html.ds-boot,
+    html.ds-boot body {
+      background: #000 !important;
+    }
+
+    html.ds-boot #Website-Container {
+      opacity: 0 !important;
+      visibility: hidden !important;
+    }
+
+    html #Website-Container {
+      transition: opacity 1.2s cubic-bezier(.22, 1, .36, 1) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html #Website-Container {
+        transition: none !important;
+      }
+    }
   </style>
   <script src="Extras/Code/language-init.js"></script>
   <!-- ====== BASIC META / METADADOS BÁSICOS ====== -->
@@ -30,7 +45,7 @@
   <meta name="google-site-verification" content="-sB3DJOfvAJQBVoavPb6dxxWae8Bs2Q5q8P1Czt67wM" />
   <meta name="description" content="As melhores coisas acontecem no escuro..." data-i18n-content="siteDescription" />
   <meta name="keywords" content="DarkStudio, Editor, DS" />
-  <meta name="author" content="Luiz.Olivrz" />
+  <meta name="author" content="LuizOlivrz" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://darkstudio-code.netlify.app/">
 
@@ -70,166 +85,176 @@
       </div>
       <div id="binary-file-state" role="status" aria-live="polite" hidden>
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" version="1.1" aria-hidden="true" focusable="false">
-          <path d="M13.299,3.1477 L21.933,18.1022 C22.5103,19.1022 21.7887,20.3522 20.634,20.3522 L3.36601,20.3522 C2.21131,20.3522 1.48962,19.1022 2.06697,18.1022 L10.7009,3.14771 C11.2783,2.14771 12.7217,2.1477 13.299,3.1477 Z M12,15 C11.4477,15 11,15.4477 11,16 C11,16.5523 11.4477,17 12,17 C12.5523,17 13,16.5523 13,16 C13,15.4477 12.5523,15 12,15 Z M12,8 C11.48715,8 11.0644908,8.38604429 11.0067275,8.88337975 L11,9 L11,13 C11,13.5523 11.4477,14 12,14 C12.51285,14 12.9355092,13.613973 12.9932725,13.1166239 L13,13 L13,9 C13,8.44772 12.5523,8 12,8 Z" fill="#09244B" fill-rule="nonzero"/>
+          <path
+            d="M13.299,3.1477 L21.933,18.1022 C22.5103,19.1022 21.7887,20.3522 20.634,20.3522 L3.36601,20.3522 C2.21131,20.3522 1.48962,19.1022 2.06697,18.1022 L10.7009,3.14771 C11.2783,2.14771 12.7217,2.1477 13.299,3.1477 Z M12,15 C11.4477,15 11,15.4477 11,16 C11,16.5523 11.4477,17 12,17 C12.5523,17 13,16.5523 13,16 C13,15.4477 12.5523,15 12,15 Z M12,8 C11.48715,8 11.0644908,8.38604429 11.0067275,8.88337975 L11,9 L11,13 C11,13.5523 11.4477,14 12,14 C12.51285,14 12.9355092,13.613973 12.9932725,13.1166239 L13,13 L13,9 C13,8.44772 12.5523,8 12,8 Z"
+            fill="#09244B" fill-rule="nonzero" />
         </svg>
         <p>O arquivo selecionado tem conteúdo binario</p>
       </div>
       <div id="debugger-unsupported-overlay" role="status" aria-live="polite" hidden>
         <p data-i18n="debuggerUnsupportedLanguage">We don’t have a debugger for this language yet</p>
       </div>
-<!-- ====== SETTINGS PANEL / PAINEL DE CONFIGURAÇÕES ====== -->
-    <div id="config" hidden>
-      <h1 data-i18n="settings">Settings</h1>
-      <p class="settings-intro" data-i18n="settingsDescription">Personalize a aparência, o comportamento e as ferramentas do DarkStudio.</p>
-      <a class="brand" href="help/index.html">Página de ajuda</a>
+      <!-- ====== SETTINGS PANEL / PAINEL DE CONFIGURAÇÕES ====== -->
+      <div id="config" hidden>
+        <h1 data-i18n="settings">Settings</h1>
+        <p class="settings-intro" data-i18n="settingsDescription">Personalize a aparência, o comportamento e as
+          ferramentas do DarkStudio.</p>
+        <a class="brand" href="help/index.html">Página de ajuda</a>
 
-      <details class="settings-tree" open>
-        <summary data-i18n="generalSettings">Preferences</summary>
-        <label for="language-select" data-i18n="languageLabel">Site language:</label>
-        <select id="language-select" title="Select language" data-i18n-title="languageTitle">
-          <option value="en-US">English</option>
-          <option value="pt-BR">Português (Brasil)</option>
-          <option value="ru">Русский</option>
-        </select>
-        <h3 data-i18n="editorTheme">Editor theme:</h3>
-        <select id="theme-select" title="Select Theme" data-i18n-title="themeTitle">
-          <option value="dark" data-i18n="themeDark">Dark</option>
-          <option value="light" data-i18n="themeLight">Light</option>
-          <option value="solarized-dark" data-i18n="themeSolarizedDark">Solarized Dark</option>
-          <option value="solarized-light" data-i18n="themeSolarizedLight">Solarized Light</option>
-          <option value="auto" data-i18n="themeAutomatic">Automatic</option>
-        </select>
-        <div id="seasonal-theme-option">
-          <label for="auto-fest-checkbox">
-            <input type="checkbox" id="auto-fest-checkbox" checked />
-            <span data-i18n="autoTheme">Automatically change theme based on holidays.</span>
-          </label>
-        </div>
-      </details>
-
-      <details class="settings-tree">
-        <summary data-i18n="appearanceSettings">Appearance</summary>
-        <div id="wallpaper-colors-option">
-          <label for="wallpaper-colors-checkbox">
-            <input type="checkbox" id="wallpaper-colors-checkbox" />
-            <span data-i18n="wallpaperColors">Use dynamic colors from the background image.</span>
-          </label>
-          <p id="wallpaper-colors-status" role="status" aria-live="polite" hidden></p>
-        </div>
-        <div id="custom-color-settings">
-          <h3 data-i18n="borderColor">Border color</h3>
-          <label for="border-color-input" data-i18n="borderColorLabel">Border color for accent elements:</label>
-          <input type="color" id="border-color-input" value="#5d00ff" />
-          <button type="button" id="reset-border-color" data-i18n="reset">Reset</button>
-          <h3 data-i18n="accentColor">Accent color</h3>
-          <label for="accent-color-input" data-i18n="accentColorLabel">Text accent color:</label>
-          <input type="color" id="accent-color-input" value="#5d00ff" />
-          <button type="button" id="reset-accent-color" data-i18n="reset">Reset</button>
-        </div>
-        <h3 data-i18n="backgroundSettings">Background</h3>
-        <label for="bg-image-checkbox">
-          <input type="checkbox" id="bg-image-checkbox" />
-          <span data-i18n="enableBackground">Enable background image.</span>
-        </label>
-        <label for="bg-image-file" data-i18n="chooseImage">Choose image:</label>
-        <input type="file" id="bg-image-file" accept="image/*" />
-        <label for="bg-blur-range">
-          <span data-i18n="backgroundBlur">Background blur:</span>
-          <span id="bg-blur-value">6</span>px
-        </label>
-        <input type="range" id="bg-blur-range" min="0" max="20" value="6" />
-        <h3 data-i18n="interfaceSettings">Interface</h3>
-        <label id="mini-player-enabled-option" for="mini-player-enabled-checkbox">
-          <input type="checkbox" id="mini-player-enabled-checkbox" checked />
-          <span data-i18n="enableMiniPlayers">Ativar mini-players de mídia</span>
-        </label>
-        <label id="system-now-playing-option" for="system-now-playing-checkbox">
-          <input type="checkbox" id="system-now-playing-checkbox" />
-          <span data-i18n="systemNowPlaying">Monitorar mídia em reprodução no sistema</span>
-        </label>
-        <h3 data-i18n="workspaceCleanupSettings">Workspace</h3>
-        <label for="empty-file-auto-delete-checkbox">
-          <input type="checkbox" id="empty-file-auto-delete-checkbox" />
-          <span data-i18n="emptyFileAutoDelete">Excluir automaticamente arquivos vazios</span>
-        </label>
-        <label id="show-ghost-files-option" for="show-ghost-files-checkbox">
-          <input type="checkbox" id="show-ghost-files-checkbox" />
-          <span>Mostrar arquivos ocultos e ignorados no workspace</span>
-        </label>
-        <label for="empty-file-auto-delete-minutes" data-i18n="emptyFileAutoDeleteTime">Tempo até a exclusão (minutos):</label>
-        <input type="number" id="empty-file-auto-delete-minutes" min="3.1" step="0.1" value="15" disabled />
-        <p data-i18n="emptyFileAutoDeleteHint">O tempo deve ser maior que 3 minutos. A opção vem desativada por padrão.</p>
-        <h3 data-i18n="signature">Signature</h3>
-        <label for="signature-input" data-i18n="signatureLabel">Your signature (max 22 chars):</label>
-        <input type="text" id="signature-input" value="LUIZzz" maxlength="22" />
-        <button type="button" id="reset-signature" data-i18n="reset">Reset</button>
-      </details>
-
-      <details class="settings-tree">
-        <summary data-i18n="aiHeading">AI (NightCoder)</summary>
-        <button id="clearIAChat" data-action="clear-ai-chat" data-i18n="deleteAIChat">Delete AI Chat</button>
-        <h3 data-i18n="editAIPrompt">Edit AI Prompt</h3>
-        <textarea id="system-prompt-editor" placeholder="NightCoder system behavior..."
-          data-i18n-placeholder="aiPromptPlaceholder"></textarea>
-        <button data-action="save-ai-prompt" data-i18n="saveAIBehavior">Save AI Behavior</button>
-        <button data-action="reset-ai-prompt" data-i18n="resetAIBehavior">Reset AI Behavior</button>
-      </details>
-
-      <details class="settings-tree">
-        <summary data-i18n="extras">Advanced</summary>
-        <label for="dev-mode-checkbox">
-          <input type="checkbox" id="dev-mode-checkbox" />
-          <span data-i18n="debugMode">Debug mode (shows additional information).</span>
-        </label>
-      </details>
-
-      <div class="settings-social-footer">
-        <div id="social-medias">
-          <a href="http://github.com/LuizOlivrz">
-            <img src="Extras/Assets/github-mark-white.svg" alt="GitHub" width="32" height="32" />
-          </a>
-          <a href="https://discord.gg/6bByN2QDZ4">
-            <svg width="800px" height="800px" viewBox="0 -28.5 256 256" version="1.1" xmlns="http://www.w3.org/2000/svg"
-              xmlns:xlink="http://www.w3.org/1999/xlink" preserveAspectRatio="xMidYMid">
-              <g>
-                <path
-                  d="M216.856339,16.5966031 C200.285002,8.84328665 182.566144,3.2084988 164.041564,0 C161.766523,4.11318106 159.108624,9.64549908 157.276099,14.0464379 C137.583995,11.0849896 118.072967,11.0849896 98.7430163,14.0464379 C96.9108417,9.64549908 94.192189 4.11318106 91.897189,0 C73.3526068,3.2084988 55.6133949,8.86399117 39.0420583,16.6376612 C5.61752293,67.146514 -3.4433191,116.400813 1.08711069,164.955721 C23.2560196,181.510915 44.7403634,191.567697 65.8621325,198.148576 C71.0772151,190.971335 75.7283628,183.341335 79.7352139,175.300261 C72.104019,172.400575 64.7949724,168.822202 57.8887866,164.667963 C59.720961,163.310589 61.513130,161.891452 63.244589,160.431257 C105.36741,180.133187 151.134928,180.133187 192.754523,160.431257 C194.506336,161.891452 196.298154,163.310589 198.110326,164.667963 C191.183787,168.842556 183.854737,172.420929 176.223542,175.320965 C180.230393,183.341335 184.861538,190.991831 190.096624,198.16893 C211.238746,191.588051 232.743023,181.531619 254.911949,164.955721 C260.227747,108.668201 245.831087,59.8662432 216.856339,16.5966031 Z M85.4738752,135.09489 C72.8290281,135.09489 62.4592217,123.290155 62.4592217,108.914901 C62.4592217,94.5396472 72.607595,82.7145587 85.4738752,82.7145587 C98.3405064,82.7145587 108.709962,94.5189427 108.488529,108.914901 C108.508531,123.290155 98.3405064,135.09489 85.4738752,135.09489 Z M170.525237,135.09489 C157.88039,135.09489 147.510584,123.290155 147.510584,108.914901 C147.510584,94.5396472 157.658606,82.7145587 170.525237,82.7145587 C183.391518,82.7145587 193.761324,94.5189427 193.539891,108.914901 C193.539891,123.290155 183.391518,135.09489 170.525237,135.09489 Z"
-                  fill="#5865F2" fill-rule="nonzero"></path>
-              </g>
-            </svg>
-          </a>
-        </div>
-        <hr class="donation-separator" aria-hidden="true" />
-        <button id="creator-donation-button" type="button">Doações para o criador (LuizOlivrz)</button>
-        <dialog id="creator-donation-dialog" aria-labelledby="creator-donation-title">
-          <div class="donation-dialog-content">
-            <button id="creator-donation-close" class="donation-dialog-close" type="button" aria-label="Fechar">×</button>
-            <h2 id="creator-donation-title">Doações para o criador</h2>
-            <p>Ajude a apoiar o desenvolvimento do DarkStudio via Pix.</p>
-            <label for="creator-pix-code">Pix Copia e Cola</label>
-            <textarea id="creator-pix-code" readonly spellcheck="false">00020126830014BR.GOV.BCB.PIX0136ac649743-2477-4b5a-a1bd-66527c657f560221Criador Do DarkStudio5204000053039865802BR5925Luiz Eduardo Ribeiro de O6009SAO PAULO62140510nV4ve7K7fI63042B42</textarea>
-            <button id="creator-pix-copy" type="button">Copiar código Pix</button>
-            <p id="creator-pix-status" role="status" aria-live="polite"></p>
+        <details class="settings-tree" open>
+          <summary data-i18n="generalSettings">Preferences</summary>
+          <label for="language-select" data-i18n="languageLabel">Site language:</label>
+          <select id="language-select" title="Select language" data-i18n-title="languageTitle">
+            <option value="en-US">English</option>
+            <option value="pt-BR">Português (Brasil)</option>
+            <option value="ru">Русский</option>
+          </select>
+          <h3 data-i18n="editorTheme">Editor theme:</h3>
+          <select id="theme-select" title="Select Theme" data-i18n-title="themeTitle">
+            <option value="dark" data-i18n="themeDark">Dark</option>
+            <option value="light" data-i18n="themeLight">Light</option>
+            <option value="solarized-dark" data-i18n="themeSolarizedDark">Solarized Dark</option>
+            <option value="solarized-light" data-i18n="themeSolarizedLight">Solarized Light</option>
+            <option value="auto" data-i18n="themeAutomatic">Automatic</option>
+          </select>
+          <div id="seasonal-theme-option">
+            <label for="auto-fest-checkbox">
+              <input type="checkbox" id="auto-fest-checkbox" checked />
+              <span data-i18n="autoTheme">Automatically change theme based on holidays.</span>
+            </label>
           </div>
-        </dialog>
-        <div id="app-version" aria-label="DarkStudio version">Versão</div>
-      </div>
-    </div>
+        </details>
 
-    <section id="extensions-panel" aria-labelledby="extensions-heading" hidden>
-      <h1 id="extensions-heading" data-i18n="extensions">Extensions</h1>
-      <p data-i18n="extensionsIntro">Install isolated extensions that can inspect and customize the DarkStudio
-        interface, without access to editor contents.</p>
-      <button id="extensions-import-button" type="button" data-i18n="installExtension">Install extension file</button>
-      <button id="extensions-import-folder-button" type="button" data-i18n="installExtensionFolder">Install extension folder</button>
-      <button id="extensions-panic-button" type="button" aria-pressed="false">Desativar todas as extensões</button>
-      <input id="extensions-file-input" type="file" accept=".dsx.json,application/json,.json" hidden />
-      <input id="extensions-folder-input" type="file" webkitdirectory directory multiple hidden aria-label="Select extension folder" />
-      <p id="extensions-empty" data-i18n="noExtensions">No extensions installed.</p>
-      <div id="extensions-list" aria-live="polite"></div>
-      <a href="Extras/Extensions/API.md" target="_blank" rel="noopener" data-i18n="extensionsDocs">Extension API and
-        commands</a>
-    </section>
+        <details class="settings-tree">
+          <summary data-i18n="appearanceSettings">Appearance</summary>
+          <div id="wallpaper-colors-option">
+            <label for="wallpaper-colors-checkbox">
+              <input type="checkbox" id="wallpaper-colors-checkbox" />
+              <span data-i18n="wallpaperColors">Use dynamic colors from the background image.</span>
+            </label>
+            <p id="wallpaper-colors-status" role="status" aria-live="polite" hidden></p>
+          </div>
+          <div id="custom-color-settings">
+            <h3 data-i18n="borderColor">Border color</h3>
+            <label for="border-color-input" data-i18n="borderColorLabel">Border color for accent elements:</label>
+            <input type="color" id="border-color-input" value="#5d00ff" />
+            <button type="button" id="reset-border-color" data-i18n="reset">Reset</button>
+            <h3 data-i18n="accentColor">Accent color</h3>
+            <label for="accent-color-input" data-i18n="accentColorLabel">Text accent color:</label>
+            <input type="color" id="accent-color-input" value="#5d00ff" />
+            <button type="button" id="reset-accent-color" data-i18n="reset">Reset</button>
+          </div>
+          <h3 data-i18n="backgroundSettings">Background</h3>
+          <label for="bg-image-checkbox">
+            <input type="checkbox" id="bg-image-checkbox" />
+            <span data-i18n="enableBackground">Enable background image.</span>
+          </label>
+          <label for="bg-image-file" data-i18n="chooseImage">Choose image:</label>
+          <input type="file" id="bg-image-file" accept="image/*" />
+          <label for="bg-blur-range">
+            <span data-i18n="backgroundBlur">Background blur:</span>
+            <span id="bg-blur-value">6</span>px
+          </label>
+          <input type="range" id="bg-blur-range" min="0" max="20" value="6" />
+          <h3 data-i18n="interfaceSettings">Interface</h3>
+          <label id="mini-player-enabled-option" for="mini-player-enabled-checkbox">
+            <input type="checkbox" id="mini-player-enabled-checkbox" checked />
+            <span data-i18n="enableMiniPlayers">Ativar mini-players de mídia</span>
+          </label>
+          <label id="system-now-playing-option" for="system-now-playing-checkbox">
+            <input type="checkbox" id="system-now-playing-checkbox" />
+            <span data-i18n="systemNowPlaying">Monitorar mídia em reprodução no sistema</span>
+          </label>
+          <h3 data-i18n="workspaceCleanupSettings">Workspace</h3>
+          <label for="empty-file-auto-delete-checkbox">
+            <input type="checkbox" id="empty-file-auto-delete-checkbox" />
+            <span data-i18n="emptyFileAutoDelete">Excluir automaticamente arquivos vazios</span>
+          </label>
+          <label id="show-ghost-files-option" for="show-ghost-files-checkbox">
+            <input type="checkbox" id="show-ghost-files-checkbox" />
+            <span>Mostrar arquivos ocultos e ignorados no workspace</span>
+          </label>
+          <label for="empty-file-auto-delete-minutes" data-i18n="emptyFileAutoDeleteTime">Tempo até a exclusão
+            (minutos):</label>
+          <input type="number" id="empty-file-auto-delete-minutes" min="3.1" step="0.1" value="15" disabled />
+          <p data-i18n="emptyFileAutoDeleteHint">O tempo deve ser maior que 3 minutos. A opção vem desativada por
+            padrão.</p>
+          <h3 data-i18n="signature">Signature</h3>
+          <label for="signature-input" data-i18n="signatureLabel">Your signature (max 22 chars):</label>
+          <input type="text" id="signature-input" value="LUIZzz" maxlength="22" />
+          <button type="button" id="reset-signature" data-i18n="reset">Reset</button>
+        </details>
+
+        <details class="settings-tree">
+          <summary data-i18n="aiHeading">AI (NightCoder)</summary>
+          <button id="clearIAChat" data-action="clear-ai-chat" data-i18n="deleteAIChat">Delete AI Chat</button>
+          <h3 data-i18n="editAIPrompt">Edit AI Prompt</h3>
+          <textarea id="system-prompt-editor" placeholder="NightCoder system behavior..."
+            data-i18n-placeholder="aiPromptPlaceholder"></textarea>
+          <button data-action="save-ai-prompt" data-i18n="saveAIBehavior">Save AI Behavior</button>
+          <button data-action="reset-ai-prompt" data-i18n="resetAIBehavior">Reset AI Behavior</button>
+        </details>
+
+        <details class="settings-tree">
+          <summary data-i18n="extras">Advanced</summary>
+          <label for="dev-mode-checkbox">
+            <input type="checkbox" id="dev-mode-checkbox" />
+            <span data-i18n="debugMode">Debug mode (shows additional information).</span>
+          </label>
+        </details>
+
+        <div class="settings-social-footer">
+          <div id="social-medias">
+            <a href="http://github.com/LuizOlivrz">
+              <img src="Extras/Assets/github-mark-white.svg" alt="GitHub" width="32" height="32" />
+            </a>
+            <a href="https://discord.gg/6bByN2QDZ4">
+              <svg width="800px" height="800px" viewBox="0 -28.5 256 256" version="1.1"
+                xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+                preserveAspectRatio="xMidYMid">
+                <g>
+                  <path
+                    d="M216.856339,16.5966031 C200.285002,8.84328665 182.566144,3.2084988 164.041564,0 C161.766523,4.11318106 159.108624,9.64549908 157.276099,14.0464379 C137.583995,11.0849896 118.072967,11.0849896 98.7430163,14.0464379 C96.9108417,9.64549908 94.192189 4.11318106 91.897189,0 C73.3526068,3.2084988 55.6133949,8.86399117 39.0420583,16.6376612 C5.61752293,67.146514 -3.4433191,116.400813 1.08711069,164.955721 C23.2560196,181.510915 44.7403634,191.567697 65.8621325,198.148576 C71.0772151,190.971335 75.7283628,183.341335 79.7352139,175.300261 C72.104019,172.400575 64.7949724,168.822202 57.8887866,164.667963 C59.720961,163.310589 61.513130,161.891452 63.244589,160.431257 C105.36741,180.133187 151.134928,180.133187 192.754523,160.431257 C194.506336,161.891452 196.298154,163.310589 198.110326,164.667963 C191.183787,168.842556 183.854737,172.420929 176.223542,175.320965 C180.230393,183.341335 184.861538,190.991831 190.096624,198.16893 C211.238746,191.588051 232.743023,181.531619 254.911949,164.955721 C260.227747,108.668201 245.831087,59.8662432 216.856339,16.5966031 Z M85.4738752,135.09489 C72.8290281,135.09489 62.4592217,123.290155 62.4592217,108.914901 C62.4592217,94.5396472 72.607595,82.7145587 85.4738752,82.7145587 C98.3405064,82.7145587 108.709962,94.5189427 108.488529,108.914901 C108.508531,123.290155 98.3405064,135.09489 85.4738752,135.09489 Z M170.525237,135.09489 C157.88039,135.09489 147.510584,123.290155 147.510584,108.914901 C147.510584,94.5396472 157.658606,82.7145587 170.525237,82.7145587 C183.391518,82.7145587 193.761324,94.5189427 193.539891,108.914901 C193.539891,123.290155 183.391518,135.09489 170.525237,135.09489 Z"
+                    fill="#5865F2" fill-rule="nonzero"></path>
+                </g>
+              </svg>
+            </a>
+          </div>
+          <hr class="donation-separator" aria-hidden="true" />
+          <button id="creator-donation-button" type="button">Doações para o criador (LuizOlivrz)</button>
+          <dialog id="creator-donation-dialog" aria-labelledby="creator-donation-title">
+            <div class="donation-dialog-content">
+              <button id="creator-donation-close" class="donation-dialog-close" type="button"
+                aria-label="Fechar">×</button>
+              <h2 id="creator-donation-title">Doações para o criador</h2>
+              <p>Ajude a apoiar o desenvolvimento do DarkStudio via Pix.</p>
+              <label for="creator-pix-code">Pix Copia e Cola</label>
+              <textarea id="creator-pix-code" readonly
+                spellcheck="false">00020126830014BR.GOV.BCB.PIX0136ac649743-2477-4b5a-a1bd-66527c657f560221Criador Do DarkStudio5204000053039865802BR5925Luiz Eduardo Ribeiro de O6009SAO PAULO62140510nV4ve7K7fI63042B42</textarea>
+              <button id="creator-pix-copy" type="button">Copiar código Pix</button>
+              <p id="creator-pix-status" role="status" aria-live="polite"></p>
+            </div>
+          </dialog>
+          <div id="app-version" aria-label="DarkStudio version">Versão</div>
+        </div>
+      </div>
+
+      <section id="extensions-panel" aria-labelledby="extensions-heading" hidden>
+        <h1 id="extensions-heading" data-i18n="extensions">Extensions</h1>
+        <p data-i18n="extensionsIntro">Install isolated extensions that can inspect and customize the DarkStudio
+          interface, without access to editor contents.</p>
+        <button id="extensions-import-button" type="button" data-i18n="installExtension">Install extension file</button>
+        <button id="extensions-import-folder-button" type="button" data-i18n="installExtensionFolder">Install extension
+          folder</button>
+        <button id="extensions-panic-button" type="button" aria-pressed="false">Desativar todas as extensões</button>
+        <input id="extensions-file-input" type="file" accept=".dsx.json,application/json,.json" hidden />
+        <input id="extensions-folder-input" type="file" webkitdirectory directory multiple hidden
+          aria-label="Select extension folder" />
+        <p id="extensions-empty" data-i18n="noExtensions">No extensions installed.</p>
+        <div id="extensions-list" aria-live="polite"></div>
+        <a href="Extras/Extensions/API.md" target="_blank" rel="noopener" data-i18n="extensionsDocs">Extension API and
+          commands</a>
+      </section>
     </div>
 
     <div id="executor-panel">
@@ -259,33 +284,42 @@
     <!-- Atalhos laterais para as ferramentas do espaço de trabalho. -->
     <nav id="workspace-launcher-rail" aria-label="Ferramentas do espaço de trabalho">
       <button id="file-gutter-icon" class="workspace-launcher is-active" type="button" draggable="true"
-        aria-label="File Station" data-i18n-aria-label="fileStation" aria-pressed="true" title="File Station" data-i18n-title="fileStation">
-        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" focusable="false" aria-hidden="true">
-          <path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6M13 3v5a1 1 0 0 0 1 1h5M13 3l6 6M19 13v-4M8 13h4M8 17h2M16.5 13.5l4-4a2.121 2.121 0 0 1 3 3l-4 4-4 1z"
+        aria-label="File Station" data-i18n-aria-label="fileStation" aria-pressed="true" title="File Station"
+        data-i18n-title="fileStation">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" focusable="false"
+          aria-hidden="true">
+          <path
+            d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6M13 3v5a1 1 0 0 0 1 1h5M13 3l6 6M19 13v-4M8 13h4M8 17h2M16.5 13.5l4-4a2.121 2.121 0 0 1 3 3l-4 4-4 1z"
             stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
       <button id="workspace-map-launcher" class="workspace-launcher" type="button" draggable="true"
         aria-label="Mapa do Workspace" aria-pressed="false" title="Mapa do Workspace">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" focusable="false" aria-hidden="true">
-          <path d="M9 20L3 17V4L9 7M9 20L15 17M9 20V7M15 17L21 20V7L15 4M15 17V4M9 7L15 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M9 20L3 17V4L9 7M9 20L15 17M9 20V7M15 17L21 20V7L15 4M15 17V4M9 7L15 4" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
-      <button id="debugger-launcher" class="workspace-launcher" type="button" draggable="true"
-        aria-label="Depuração" data-i18n-aria-label="debuggerHeading" aria-pressed="false" title="Depuração" data-i18n-title="debuggerHeading">
+      <button id="debugger-launcher" class="workspace-launcher" type="button" draggable="true" aria-label="Depuração"
+        data-i18n-aria-label="debuggerHeading" aria-pressed="false" title="Depuração" data-i18n-title="debuggerHeading">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" focusable="false" aria-hidden="true">
-          <circle cx="14" cy="14" r="10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M20 23l4.5 4.5a2.12 2.12 0 0 0 3 0 2.12 2.12 0 0 0 0-3L23 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="14" cy="14" r="4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M7 14h3m11 0h-3m-4-4v8m-5 1 1.8-1.8M19 19l-1.8-1.8M9 9l2 2m8-2-2 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="14" cy="9" r="1" stroke="currentColor" stroke-width="2"/>
+          <circle cx="14" cy="14" r="10" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <path d="M20 23l4.5 4.5a2.12 2.12 0 0 0 3 0 2.12 2.12 0 0 0 0-3L23 20" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="14" cy="14" r="4" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <path d="M7 14h3m11 0h-3m-4-4v8m-5 1 1.8-1.8M19 19l-1.8-1.8M9 9l2 2m8-2-2 2" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="14" cy="9" r="1" stroke="currentColor" stroke-width="2" />
         </svg>
       </button>
-      <button id="nightcoder-launcher" class="workspace-launcher" type="button"
-        aria-label="NightCoder" aria-pressed="false" title="NightCoder">
+      <button id="nightcoder-launcher" class="workspace-launcher" type="button" aria-label="NightCoder"
+        aria-pressed="false" title="NightCoder">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" focusable="false" aria-hidden="true">
-          <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M8 11h.01M12 11h.01M16 11h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z" stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M8 11h.01M12 11h.01M16 11h.01" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
         </svg>
       </button>
     </nav>
@@ -295,11 +329,12 @@
       <section id="file-manager-view" class="options-view" aria-labelledby="file-manager-heading">
         <h2 id="file-manager-heading" class="options-view-heading" data-i18n="fileStation">File Station</h2>
         <button id="save-button" title="Save" data-i18n-title="save"></button>
-        <button id="mindmap-add-files" title="Add to workspace" data-i18n-title="mindMapAddTitle" data-i18n="mindMapAdd">
+        <button id="mindmap-add-files" title="Add to workspace" data-i18n-title="mindMapAddTitle"
+          data-i18n="mindMapAdd">
           Add
         </button>
-        <button id="mindmap-connect" title="Connect workspace items" data-i18n-title="mindMapConnectTitle" data-i18n="mindMapConnect"
-         >
+        <button id="mindmap-connect" title="Connect workspace items" data-i18n-title="mindMapConnectTitle"
+          data-i18n="mindMapConnect">
           Connect
         </button>
         <button id="mindmap-clear" title="Clear workspace" data-i18n-title="mindMapClearTitle" data-i18n="mindMapClear">
@@ -307,23 +342,29 @@
         </button>
 
         <section id="explorer" aria-label="Workspace explorer" data-i18n-aria-label="explorerAriaLabel">
-          <button id="explorer-toggle" type="button" aria-expanded="false" title="Explorador · Ctrl+K, depois O abre uma pasta">
-            <span class="explorer-label" data-i18n="explorer">Explorer</span><span class="explorer-chevron" aria-hidden="true"></span>
+          <button id="explorer-toggle" type="button" aria-expanded="false"
+            title="Explorador · Ctrl+K, depois O abre uma pasta">
+            <span class="explorer-label" data-i18n="explorer">Explorer</span><span class="explorer-chevron"
+              aria-hidden="true"></span>
           </button>
-          <div id="explorer-files" role="list" aria-label="Workspace files" data-i18n-aria-label="explorerFilesAriaLabel"></div>
+          <div id="explorer-files" role="list" aria-label="Workspace files"
+            data-i18n-aria-label="explorerFilesAriaLabel"></div>
           <div id="desktop-folder-tree" role="tree" aria-label="Arquivos locais" hidden></div>
-          <button id="explorer-graph-button" type="button" title="Toggle graphical workspace" data-i18n="graphView" data-i18n-title="graphViewTitle">Graph view</button>
+          <button id="explorer-graph-button" type="button" title="Toggle graphical workspace" data-i18n="graphView"
+            data-i18n-title="graphViewTitle">Graph view</button>
         </section>
       </section>
 
       <section id="debugger-view" class="options-view" aria-labelledby="debugger-view-heading" hidden>
         <h2 id="debugger-view-heading" class="options-view-heading" data-i18n="debuggerHeading">Depuração</h2>
         <section id="debugger-section" aria-label="Depuração" data-i18n-aria-label="debuggerHeading">
-          <button id="debugger-toggle" type="button" aria-expanded="false" title="Expand or collapse the current file" data-i18n-title="debuggerToggleTitle">
+          <button id="debugger-toggle" type="button" aria-expanded="false" title="Expand or collapse the current file"
+            data-i18n-title="debuggerToggleTitle">
             <span data-i18n="currentFile">Current file</span><span class="explorer-chevron" aria-hidden="true"></span>
           </button>
           <div id="debugger-content">
-            <button id="debugger-run-button" type="button" data-i18n="runDebugCurrentFile">Run/Debug (Current File)</button>
+            <button id="debugger-run-button" type="button" data-i18n="runDebugCurrentFile">Run/Debug (Current
+              File)</button>
           </div>
         </section>
       </section>
@@ -333,11 +374,12 @@
     <div id="workspace-footer">
       <!-- ====== CODE LANGUAGE DISPLAY / EXIBIÇÃO DA LINGUAGEM ====== -->
       <div id="code-language">
-        <h4 data-i18n="startWriting">Comece a escrever ou desenvolver suas ideias depois confira as informações aqui...</h4>
+        <h4 data-i18n="startWriting">Comece a escrever ou desenvolver suas ideias depois confira as informações aqui...
+        </h4>
       </div>
       <h1 id="signature" data-action="focus-signature">LUIZzz</h1>
 
-<!-- ====== CONFIGURATION ICON / ÍCONE DE CONFIGURAÇÃO ====== -->
+      <!-- ====== CONFIGURATION ICON / ÍCONE DE CONFIGURAÇÃO ====== -->
       <div id="config-toggle" role="button" tabindex="0" aria-label="Open settings" data-i18n-aria-label="settings"
         data-action="toggle-settings">
         <svg id="Config-SVG" xmlns="http://www.w3.org/2000/svg" x="0px" y="0px" width="100" height="100"
