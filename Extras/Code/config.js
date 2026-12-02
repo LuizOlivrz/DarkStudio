@@ -573,12 +573,23 @@ if (!block) {
 
     const root = document.documentElement;
     const shouldAnimateBoot = root.classList.contains("ds-boot");
+    const shouldFadeReload = root.classList.contains("ds-reload-boot");
     root.classList.remove("ds-boot", "ds-boot-pending");
     if (shouldAnimateBoot) {
       root.classList.add("ds-boot-building");
       // A assinatura termina em 1,84 s; liberamos a interface antes de 2 s.
       await new Promise((resolve) => window.setTimeout(resolve, 1900));
       root.classList.remove("ds-boot-building");
+    }
+    if (shouldFadeReload) {
+      if (document.readyState !== "complete") {
+        await new Promise((resolve) => {
+          window.addEventListener("load", resolve, { once: true });
+        });
+      }
+      if (document.fonts?.ready) await document.fonts.ready;
+      root.classList.remove("ds-reload-boot");
+      root.classList.add("ds-reload-visible");
     }
     root.classList.add("ds-boot-complete");
     flushBootLogs();

@@ -1547,40 +1547,65 @@ body {
 }
 #editor-tabs {
   display: flex;
-  flex: 0 0 34px;
+  flex: 0 0 0;
   align-items: stretch;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
+  height: 0;
+  padding: 0 8px;
   overflow-x: auto;
   overflow-y: hidden;
-  border-bottom: 1px solid
-    color-mix(in srgb, var(--primary-color) 45%, transparent);
+  border-bottom: 0;
+  background: color-mix(in srgb, #000 45%, var(--primary-color) 8%);
+  opacity: 0;
+  box-sizing: border-box;
+  transition: flex-basis 240ms cubic-bezier(.2, .75, .25, 1), height 240ms cubic-bezier(.2, .75, .25, 1), opacity 160ms ease;
   scrollbar-width: none;
 }
+#main-content.has-editor-tabs #editor-tabs {
+  flex-basis: 42px;
+  height: 42px;
+  padding-top: 7px;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary-color) 35%, transparent);
+  opacity: 1;
+}
 #editor-tabs:empty {
-  display: none;
+  pointer-events: none;
 }
 #editor-tabs::-webkit-scrollbar {
   display: none;
 }
 .editor-file-tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   flex: 0 0 auto;
   min-width: 80px;
   max-width: 180px;
-  padding: 0 8px;
+  height: 100%;
+  margin-bottom: -1px;
+  padding: 0 10px;
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-radius: 11px 11px 0 0;
+  border-bottom: 1px solid transparent;
   color: var(--text-color, #ddd);
   background: transparent;
   font: inherit;
   font-size: 11px;
+  transition: background-color 180ms ease, color 180ms ease, opacity 160ms ease, transform 160ms ease;
 }
 .editor-file-tab[aria-selected="true"] {
-  border-bottom-color: var(--primary-color);
-  background: color-mix(in srgb, var(--primary-color) 10%, transparent);
+  border-bottom-color: #090909;
+  background: color-mix(in srgb, var(--primary-color) 13%, #090909);
+}
+.editor-file-tab.is-closing { animation: editor-file-tab-close 160ms ease-in both; pointer-events: none; }
+.editor-file-tab.is-opening { animation: editor-file-tab-open 180ms ease-out both; }
+@keyframes editor-file-tab-open {
+  from { opacity: 0; transform: translateY(4px) scale(.97); }
+}
+@keyframes editor-file-tab-close {
+  to { flex-basis: 0; min-width: 0; max-width: 0; width: 0; margin-inline: 0; padding-inline: 0; opacity: 0; transform: scaleX(.9); }
 }
 .editor-file-tab-label {
   overflow: hidden;
@@ -1798,6 +1823,8 @@ body {
 @media (max-width: 700px) {
   :root {
     --mobile-nav-height: 64px;
+    --mobile-panel-gap: 8px;
+    --mobile-options-bottom-space: calc(48px + 5px + var(--mobile-panel-gap));
     --workspace-height: calc(
       100dvh - var(--mobile-nav-height) - env(safe-area-inset-bottom, 0px)
     );
@@ -1870,9 +1897,7 @@ body {
     left: 8px !important;
     right: 8px !important;
     top: auto !important;
-    bottom: calc(
-      var(--mobile-nav-height) + 8px + env(safe-area-inset-bottom, 0px)
-    );
+    bottom: var(--mobile-options-bottom-space);
     grid-column: 1 !important;
     grid-row: 1 !important;
     width: auto !important;
@@ -2456,10 +2481,10 @@ body {
      exatamente antes dela, em vez de apenas reduzir sua altura no grid. */
   #Website-Container.mobile-options-open #main-content {
     position: absolute !important;
-    inset: 0 0
-      calc(var(--mobile-nav-height) + var(--mobile-options-height, 0px) + 16px)
+    inset: 5px 0
+      calc(var(--mobile-options-height, 0px) + var(--mobile-options-bottom-space) + var(--mobile-panel-gap, 8px))
       0 !important;
-    width: 100% !important;
+    width: auto !important;
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
@@ -2504,8 +2529,8 @@ body {
     /* O contêiner possui transform; manter a ancoragem nele evita somar
        novamente a faixa superior reservada para a assinatura. */
     position: absolute !important;
-    inset: 5px 0 calc(42px + 8px) 0 !important;
-    width: 100% !important;
+    inset: 5px 0 calc(42px + var(--mobile-panel-gap, 8px)) 0 !important;
+    width: auto !important;
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
@@ -2516,7 +2541,9 @@ body {
   /* Ao abrir a Estação de Arquivos ou o Depurador, considera a altura
      medida em options-panels.js e mantém 8px entre a gaveta e o editor. */
   #Website-Container.mobile-options-open #main-content {
-    inset: 5px 0 calc(var(--mobile-options-height, 0px) + 16px) 0 !important;
+    inset: 5px 0
+      calc(var(--mobile-options-height, 0px) + var(--mobile-options-bottom-space) + var(--mobile-panel-gap, 8px))
+      0 !important;
   }
 
   #Website-Container #main-content #Editor-Input {
@@ -2684,7 +2711,8 @@ body {
    original de #options, #main-content e demais painéis permanece inalterado. */
 @media (max-width: 700px) and (hover: none) and (pointer: coarse) {
   :root {
-    --mobile-signature-space: 28px;
+    --mobile-signature-top: calc(env(safe-area-inset-top, 0px) + 24px);
+    --mobile-signature-space: calc(var(--mobile-signature-top) + 1.5rem + 12px);
     --workspace-height: calc(
       100dvh - var(--mobile-nav-height) - env(safe-area-inset-bottom, 0px) -
         var(--mobile-signature-space)
@@ -2700,7 +2728,7 @@ body {
   #signature {
     position: fixed !important;
     z-index: 140 !important;
-    top: 5px !important;
+    top: var(--mobile-signature-top) !important;
     right: 12px !important;
     bottom: auto !important;
     left: 12px !important;
@@ -3372,6 +3400,10 @@ body {
 }
 
 @media (max-width: 700px) {
+  #workspace-empty-state {
+    --workspace-empty-caption-offset: 44px;
+  }
+
   #main-content #workspace-empty-state img,
   #main-content #binary-file-state svg {
     width: 64px;
@@ -3673,21 +3705,15 @@ body {
   }
 }
 
-/* Painel options recolhido: editor usa a largura liberada também no layout compacto. */
+/* No mobile a navegação é uma rail fixa; options não reserva uma coluna na grade. */
 @media (max-width: 700px) {
   #Website-Container:has(> #options[hidden]),
-  #Website-Container.extensions-active {
-    grid-template-columns: 40px minmax(0, 1fr) !important;
-  }
-
+  #Website-Container.extensions-active,
   #Website-Container.with-chat:has(> #options[hidden]),
-  #Website-Container.with-chat.extensions-active {
-    grid-template-columns: 40px minmax(0, 1fr) var(--chat-width, 320px) !important;
-  }
-
+  #Website-Container.with-chat.extensions-active,
   #Website-Container.with-chat.chat-resize-hidden:has(> #options[hidden]),
   #Website-Container.with-chat.chat-resize-hidden.extensions-active {
-    grid-template-columns: 40px minmax(0, 1fr) 10px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 
   #Website-Container:has(> #options[hidden]) #main-content,
@@ -3698,13 +3724,13 @@ body {
   #Website-Container.extensions-active #config,
   #Website-Container.extensions-active #mindmap-container,
   #Website-Container.extensions-active #extensions-panel {
-    grid-column: 2 !important;
+    grid-column: 1 !important;
     min-width: 0;
   }
 
   #Website-Container:has(> #options[hidden]) #chat,
   #Website-Container.extensions-active #chat {
-    grid-column: 3 !important;
+    grid-column: 1 !important;
     min-width: 0;
   }
 }
@@ -4333,10 +4359,50 @@ html:not(.desktop-app) #system-now-playing-option {
   line-height: 1;
   pointer-events: auto;
   order: 1;
+  font-family: var(--signature-font-family, "Cherry Bomb One"), cursive;
 }
 #workspace-footer #code-language {
   order: 0;
 }
 #workspace-footer #config-toggle {
   order: 2;
+}
+
+#workspace-launcher-rail .workspace-launcher[hidden] {
+  display: none !important;
+}
+
+#workspace-launcher-rail .workspace-launcher.is-active > svg,
+#workspace-launcher-rail .workspace-launcher[aria-pressed="true"] > svg,
+#workspace-launcher-rail .workspace-launcher.is-active > svg *,
+#workspace-launcher-rail .workspace-launcher[aria-pressed="true"] > svg *,
+#Website-Container.settings-active #workspace-footer #Config-SVG,
+#Website-Container.settings-active #workspace-footer #Config-SVG * {
+  color: #000 !important;
+  fill: #000 !important;
+  stroke: #000 !important;
+}
+
+#workspace-launcher-rail .workspace-launcher::before,
+#workspace-launcher-rail .workspace-launcher::after {
+  inset: 50% auto auto 50%;
+  width: min(40px, 100%);
+  height: auto;
+  max-width: 100%;
+  max-height: none;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  clip-path: circle(50% at 50% 50%);
+  translate: -50% -50%;
+}
+
+#workspace-footer #config-toggle::before,
+#workspace-footer #config-toggle::after {
+  inset: 50% auto auto 50%;
+  width: min(48px, 100%);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  clip-path: circle(50% at 50% 50%);
+  translate: -50% -50%;
 }

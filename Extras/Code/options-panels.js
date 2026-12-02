@@ -26,15 +26,15 @@ const launcherRail = document.getElementById("workspace-launcher-rail");
 const launcherOrderKey = "darkstudio.workspace-launcher-order.v1";
 let draggedLauncher = null;
 
-// Mede a gaveta móvel e reserva essa altura no layout do editor, evitando sobreposição.
+// Atualiza a área do editor antes da gaveta ser pintada e adia só o relayout do Monaco.
 let mobileOptionsLayoutFrame = 0;
 function syncMobileOptionsSpace() {
+  const isOpen = isCompactLayout.matches && container?.classList.contains("mobile-options-open");
+  const height = isOpen && optionsPanel ? Math.ceil(optionsPanel.getBoundingClientRect().height) : 0;
+  container?.style.setProperty("--mobile-options-height", `${height}px`);
   if (mobileOptionsLayoutFrame) cancelAnimationFrame(mobileOptionsLayoutFrame);
   mobileOptionsLayoutFrame = requestAnimationFrame(() => {
     mobileOptionsLayoutFrame = 0;
-    const isOpen = isCompactLayout.matches && container?.classList.contains("mobile-options-open");
-    const height = isOpen && optionsPanel ? Math.ceil(optionsPanel.getBoundingClientRect().height) : 0;
-    container?.style.setProperty("--mobile-options-height", `${height}px`);
     window.editor?.layout?.();
   });
 }

@@ -14,6 +14,7 @@ if (!blockWeb) {
   let initialTheme = "dark"; // Tema inicial / Default theme
   let theme = "dark"; // Tema selecionado no dropdown / Selected theme from dropdown
   let autoTheme = true; // Detectar tema automaticamente / Auto-detect theme
+  let themeLoadRequest = 0;
   const inlineChat = document.getElementById("inline-chat");
   const inlineInput = document.getElementById("inline-input");
   const inlineSend = document.getElementById("inline-send");
@@ -427,13 +428,15 @@ if (!blockWeb) {
    * @param {string} themeName - Nome do tema / Theme name
    */
   async function loadTheme(themeName) {
+    const request = ++themeLoadRequest;
     theme = themeName;
     if (!window.monaco?.editor) return false;
     try {
       const response = await fetch(`Extras/Themes/${themeName}.json`);
-      const theme = await response.json();
+      const themeDefinition = await response.json();
+      if (request !== themeLoadRequest) return false;
 
-      monaco.editor.defineTheme(themeName, theme);
+      monaco.editor.defineTheme(themeName, themeDefinition);
       monaco.editor.setTheme(themeName);
       applySeasonalPalette(themeName);
     } catch (error) {
@@ -466,8 +469,10 @@ if (!blockWeb) {
       // Recarrega o tema do editor sem recarregar a página
       if (autoTheme) {
         const newTheme = detectThemeByDate();
+        applySeasonalPalette(newTheme);
         loadTheme(newTheme);
       } else {
+        applySeasonalPalette(theme);
         loadTheme(theme);
       }
       saveCheckboxState();

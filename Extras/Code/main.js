@@ -19,6 +19,10 @@ export function ChatVerification() {
 // 🚫 Bloqueia acesso em dispositivos móveis
 // ─────────────────────────────────────────────
 
+window.addEventListener("beforeunload", () => {
+  console.log("A página está prestes a ser descarregada!");
+});
+
 import {
   blockWeb,
   setDevMode,
@@ -53,8 +57,11 @@ if (!blockWeb) {
   let settingsScrollSaveTimer = 0;
   const chat = document.getElementById("chat");
   const signatureInput = document.getElementById("signature-input");
+  const signatureFontInput = document.getElementById("signature-font-url");
+  const signatureFontStatus = document.getElementById("signature-font-status");
   const resetSignatureButton = document.getElementById("reset-signature");
   const signatureElement = document.getElementById("signature");
+  const debuggerLauncher = document.getElementById("debugger-launcher");
   const WebsiteContainer = document.getElementById("Website-Container");
   const inlineChat = document.getElementById("inline-chat");
 
@@ -65,7 +72,8 @@ if (!blockWeb) {
   }
 
   function closeChatPanel() {
-    const wasOpen = chatOpen || WebsiteContainer?.classList.contains("with-chat");
+    const wasOpen =
+      chatOpen || WebsiteContainer?.classList.contains("with-chat");
     document.getElementById("input")?.blur();
     inlineChat?.classList.remove("is-open");
     if (inlineChat) {
@@ -196,12 +204,15 @@ if (!blockWeb) {
     const display = document.querySelector("#code-language h4");
     currentDetectedLanguage = language;
     const isUrl = language === "Link (URL)";
-    const rawUrl = isUrl ? (window.editor.getValue() || "").trim().replace(/[),.;!?]+$/, "") : "";
+    const rawUrl = isUrl
+      ? (window.editor.getValue() || "").trim().replace(/[),.;!?]+$/, "")
+      : "";
     const displayText = isUrl
       ? `${t("linkPrefix")} - ${getLinkSiteName(rawUrl)}`
       : language;
 
-    if (display && display.textContent !== displayText) display.textContent = displayText;
+    if (display && display.textContent !== displayText)
+      display.textContent = displayText;
     if (display) {
       display.title = isUrl ? rawUrl : language;
       display.dataset.detectedLanguage = language;
@@ -212,6 +223,10 @@ if (!blockWeb) {
       ([t("text"), t("gitText"), t("startWriting")].includes(language)
         ? "plaintext"
         : null);
+    if (debuggerLauncher) {
+      debuggerLauncher.hidden =
+        !monacoLang || monacoLang === "plaintext" || monacoLang === "markdown";
+    }
 
     if (monacoLang && model.getLanguageId() !== monacoLang) {
       monaco.editor.setModelLanguage(model, monacoLang);
@@ -241,10 +256,12 @@ if (!blockWeb) {
       scheduleCodeAnalysis();
       requestAnimationFrame(() => {
         if (!window.editor) return;
-        updateUI(window.editor.getValue(), detectLanguage(window.editor.getValue()));
+        updateUI(
+          window.editor.getValue(),
+          detectLanguage(window.editor.getValue()),
+        );
       });
     });
-
   }
 
   let languageTimer = null;
@@ -277,17 +294,16 @@ if (!blockWeb) {
     }
 
     const workspaceFile = window.darkStudioWorkspaceCurrentFile;
-    if (workspaceFile?.languageOverride && workspaceFile.languageOverrideLabel) {
+    if (
+      workspaceFile?.languageOverride &&
+      workspaceFile.languageOverrideLabel
+    ) {
       language = workspaceFile.languageOverrideLabel;
     } else {
       window.darkStudioWorkspaceSyncExtension?.(language);
     }
 
     updateLanguageDisplay(language);
-
-
-
-
 
     updateMediaPlayer(code);
   }
@@ -299,25 +315,40 @@ if (!blockWeb) {
   if (window.editor) {
     initEditorEvents();
   } else {
-    window.addEventListener("darkstudio:editor-ready", initEditorEvents, { once: true });
+    window.addEventListener("darkstudio:editor-ready", initEditorEvents, {
+      once: true,
+    });
   }
 
   function getLinkSiteName(rawUrl) {
     let host = "";
-    try { host = new URL(rawUrl).hostname.toLowerCase().replace(/^www\./, ""); } catch {}
+    try {
+      host = new URL(rawUrl).hostname.toLowerCase().replace(/^www\./, "");
+    } catch {}
     const knownSites = [
-      [/spotify\.com$/, "Spotify"], [/discord\.(?:com|gg)$/, "Discord"],
-      [/youtube\.com$|youtu\.be$/, "YouTube"], [/github\.com$/, "GitHub"],
-      [/gitlab\.com$/, "GitLab"], [/instagram\.com$/, "Instagram"],
-      [/facebook\.com$/, "Facebook"], [/twitter\.com$|x\.com$/, "X"],
-      [/tiktok\.com$/, "TikTok"], [/reddit\.com$/, "Reddit"],
-      [/twitch\.tv$/, "Twitch"], [/steamcommunity\.com$|steampowered\.com$/, "Steam"],
+      [/spotify\.com$/, "Spotify"],
+      [/discord\.(?:com|gg)$/, "Discord"],
+      [/youtube\.com$|youtu\.be$/, "YouTube"],
+      [/github\.com$/, "GitHub"],
+      [/gitlab\.com$/, "GitLab"],
+      [/instagram\.com$/, "Instagram"],
+      [/facebook\.com$/, "Facebook"],
+      [/twitter\.com$|x\.com$/, "X"],
+      [/tiktok\.com$/, "TikTok"],
+      [/reddit\.com$/, "Reddit"],
+      [/twitch\.tv$/, "Twitch"],
+      [/steamcommunity\.com$|steampowered\.com$/, "Steam"],
       [/drive\.google\.com$|docs\.google\.com$|google\.com$/, "Google"],
-      [/whatsapp\.com$|wa\.me$/, "WhatsApp"], [/telegram\.org$|t\.me$/, "Telegram"],
-      [/soundcloud\.com$/, "SoundCloud"], [/musicbrainz\.org$/, "MusicBrainz"],
-      [/pinterest\.com$/, "Pinterest"], [/linkedin\.com$/, "LinkedIn"],
-      [/netflix\.com$/, "Netflix"], [/amazon\.[a-z.]+$/, "Amazon"],
-      [/apple\.com$/, "Apple"], [/openai\.com$|chatgpt\.com$/, "OpenAI"],
+      [/whatsapp\.com$|wa\.me$/, "WhatsApp"],
+      [/telegram\.org$|t\.me$/, "Telegram"],
+      [/soundcloud\.com$/, "SoundCloud"],
+      [/musicbrainz\.org$/, "MusicBrainz"],
+      [/pinterest\.com$/, "Pinterest"],
+      [/linkedin\.com$/, "LinkedIn"],
+      [/netflix\.com$/, "Netflix"],
+      [/amazon\.[a-z.]+$/, "Amazon"],
+      [/apple\.com$/, "Apple"],
+      [/openai\.com$|chatgpt\.com$/, "OpenAI"],
     ];
     const known = knownSites.find(([pattern]) => pattern.test(host));
     if (known) return known[1];
@@ -331,12 +362,26 @@ if (!blockWeb) {
   function isEditorSurfaceVisible() {
     const surface = document.getElementById("main-content");
     const editorInput = document.getElementById("Editor-Input");
-    if (!surface || surface.hidden || editorInput?.hidden ||
-        document.getElementById("Website-Container")?.classList.contains("settings-active") ||
-        document.getElementById("Website-Container")?.classList.contains("extensions-active")) return false;
+    if (
+      !surface ||
+      surface.hidden ||
+      editorInput?.hidden ||
+      document
+        .getElementById("Website-Container")
+        ?.classList.contains("settings-active") ||
+      document
+        .getElementById("Website-Container")
+        ?.classList.contains("extensions-active")
+    )
+      return false;
     const style = getComputedStyle(surface);
     const rect = surface.getBoundingClientRect();
-    return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
+    return (
+      style.display !== "none" &&
+      style.visibility !== "hidden" &&
+      rect.width > 0 &&
+      rect.height > 0
+    );
   }
 
   function updateMediaPlayer(code) {
@@ -350,7 +395,8 @@ if (!blockWeb) {
       list.replaceChildren();
       return;
     }
-    const enabled = localStorage.getItem("darkstudio-mini-players-enabled") !== "false";
+    const enabled =
+      localStorage.getItem("darkstudio-mini-players-enabled") !== "false";
     player.hidden = !enabled || !isEditorSurfaceVisible();
 
     const text = typeof code === "string" ? code.trim() : "";
@@ -373,7 +419,9 @@ if (!blockWeb) {
     const seen = new Set();
 
     for (const rawUrl of urls) {
-      const cleanedUrl = rawUrl.replace(/[),.;!?]+$/, "").replace(/&amp;/gi, "&");
+      const cleanedUrl = rawUrl
+        .replace(/[),.;!?]+$/, "")
+        .replace(/&amp;/gi, "&");
       try {
         const url = new URL(cleanedUrl);
         const host = url.hostname.toLowerCase().replace(/^www\./, "");
@@ -381,11 +429,22 @@ if (!blockWeb) {
 
         // YouTube links and pasted iframe src values.
         let videoId = "";
-        if (host === "youtu.be") videoId = url.pathname.split("/").filter(Boolean)[0] || "";
-        else if (["youtube.com", "m.youtube.com", "music.youtube.com", "youtube-nocookie.com"].includes(host)) {
-          if (url.pathname === "/watch") videoId = url.searchParams.get("v") || "";
+        if (host === "youtu.be")
+          videoId = url.pathname.split("/").filter(Boolean)[0] || "";
+        else if (
+          [
+            "youtube.com",
+            "m.youtube.com",
+            "music.youtube.com",
+            "youtube-nocookie.com",
+          ].includes(host)
+        ) {
+          if (url.pathname === "/watch")
+            videoId = url.searchParams.get("v") || "";
           else {
-            const match = url.pathname.match(/^\/(shorts|live|embed|v)\/([^/]+)/);
+            const match = url.pathname.match(
+              /^\/(shorts|live|embed|v)\/([^/]+)/,
+            );
             if (match) videoId = match[2];
           }
         }
@@ -394,59 +453,120 @@ if (!blockWeb) {
           embed = {
             type: "youtube",
             profile: isShort ? "youtube:shorts" : "youtube:video",
-            src: "https://www.youtube.com/embed/" + videoId + "?enablejsapi=1&origin=" + encodeURIComponent(location.origin) + "",
+            src:
+              "https://www.youtube.com/embed/" +
+              videoId +
+              "?enablejsapi=1&origin=" +
+              encodeURIComponent(location.origin) +
+              "",
             ratio: isShort ? "9 / 16" : "16 / 9",
             width: isShort ? 300 : 480,
             height: isShort ? 533 : 270,
-            title: "YouTube video player"
+            title: "YouTube video player",
           };
         }
 
         // Spotify track/album/playlist/artist embeds; keep the official Spotify card.
         if (!embed) {
           const spotify = getSpotifyInfo(cleanedUrl);
-          if (spotify) embed = {
-            type: "spotify",
-            profile: "spotify:" + spotify.type,
-            src: "https://open.spotify.com/embed/" + spotify.type + "/" + spotify.id + "?utm_source=generator",
-            height: 352,
-            title: "Spotify Embed: " + spotify.type,
-            spotify: spotify
-          };
+          if (spotify)
+            embed = {
+              type: "spotify",
+              profile: "spotify:" + spotify.type,
+              src:
+                "https://open.spotify.com/embed/" +
+                spotify.type +
+                "/" +
+                spotify.id +
+                "?utm_source=generator",
+              height: 352,
+              title: "Spotify Embed: " + spotify.type,
+              spotify: spotify,
+            };
         }
 
         // TikTok's documented inline player URL.
         if (!embed && host === "tiktok.com") {
           const match = url.pathname.match(/\/video\/(\d+)/);
-          if (match) embed = {
-            type: "tiktok",
-            profile: "tiktok:video",
-            src: "https://www.tiktok.com/player/v1/" + match[1] + "?autoplay=0&volume_control=1&music_info=1&description=1",
-            ratio: "9 / 16",
-            width: 338,
-            height: 600,
-            title: "TikTok video player"
-          };
+          if (match)
+            embed = {
+              type: "tiktok",
+              profile: "tiktok:video",
+              src:
+                "https://www.tiktok.com/player/v1/" +
+                match[1] +
+                "?autoplay=0&volume_control=1&music_info=1&description=1",
+              ratio: "9 / 16",
+              width: 338,
+              height: 600,
+              title: "TikTok video player",
+            };
         }
 
         // Other platforms with documented iframe players.
         if (!embed && ["vimeo.com", "player.vimeo.com"].includes(host)) {
           const match = url.pathname.match(/(?:video\/)?(\d+)/);
-          if (match) embed = { type: "vimeo", profile: "vimeo:video", src: "https://player.vimeo.com/video/" + match[1], ratio: "16 / 9", width: 480, height: 270, title: "Vimeo video player" };
+          if (match)
+            embed = {
+              type: "vimeo",
+              profile: "vimeo:video",
+              src: "https://player.vimeo.com/video/" + match[1],
+              ratio: "16 / 9",
+              width: 480,
+              height: 270,
+              title: "Vimeo video player",
+            };
         }
         if (!embed && host === "dailymotion.com") {
-          const match = url.pathname.match(/\/(?:video|embed\/video)\/([a-zA-Z0-9]+)/);
-          if (match) embed = { type: "dailymotion", profile: "dailymotion:video", src: "https://www.dailymotion.com/embed/video/" + match[1], ratio: "16 / 9", width: 480, height: 270, title: "Dailymotion video player" };
+          const match = url.pathname.match(
+            /\/(?:video|embed\/video)\/([a-zA-Z0-9]+)/,
+          );
+          if (match)
+            embed = {
+              type: "dailymotion",
+              profile: "dailymotion:video",
+              src: "https://www.dailymotion.com/embed/video/" + match[1],
+              ratio: "16 / 9",
+              width: 480,
+              height: 270,
+              title: "Dailymotion video player",
+            };
         }
         if (!embed && host === "twitch.tv") {
-          const clip = url.pathname.match(/^\/(?:[^/]+\/clip|clip)\/([A-Za-z0-9_-]+)/);
+          const clip = url.pathname.match(
+            /^\/(?:[^/]+\/clip|clip)\/([A-Za-z0-9_-]+)/,
+          );
           const video = url.pathname.match(/^\/videos\/(\d+)/);
           if (clip) {
             const parent = encodeURIComponent(location.hostname || "localhost");
-            embed = { type: "twitch", profile: "twitch:clip", src: "https://clips.twitch.tv/embed?clip=" + clip[1] + "&parent=" + parent, ratio: "16 / 9", width: 480, height: 270, title: "Twitch clip player" };
+            embed = {
+              type: "twitch",
+              profile: "twitch:clip",
+              src:
+                "https://clips.twitch.tv/embed?clip=" +
+                clip[1] +
+                "&parent=" +
+                parent,
+              ratio: "16 / 9",
+              width: 480,
+              height: 270,
+              title: "Twitch clip player",
+            };
           } else if (video) {
             const parent = encodeURIComponent(location.hostname || "localhost");
-            embed = { type: "twitch", profile: "twitch:video", src: "https://player.twitch.tv/?video=" + video[1] + "&parent=" + parent, ratio: "16 / 9", width: 480, height: 270, title: "Twitch video player" };
+            embed = {
+              type: "twitch",
+              profile: "twitch:video",
+              src:
+                "https://player.twitch.tv/?video=" +
+                video[1] +
+                "&parent=" +
+                parent,
+              ratio: "16 / 9",
+              width: 480,
+              height: 270,
+              title: "Twitch video player",
+            };
           }
         }
         if (embed) {
@@ -461,36 +581,54 @@ if (!blockWeb) {
     // Any list of multiple media items becomes a vertical, TikTok-style feed.
     // The player shell itself is not resized when moving between tracks.
     list.classList.toggle("mini-player-tiktok-stack", embeds.length > 1);
-    player.classList.toggle("has-spotify-media", embeds.some(embed => embed.type === "spotify"));
+    player.classList.toggle(
+      "has-spotify-media",
+      embeds.some((embed) => embed.type === "spotify"),
+    );
     list.scrollTop = 0;
-    list.replaceChildren(...embeds.map((embed, index) => {
-      const item = document.createElement("div");
-      item.className = "mini-player-item " + embed.type;
-      item.dataset.mediaProfile = embed.profile || (embed.type + ":default");
-      if (embed.ratio) item.style.aspectRatio = embed.ratio;
-      // The player controls the item size. Do not freeze each media card to its
-      // provider's default dimensions, otherwise resizing only changes the shell.
-      item.style.width = "100%";
-      item.style.height = embed.type === "spotify" ? (embed.height ? embed.height + "px" : "152px") : "auto";
-      item.style.flex = "0 0 auto";
-      const iframe = document.createElement("iframe");
-      iframe.src = embed.src;
-      iframe.title = embed.title || (embed.type + " player " + (index + 1));
-      iframe.loading = "lazy";
-      iframe.referrerPolicy = embed.type === "youtube" ? "strict-origin-when-cross-origin" : "strict-origin-when-cross-origin";
-      iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture; web-share";
-      if (embed.height) iframe.style.height = embed.height + "px";
-      iframe.style.width = "100%";
-      iframe.style.height = "100%";
-      iframe.style.display = "block";
-      item.appendChild(iframe);
-      if (embed.spotify) updateSpotifyTheme(embed.spotify);
-      return item;
-    }));
+    list.replaceChildren(
+      ...embeds.map((embed, index) => {
+        const item = document.createElement("div");
+        item.className = "mini-player-item " + embed.type;
+        item.dataset.mediaProfile = embed.profile || embed.type + ":default";
+        if (embed.ratio) item.style.aspectRatio = embed.ratio;
+        // The player controls the item size. Do not freeze each media card to its
+        // provider's default dimensions, otherwise resizing only changes the shell.
+        item.style.width = "100%";
+        item.style.height =
+          embed.type === "spotify"
+            ? embed.height
+              ? embed.height + "px"
+              : "152px"
+            : "auto";
+        item.style.flex = "0 0 auto";
+        const iframe = document.createElement("iframe");
+        iframe.src = embed.src;
+        iframe.title = embed.title || embed.type + " player " + (index + 1);
+        iframe.loading = "lazy";
+        iframe.referrerPolicy =
+          embed.type === "youtube"
+            ? "strict-origin-when-cross-origin"
+            : "strict-origin-when-cross-origin";
+        iframe.allow =
+          "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture; web-share";
+        if (embed.height) iframe.style.height = embed.height + "px";
+        iframe.style.width = "100%";
+        iframe.style.height = "100%";
+        iframe.style.display = "block";
+        item.appendChild(iframe);
+        if (embed.spotify) updateSpotifyTheme(embed.spotify);
+        return item;
+      }),
+    );
 
-    const playersEnabled = localStorage.getItem("darkstudio-mini-players-enabled") !== "false";
+    const playersEnabled =
+      localStorage.getItem("darkstudio-mini-players-enabled") !== "false";
     player.hidden = !playersEnabled || !isEditorSurfaceVisible();
-    player.classList.toggle("visible", playersEnabled && isEditorSurfaceVisible() && embeds.length > 0);
+    player.classList.toggle(
+      "visible",
+      playersEnabled && isEditorSurfaceVisible() && embeds.length > 0,
+    );
     // O controle antigo `toggle` não existe mais no HTML; o estado do player é controlado por `player.hidden` e pela configuração.
     // Re-read the media ratio immediately when switching workspace files.
     // Expanded layout is owned by the mini-player controller below.
@@ -500,7 +638,6 @@ if (!blockWeb) {
     if (player.classList.contains("is-expanded")) {
       requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
     }
-
   }
 
   // Pause off-screen embeds. TikTok may ignore pause messages, so unload its
@@ -510,16 +647,23 @@ if (!blockWeb) {
     if (!iframe) return;
     try {
       if (item.classList.contains("tiktok")) {
-        if (!iframe.dataset.originalSrc) iframe.dataset.originalSrc = iframe.src;
+        if (!iframe.dataset.originalSrc)
+          iframe.dataset.originalSrc = iframe.src;
         if (iframe.dataset.pausedByFeed !== "true") {
           iframe.contentWindow?.postMessage({ type: "pause" }, "*");
-          iframe.contentWindow?.postMessage(JSON.stringify({ type: "pause" }), "*");
+          iframe.contentWindow?.postMessage(
+            JSON.stringify({ type: "pause" }),
+            "*",
+          );
           iframe.dataset.pausedByFeed = "true";
           iframe.src = "about:blank";
         }
       } else if (iframe.contentWindow) {
         if (item.classList.contains("youtube")) {
-          iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: "pauseVideo", args: "" }), "*");
+          iframe.contentWindow.postMessage(
+            JSON.stringify({ event: "command", func: "pauseVideo", args: "" }),
+            "*",
+          );
         } else if (item.classList.contains("vimeo")) {
           iframe.contentWindow.postMessage({ method: "pause" }, "*");
         } else if (item.classList.contains("dailymotion")) {
@@ -541,61 +685,92 @@ if (!blockWeb) {
   }
 
   const miniPlayerList = document.getElementById("mini-player-list");
-  miniPlayerList?.addEventListener("scroll", (event) => {
-    const list = event.currentTarget;
-    if (!list.classList.contains("mini-player-tiktok-stack")) return;
-    const items = [...list.querySelectorAll(".mini-player-item")];
-    if (!items.length) return;
-    const listTop = list.getBoundingClientRect().top;
-    const activeIndex = items.reduce((bestIndex, item, index) => {
-      const distance = Math.abs(item.getBoundingClientRect().top - listTop);
-      const bestDistance = Math.abs(items[bestIndex].getBoundingClientRect().top - listTop);
-      return distance < bestDistance ? index : bestIndex;
-    }, 0);
-    items.forEach((item, index) => {
-      if (index !== activeIndex) pauseMiniPlayerItem(item);
-      else activateMiniPlayerItem(item);
-    });
-  }, { passive: true });
+  miniPlayerList?.addEventListener(
+    "scroll",
+    (event) => {
+      const list = event.currentTarget;
+      if (!list.classList.contains("mini-player-tiktok-stack")) return;
+      const items = [...list.querySelectorAll(".mini-player-item")];
+      if (!items.length) return;
+      const listTop = list.getBoundingClientRect().top;
+      const activeIndex = items.reduce((bestIndex, item, index) => {
+        const distance = Math.abs(item.getBoundingClientRect().top - listTop);
+        const bestDistance = Math.abs(
+          items[bestIndex].getBoundingClientRect().top - listTop,
+        );
+        return distance < bestDistance ? index : bestIndex;
+      }, 0);
+      items.forEach((item, index) => {
+        if (index !== activeIndex) pauseMiniPlayerItem(item);
+        else activateMiniPlayerItem(item);
+      });
+    },
+    { passive: true },
+  );
 
   // Make a wheel gesture advance exactly one media item, like a TikTok feed.
   // This operates on the scrollable list and keeps the outer player geometry intact.
-  miniPlayerList?.addEventListener("wheel", (event) => {
-    const list = event.currentTarget;
-    if (!list.classList.contains("mini-player-tiktok-stack") || Math.abs(event.deltaY) < 2) return;
-    const items = [...list.querySelectorAll(".mini-player-item")];
-    if (!items.length) return;
-    event.preventDefault();
-    const listTop = list.getBoundingClientRect().top;
-    const currentIndex = items.reduce((bestIndex, item, index) => {
-      const distance = Math.abs(item.getBoundingClientRect().top - listTop);
-      const bestDistance = Math.abs(items[bestIndex].getBoundingClientRect().top - listTop);
-      return distance < bestDistance ? index : bestIndex;
-    }, 0);
-    const nextIndex = Math.max(0, Math.min(items.length - 1, currentIndex + (event.deltaY > 0 ? 1 : -1)));
-    const nextItem = items[nextIndex];
+  miniPlayerList?.addEventListener(
+    "wheel",
+    (event) => {
+      const list = event.currentTarget;
+      if (
+        !list.classList.contains("mini-player-tiktok-stack") ||
+        Math.abs(event.deltaY) < 2
+      )
+        return;
+      const items = [...list.querySelectorAll(".mini-player-item")];
+      if (!items.length) return;
+      event.preventDefault();
+      const listTop = list.getBoundingClientRect().top;
+      const currentIndex = items.reduce((bestIndex, item, index) => {
+        const distance = Math.abs(item.getBoundingClientRect().top - listTop);
+        const bestDistance = Math.abs(
+          items[bestIndex].getBoundingClientRect().top - listTop,
+        );
+        return distance < bestDistance ? index : bestIndex;
+      }, 0);
+      const nextIndex = Math.max(
+        0,
+        Math.min(items.length - 1, currentIndex + (event.deltaY > 0 ? 1 : -1)),
+      );
+      const nextItem = items[nextIndex];
 
-    // Pause the currently visible media immediately, before the smooth scroll starts.
-    // The scroll listener also pauses every item that is no longer active.
-    if (nextIndex !== currentIndex) pauseMiniPlayerItem(items[currentIndex]);
+      // Pause the currently visible media immediately, before the smooth scroll starts.
+      // The scroll listener also pauses every item that is no longer active.
+      if (nextIndex !== currentIndex) pauseMiniPlayerItem(items[currentIndex]);
 
-    list.scrollTo({ top: list.scrollTop + nextItem.getBoundingClientRect().top - listTop, behavior: "smooth" });
-  }, { passive: false });
+      list.scrollTo({
+        top: list.scrollTop + nextItem.getBoundingClientRect().top - listTop,
+        behavior: "smooth",
+      });
+    },
+    { passive: false },
+  );
 
-  const miniPlayerEnabledCheckbox = document.getElementById("mini-player-enabled-checkbox");
+  const miniPlayerEnabledCheckbox = document.getElementById(
+    "mini-player-enabled-checkbox",
+  );
   if (miniPlayerEnabledCheckbox) {
-    miniPlayerEnabledCheckbox.checked = localStorage.getItem("darkstudio-mini-players-enabled") !== "false";
+    miniPlayerEnabledCheckbox.checked =
+      localStorage.getItem("darkstudio-mini-players-enabled") !== "false";
     miniPlayerEnabledCheckbox.addEventListener("change", () => {
-      localStorage.setItem("darkstudio-mini-players-enabled", String(miniPlayerEnabledCheckbox.checked));
+      localStorage.setItem(
+        "darkstudio-mini-players-enabled",
+        String(miniPlayerEnabledCheckbox.checked),
+      );
       const player = document.getElementById("mini-player");
       if (player) {
         player.hidden = !miniPlayerEnabledCheckbox.checked;
-        player.classList.toggle("visible", miniPlayerEnabledCheckbox.checked && Boolean(player.querySelector("iframe")));
+        player.classList.toggle(
+          "visible",
+          miniPlayerEnabledCheckbox.checked &&
+            Boolean(player.querySelector("iframe")),
+        );
       }
     });
   }
 
-  
   // Mini-player geometry: isolate player layout from the app grid and AI panel.
   (function initMiniPlayerMovement() {
     const player = document.getElementById("mini-player");
@@ -620,20 +795,32 @@ if (!blockWeb) {
     // Each provider/content subtype owns an independent size preference.
     // A mixed feed gets its own profile, so it cannot overwrite a single-media size.
     const getMediaProfile = (item = getMedia()) => {
-      const profiles = [...list.querySelectorAll(".mini-player-item")]
-        .map(media => media.dataset.mediaProfile || "generic:default");
+      const profiles = [...list.querySelectorAll(".mini-player-item")].map(
+        (media) => media.dataset.mediaProfile || "generic:default",
+      );
       if (profiles.length > 1) return "stack:" + profiles.join("+");
       return item?.dataset.mediaProfile || "generic:default";
     };
     const readSavedSizes = () => {
       try {
         const value = JSON.parse(localStorage.getItem(sizeKey) || "{}");
-        return value && typeof value === "object" && !Array.isArray(value) ? value : {};
-      } catch { return {}; }
+        return value && typeof value === "object" && !Array.isArray(value)
+          ? value
+          : {};
+      } catch {
+        return {};
+      }
     };
     const getSavedSize = (item = getMedia()) => {
       const saved = readSavedSizes()[getMediaProfile(item)];
-      if (!saved || !Number.isFinite(saved.width) || !Number.isFinite(saved.height) || saved.width <= 0 || saved.height <= 0) return null;
+      if (
+        !saved ||
+        !Number.isFinite(saved.width) ||
+        !Number.isFinite(saved.height) ||
+        saved.width <= 0 ||
+        saved.height <= 0
+      )
+        return null;
       return { width: saved.width, height: saved.height };
     };
     const getDefaultSize = () => {
@@ -662,23 +849,27 @@ if (!blockWeb) {
     const isExpanded = () => player.classList.contains("is-expanded");
     const SPOTIFY_HEIGHTS = [80, 152, 352];
     const isSpotify = () => Boolean(getMedia()?.classList.contains("spotify"));
-    const isYouTube = (item = getMedia()) => Boolean(item?.classList.contains("youtube"));
+    const isYouTube = (item = getMedia()) =>
+      Boolean(item?.classList.contains("youtube"));
     const getMaxWidth = (width, item = getMedia()) =>
       isYouTube(item) ? Math.min(width, 340) : width;
-    const getMinHeight = () => isSpotify() ? 80 : 1;
+    const getMinHeight = () => (isSpotify() ? 80 : 1);
     const getMaxHeight = (height) =>
       isSpotify() ? Math.min(height, 352) : height;
     const snapSpotifyHeight = (height, availableHeight) => {
-      const options = SPOTIFY_HEIGHTS.filter(value => value <= availableHeight);
+      const options = SPOTIFY_HEIGHTS.filter(
+        (value) => value <= availableHeight,
+      );
       if (!options.length) return Math.max(1, availableHeight);
       return options.reduce((closest, value) =>
-        Math.abs(value - height) < Math.abs(closest - height) ? value : closest
+        Math.abs(value - height) < Math.abs(closest - height) ? value : closest,
       );
     };
     const setRect = (left, top, width, height, animate = true) => {
       if (!isExpanded()) {
         const cappedWidth = getMaxWidth(width);
-        if (cappedWidth < width && !isSpotify()) height = cappedWidth / (getRatio(getMedia()) || (width / height));
+        if (cappedWidth < width && !isSpotify())
+          height = cappedWidth / (getRatio(getMedia()) || width / height);
         width = cappedWidth;
       }
       height = getMaxHeight(height);
@@ -689,54 +880,91 @@ if (!blockWeb) {
       player.style.setProperty("right", "auto", "important");
       player.style.setProperty("bottom", "auto", "important");
       player.style.setProperty("width", Math.round(width) + "px", "important");
-      player.style.setProperty("height", Math.round(height) + "px", "important");
-      player.style.setProperty("--mini-player-fit-width", Math.round(width) + "px");
-      player.style.setProperty("--mini-player-fit-height", Math.round(height) + "px");
-      player.style.setProperty("--mini-player-editor-left", Math.round(left) + "px");
-      player.style.setProperty("--mini-player-editor-top", Math.round(top) + "px");
+      player.style.setProperty(
+        "height",
+        Math.round(height) + "px",
+        "important",
+      );
+      player.style.setProperty(
+        "--mini-player-fit-width",
+        Math.round(width) + "px",
+      );
+      player.style.setProperty(
+        "--mini-player-fit-height",
+        Math.round(height) + "px",
+      );
+      player.style.setProperty(
+        "--mini-player-editor-left",
+        Math.round(left) + "px",
+      );
+      player.style.setProperty(
+        "--mini-player-editor-top",
+        Math.round(top) + "px",
+      );
       player.classList.toggle("mini-player-resizing", !animate);
       updateToolbarPlacement();
     };
     const refreshSpotifyEmbedsForLayout = () => {
-      list.querySelectorAll(".mini-player-item.spotify iframe").forEach((iframe) => {
-        const src = iframe.getAttribute("src");
-        if (!src) return;
-        // Spotify chooses its internal compact/large layout during iframe load.
-        // Recreate only the embed on fullscreen exit so it reads the restored size.
-        const replacement = iframe.cloneNode(false);
-        replacement.setAttribute("src", src);
-        replacement.style.cssText = iframe.style.cssText;
-        for (const attr of iframe.attributes) {
-          if (attr.name !== "src" && attr.name !== "style") {
-            replacement.setAttribute(attr.name, attr.value);
+      list
+        .querySelectorAll(".mini-player-item.spotify iframe")
+        .forEach((iframe) => {
+          const src = iframe.getAttribute("src");
+          if (!src) return;
+          // Spotify chooses its internal compact/large layout during iframe load.
+          // Recreate only the embed on fullscreen exit so it reads the restored size.
+          const replacement = iframe.cloneNode(false);
+          replacement.setAttribute("src", src);
+          replacement.style.cssText = iframe.style.cssText;
+          for (const attr of iframe.attributes) {
+            if (attr.name !== "src" && attr.name !== "style") {
+              replacement.setAttribute(attr.name, attr.value);
+            }
           }
-        }
-        iframe.replaceWith(replacement);
-      });
+          iframe.replaceWith(replacement);
+        });
     };
 
     const syncMiniPlayerContent = (width, height) => {
       height = getMaxHeight(height);
       const items = [...list.querySelectorAll(".mini-player-item")];
-      items.forEach(item => {
+      items.forEach((item) => {
         item.style.setProperty("width", "100%", "important");
-        item.style.setProperty("height", Math.round(height) + "px", "important");
+        item.style.setProperty(
+          "height",
+          Math.round(height) + "px",
+          "important",
+        );
         if (!item.classList.contains("spotify")) {
           const ratio = getRatio(item);
           item.style.aspectRatio = item.classList.contains("tiktok")
             ? "9 / 16"
             : item.style.aspectRatio || "16 / 9";
           const iframe = item.querySelector("iframe");
-          if (iframe) iframe.style.setProperty("aspect-ratio", ratio < 1 ? "9 / 16" : "16 / 9", "important");
+          if (iframe)
+            iframe.style.setProperty(
+              "aspect-ratio",
+              ratio < 1 ? "9 / 16" : "16 / 9",
+              "important",
+            );
         }
         const iframe = item.querySelector("iframe");
         if (iframe) {
           iframe.style.setProperty("width", "100%", "important");
-          iframe.style.setProperty("height", Math.round(height) + "px", "important");
+          iframe.style.setProperty(
+            "height",
+            Math.round(height) + "px",
+            "important",
+          );
         }
       });
-      player.style.setProperty("--mini-player-content-width", Math.round(width) + "px");
-      player.style.setProperty("--mini-player-content-height", Math.round(height) + "px");
+      player.style.setProperty(
+        "--mini-player-content-width",
+        Math.round(width) + "px",
+      );
+      player.style.setProperty(
+        "--mini-player-content-height",
+        Math.round(height) + "px",
+      );
     };
 
     player.addEventListener("darkstudio:media-updated", () => {
@@ -753,11 +981,27 @@ if (!blockWeb) {
         const size = getSavedSize() || getDefaultSize();
         const minWidth = isSpotify() ? Math.min(340, bounds.width) : 1;
         const minHeight = isSpotify() ? Math.min(80, bounds.height) : 1;
-        const width = clamp(size.width, minWidth, Math.max(minWidth, bounds.width));
-        const height = clamp(size.height, minHeight, Math.max(minHeight, bounds.height));
+        const width = clamp(
+          size.width,
+          minWidth,
+          Math.max(minWidth, bounds.width),
+        );
+        const height = clamp(
+          size.height,
+          minHeight,
+          Math.max(minHeight, bounds.height),
+        );
         const current = player.getBoundingClientRect();
-        const left = clamp(current.left, bounds.left, Math.max(bounds.left, bounds.right - width));
-        const top = clamp(current.top, bounds.top, Math.max(bounds.top, bounds.bottom - height));
+        const left = clamp(
+          current.left,
+          bounds.left,
+          Math.max(bounds.left, bounds.right - width),
+        );
+        const top = clamp(
+          current.top,
+          bounds.top,
+          Math.max(bounds.top, bounds.bottom - height),
+        );
         setRect(left, top, width, height);
         syncMiniPlayerContent(width, height);
         savePosition();
@@ -766,7 +1010,10 @@ if (!blockWeb) {
     const savePosition = () => {
       const r = player.getBoundingClientRect();
       try {
-        localStorage.setItem(positionKey, JSON.stringify({ left: r.left, top: r.top }));
+        localStorage.setItem(
+          positionKey,
+          JSON.stringify({ left: r.left, top: r.top }),
+        );
         const sizes = readSavedSizes();
         sizes[getMediaProfile()] = { width: r.width, height: r.height };
         localStorage.setItem(sizeKey, JSON.stringify(sizes));
@@ -775,7 +1022,8 @@ if (!blockWeb) {
     let captionRotationTimer = null;
     let captionChangeTimer = null;
     const stopCaptionRotation = () => {
-      if (captionRotationTimer !== null) window.clearInterval(captionRotationTimer);
+      if (captionRotationTimer !== null)
+        window.clearInterval(captionRotationTimer);
       if (captionChangeTimer !== null) window.clearTimeout(captionChangeTimer);
       captionRotationTimer = null;
       captionChangeTimer = null;
@@ -792,8 +1040,16 @@ if (!blockWeb) {
       caption.classList.toggle("portrait", portrait);
       caption.classList.toggle("landscape", !portrait);
       const messages = portrait
-        ? ["DARKSTUDIO • MINI-PLAYER", "FOQUE NO CÓDIGO • VÍDEO ATIVO", "ARRASTE PARA MOVER • CANTO PARA REDIMENSIONAR"]
-        : ["DARKSTUDIO • MINI-PLAYER", "VÍDEO ATIVO • EDITOR INDEPENDENTE", "ARRASTE PARA MOVER • CANTO PARA REDIMENSIONAR"];
+        ? [
+            "DARKSTUDIO • MINI-PLAYER",
+            "FOQUE NO CÓDIGO • VÍDEO ATIVO",
+            "ARRASTE PARA MOVER • CANTO PARA REDIMENSIONAR",
+          ]
+        : [
+            "DARKSTUDIO • MINI-PLAYER",
+            "VÍDEO ATIVO • EDITOR INDEPENDENTE",
+            "ARRASTE PARA MOVER • CANTO PARA REDIMENSIONAR",
+          ];
       if (captionRotationTimer === null) {
         let index = 0;
         caption.textContent = messages[index];
@@ -816,16 +1072,32 @@ if (!blockWeb) {
     };
     const clearExpandedState = () => {
       stopCaptionRotation();
-      editorSurface.classList.remove("mini-player-fit-portrait", "mini-player-fit-landscape");
+      editorSurface.classList.remove(
+        "mini-player-fit-portrait",
+        "mini-player-fit-landscape",
+      );
       editorSurface.style.removeProperty("--mini-player-fit-width");
       editorSurface.style.removeProperty("--mini-player-fit-height");
-      player.classList.remove("is-expanded-portrait", "is-expanded-landscape", "mini-player-resizing");
+      player.classList.remove(
+        "is-expanded-portrait",
+        "is-expanded-landscape",
+        "mini-player-resizing",
+      );
       player.querySelector(".mini-player-orientation-caption")?.remove();
-      player.querySelectorAll(".mini-player-caution-tape").forEach(el => el.remove());
+      player
+        .querySelectorAll(".mini-player-caution-tape")
+        .forEach((el) => el.remove());
     };
     const getEditorBounds = () => {
       const r = editorSurface.getBoundingClientRect();
-      return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
+      return {
+        left: r.left,
+        top: r.top,
+        right: r.right,
+        bottom: r.bottom,
+        width: r.width,
+        height: r.height,
+      };
     };
     const updateToolbarPlacement = () => {
       if (!toolbar || !player.isConnected) return;
@@ -854,7 +1126,10 @@ if (!blockWeb) {
       if (item.classList.contains("spotify")) {
         const width = bounds.width;
         const height = Math.min(80, bounds.height);
-        player.classList.remove("is-expanded-portrait", "is-expanded-landscape");
+        player.classList.remove(
+          "is-expanded-portrait",
+          "is-expanded-landscape",
+        );
         const left = bounds.left;
         const top = Math.max(bounds.top, bounds.bottom - height);
         setRect(left, top, width, height);
@@ -872,16 +1147,30 @@ if (!blockWeb) {
       player.classList.toggle("is-expanded-portrait", portrait);
       player.classList.toggle("is-expanded-landscape", !portrait);
       const left = portrait
-        ? clamp(bounds.right - fittedWidth, bounds.left, bounds.right - fittedWidth)
+        ? clamp(
+            bounds.right - fittedWidth,
+            bounds.left,
+            bounds.right - fittedWidth,
+          )
         : clamp(bounds.left, bounds.left, bounds.right - fittedWidth);
       const top = clamp(bounds.top, bounds.top, bounds.bottom - fittedHeight);
       setRect(left, top, fittedWidth, fittedHeight);
       syncMiniPlayerContent(fittedWidth, fittedHeight);
       addCaption(portrait);
       devLog("layout expanded", {
-        media: item.className, portrait, ratio,
-        editor: { width: Math.round(bounds.width), height: Math.round(bounds.height) },
-        player: { left: Math.round(left), top: Math.round(top), width: Math.round(fittedWidth), height: Math.round(fittedHeight) }
+        media: item.className,
+        portrait,
+        ratio,
+        editor: {
+          width: Math.round(bounds.width),
+          height: Math.round(bounds.height),
+        },
+        player: {
+          left: Math.round(left),
+          top: Math.round(top),
+          width: Math.round(fittedWidth),
+          height: Math.round(fittedHeight),
+        },
       });
     };
 
@@ -893,19 +1182,43 @@ if (!blockWeb) {
       const defaultSize = getDefaultSize();
       const minWidth = isSpotify() ? Math.min(340, bounds.width) : 1;
       const minHeight = isSpotify() ? Math.min(80, bounds.height) : 1;
-      const width = clamp(defaultSize.width, minWidth, Math.max(minWidth, bounds.width));
-      const height = clamp(defaultSize.height, minHeight, Math.max(minHeight, bounds.height));
-      const left = clamp(Number(savedPos?.left) || bounds.left, bounds.left, Math.max(bounds.left, bounds.right - width));
-      const top = clamp(Number(savedPos?.top) || bounds.top, bounds.top, Math.max(bounds.top, bounds.bottom - height));
+      const width = clamp(
+        defaultSize.width,
+        minWidth,
+        Math.max(minWidth, bounds.width),
+      );
+      const height = clamp(
+        defaultSize.height,
+        minHeight,
+        Math.max(minHeight, bounds.height),
+      );
+      const left = clamp(
+        Number(savedPos?.left) || bounds.left,
+        bounds.left,
+        Math.max(bounds.left, bounds.right - width),
+      );
+      const top = clamp(
+        Number(savedPos?.top) || bounds.top,
+        bounds.top,
+        Math.max(bounds.top, bounds.bottom - height),
+      );
       setRect(left, top, width, height);
       syncMiniPlayerContent(width, height);
     } catch {}
 
     expandButton.addEventListener("click", () => {
-      if (suppressClick) { suppressClick = false; return; }
+      if (suppressClick) {
+        suppressClick = false;
+        return;
+      }
       if (!isExpanded()) {
         const r = player.getBoundingClientRect();
-        restoreRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+        restoreRect = {
+          left: r.left,
+          top: r.top,
+          width: r.width,
+          height: r.height,
+        };
         player.classList.add("is-expanded");
         expandButton.textContent = "↙";
         expandButton.title = "Restaurar mini-player";
@@ -917,14 +1230,25 @@ if (!blockWeb) {
         const r = restoreRect || { left: 20, top: 90, ...getDefaultSize() };
         const bounds = editorSurface.getBoundingClientRect();
         const restoredWidth = isSpotify()
-          ? Math.max(Math.min(340, bounds.width), Math.min(r.width, bounds.width))
+          ? Math.max(
+              Math.min(340, bounds.width),
+              Math.min(r.width, bounds.width),
+            )
           : Math.min(r.width, bounds.width);
         const restoredHeight = Math.min(getMaxHeight(r.height), bounds.height);
         setRect(
-          clamp(r.left, bounds.left, Math.max(bounds.left, bounds.right - restoredWidth)),
-          clamp(r.top, bounds.top, Math.max(bounds.top, bounds.bottom - restoredHeight)),
+          clamp(
+            r.left,
+            bounds.left,
+            Math.max(bounds.left, bounds.right - restoredWidth),
+          ),
+          clamp(
+            r.top,
+            bounds.top,
+            Math.max(bounds.top, bounds.bottom - restoredHeight),
+          ),
           restoredWidth,
-          restoredHeight
+          restoredHeight,
         );
         expandButton.textContent = "⛶";
         expandButton.title = "Expandir mini-player";
@@ -950,21 +1274,41 @@ if (!blockWeb) {
     // Drag the floating player from its toolbar. In expanded mode, drag from the expand/restore
     // control; route pointer movement through window so capture remains reliable over iframes.
     const startDrag = (event, handle) => {
-      if (event.button !== 0 || (handle === toolbar && event.target.closest("button"))) return;
+      if (
+        event.button !== 0 ||
+        (handle === toolbar && event.target.closest("button"))
+      )
+        return;
       if (handle === toolbar && isExpanded()) return;
       if (handle === expandButton && !isExpanded()) return;
       const r = player.getBoundingClientRect();
-      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, left: r.left, top: r.top, width: r.width, height: r.height, handle };
-      try { handle.setPointerCapture?.(event.pointerId); } catch {}
+      drag = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        left: r.left,
+        top: r.top,
+        width: r.width,
+        height: r.height,
+        handle,
+      };
+      try {
+        handle.setPointerCapture?.(event.pointerId);
+      } catch {}
       handle.style.touchAction = "none";
       player.classList.add("mini-player-dragging");
       event.preventDefault();
       event.stopPropagation();
-      devLog("drag start", { expanded: isExpanded(), left: r.left, top: r.top });
+      devLog("drag start", {
+        expanded: isExpanded(),
+        left: r.left,
+        top: r.top,
+      });
     };
     const moveDrag = (event) => {
       if (!drag || drag.id !== event.pointerId) return;
-      const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+      const dx = event.clientX - drag.x,
+        dy = event.clientY - drag.y;
       if (Math.abs(dx) + Math.abs(dy) > 3) {
         suppressClick = true;
         if (isExpanded() && isSpotify()) {
@@ -977,12 +1321,26 @@ if (!blockWeb) {
         }
       }
       const bounds = editorSurface.getBoundingClientRect();
-      const left = clamp(drag.left + dx, bounds.left, Math.max(bounds.left, bounds.right - drag.width));
-      const top = clamp(drag.top + dy, bounds.top, Math.max(bounds.top, bounds.bottom - drag.height));
+      const left = clamp(
+        drag.left + dx,
+        bounds.left,
+        Math.max(bounds.left, bounds.right - drag.width),
+      );
+      const top = clamp(
+        drag.top + dy,
+        bounds.top,
+        Math.max(bounds.top, bounds.bottom - drag.height),
+      );
       setRect(left, top, drag.width, drag.height, false);
       if (isExpanded()) {
-        player.style.setProperty("--mini-player-editor-left", Math.round(left) + "px");
-        player.style.setProperty("--mini-player-editor-top", Math.round(top) + "px");
+        player.style.setProperty(
+          "--mini-player-editor-left",
+          Math.round(left) + "px",
+        );
+        player.style.setProperty(
+          "--mini-player-editor-top",
+          Math.round(top) + "px",
+        );
       }
       event.preventDefault();
     };
@@ -992,24 +1350,31 @@ if (!blockWeb) {
       player.classList.remove("mini-player-dragging", "mini-player-resizing");
       savePosition();
       devLog("drag end", player.getBoundingClientRect().toJSON());
-      if (suppressClick) window.setTimeout(() => { suppressClick = false; }, 100);
+      if (suppressClick)
+        window.setTimeout(() => {
+          suppressClick = false;
+        }, 100);
     };
-    toolbar.addEventListener("pointerdown", e => startDrag(e, toolbar));
+    toolbar.addEventListener("pointerdown", (e) => startDrag(e, toolbar));
     window.addEventListener("pointermove", moveDrag, { passive: false });
     window.addEventListener("pointerup", endDrag);
     window.addEventListener("pointercancel", endDrag);
     window.addEventListener("resize", updateToolbarPlacement);
     if (typeof ResizeObserver === "function") {
-      const toolbarPlacementObserver = new ResizeObserver(updateToolbarPlacement);
+      const toolbarPlacementObserver = new ResizeObserver(
+        updateToolbarPlacement,
+      );
       toolbarPlacementObserver.observe(editorSurface);
       toolbarPlacementObserver.observe(player);
     }
 
     // Resize from every edge/corner, always clamped to the editor's visible rectangle.
     // Spotify is intentionally free-form; other embeds preserve their platform aspect ratio.
-    const resizeHandles = [...player.querySelectorAll(".mini-player-resize-handle[data-resize]")];
-    resizeHandles.forEach(resizeHandle => {
-      resizeHandle.addEventListener("pointerdown", event => {
+    const resizeHandles = [
+      ...player.querySelectorAll(".mini-player-resize-handle[data-resize]"),
+    ];
+    resizeHandles.forEach((resizeHandle) => {
+      resizeHandle.addEventListener("pointerdown", (event) => {
         if (event.button !== 0) return;
         const r = player.getBoundingClientRect();
         const bounds = editorSurface.getBoundingClientRect();
@@ -1024,22 +1389,36 @@ if (!blockWeb) {
           height: r.height,
           ratio: getRatio(getMedia()),
           free: Boolean(getMedia()?.classList.contains("spotify")),
-          bounds: { left: bounds.left, top: bounds.top, right: bounds.right, bottom: bounds.bottom }
+          bounds: {
+            left: bounds.left,
+            top: bounds.top,
+            right: bounds.right,
+            bottom: bounds.bottom,
+          },
         };
-        try { resizeHandle.setPointerCapture?.(event.pointerId); } catch {}
+        try {
+          resizeHandle.setPointerCapture?.(event.pointerId);
+        } catch {}
         player.classList.add("mini-player-resizing");
         event.preventDefault();
         event.stopPropagation();
-        devLog("resize start", { direction: resize.direction, width: r.width, height: r.height, free: resize.free });
+        devLog("resize start", {
+          direction: resize.direction,
+          width: r.width,
+          height: r.height,
+          free: resize.free,
+        });
       });
     });
-    const moveResize = event => {
+    const moveResize = (event) => {
       if (!resize || resize.id !== event.pointerId) return;
       const { direction, bounds } = resize;
       const dx = event.clientX - resize.x;
       const dy = event.clientY - resize.y;
-      let left = resize.left, top = resize.top;
-      let right = resize.left + resize.width, bottom = resize.top + resize.height;
+      let left = resize.left,
+        top = resize.top;
+      let right = resize.left + resize.width,
+        bottom = resize.top + resize.height;
       if (direction.includes("w")) left += dx;
       if (direction.includes("e")) right += dx;
       if (direction.includes("n")) top += dy;
@@ -1049,7 +1428,9 @@ if (!blockWeb) {
       // Preserve the opposite edge when resizing from the west/east handles.
       const minWidth = resize.free
         ? Math.min(340, bounds.right - bounds.left)
-        : (resize.ratio < 1 ? Math.min(119, bounds.right - bounds.left) : 1);
+        : resize.ratio < 1
+          ? Math.min(119, bounds.right - bounds.left)
+          : 1;
       if (direction.includes("w")) {
         right = clamp(right, bounds.left + minWidth, bounds.right);
         left = clamp(left, bounds.left, right - minWidth);
@@ -1065,38 +1446,50 @@ if (!blockWeb) {
       let height = bottom - top;
 
       if (!resize.free) {
-        const ratio = resize.ratio || (width / height);
-        const widthDriven = direction.includes("e") || direction.includes("w")
-          ? (!direction.includes("n") && !direction.includes("s") || Math.abs(dx) >= Math.abs(dy * ratio))
-          : false;
-        if (direction === "e" || direction === "w" || (direction.length === 2 && widthDriven)) {
+        const ratio = resize.ratio || width / height;
+        const widthDriven =
+          direction.includes("e") || direction.includes("w")
+            ? (!direction.includes("n") && !direction.includes("s")) ||
+              Math.abs(dx) >= Math.abs(dy * ratio)
+            : false;
+        if (
+          direction === "e" ||
+          direction === "w" ||
+          (direction.length === 2 && widthDriven)
+        ) {
           height = width / ratio;
-          if (direction.includes("n")) top = resize.top + resize.height - height;
+          if (direction.includes("n"))
+            top = resize.top + resize.height - height;
           else bottom = top + height;
         } else {
           width = height * ratio;
-          if (direction.includes("w")) left = resize.left + resize.width - width;
+          if (direction.includes("w"))
+            left = resize.left + resize.width - width;
           else right = left + width;
         }
         // Re-clamp while preserving the aspect ratio inside the editor.
         if (width > bounds.right - left) {
           width = bounds.right - left;
           height = width / ratio;
-          if (direction.includes("n")) top = resize.top + resize.height - height;
+          if (direction.includes("n"))
+            top = resize.top + resize.height - height;
           else bottom = top + height;
         }
         if (height > bounds.bottom - top) {
           height = bounds.bottom - top;
           width = height * ratio;
-          if (direction.includes("w")) left = resize.left + resize.width - width;
+          if (direction.includes("w"))
+            left = resize.left + resize.width - width;
           else right = left + width;
         }
         if (isYouTube() && width > 340) {
           width = 340;
           height = width / ratio;
-          if (direction.includes("w")) left = resize.left + resize.width - width;
+          if (direction.includes("w"))
+            left = resize.left + resize.width - width;
           else right = left + width;
-          if (direction.includes("n")) top = resize.top + resize.height - height;
+          if (direction.includes("n"))
+            top = resize.top + resize.height - height;
           else bottom = top + height;
         }
         left = clamp(left, bounds.left, bounds.right - width);
@@ -1107,10 +1500,18 @@ if (!blockWeb) {
         // fixed embed dimensions interfering with edge/corner resizing.
         const minWidth = Math.min(340, bounds.right - bounds.left);
         if (direction.includes("w")) {
-          width = clamp(resize.width - dx, minWidth, resize.left + resize.width - bounds.left);
+          width = clamp(
+            resize.width - dx,
+            minWidth,
+            resize.left + resize.width - bounds.left,
+          );
           left = resize.left + resize.width - width;
         } else if (direction.includes("e")) {
-          width = clamp(resize.width + dx, minWidth, bounds.right - resize.left);
+          width = clamp(
+            resize.width + dx,
+            minWidth,
+            bounds.right - resize.left,
+          );
           left = resize.left;
         } else {
           width = resize.width;
@@ -1134,7 +1535,7 @@ if (!blockWeb) {
       syncMiniPlayerContent(width, height);
       event.preventDefault();
     };
-    const stopResize = event => {
+    const stopResize = (event) => {
       if (!resize || resize.id !== event.pointerId) return;
       resize = null;
 
@@ -1147,16 +1548,27 @@ if (!blockWeb) {
     window.addEventListener("pointercancel", stopResize);
 
     const syncPlayerVisibility = () => {
-      const enabled = localStorage.getItem("darkstudio-mini-players-enabled") !== "false";
+      const enabled =
+        localStorage.getItem("darkstudio-mini-players-enabled") !== "false";
       const visible = enabled && isEditorSurfaceVisible();
       player.hidden = !visible;
-      player.classList.toggle("visible", visible && list.querySelector(".mini-player-item") !== null);
+      player.classList.toggle(
+        "visible",
+        visible && list.querySelector(".mini-player-item") !== null,
+      );
       if (visible && isExpanded()) fitExpandedPlayer();
     };
     // Watch the editor and its ancestors so hiding the editor also hides the mini-player.
     const editorVisibilityObserver = new MutationObserver(syncPlayerVisibility);
-    for (let node = editorSurface; node && node !== document.documentElement; node = node.parentElement) {
-      editorVisibilityObserver.observe(node, { attributes: true, attributeFilter: ["class", "style", "hidden"] });
+    for (
+      let node = editorSurface;
+      node && node !== document.documentElement;
+      node = node.parentElement
+    ) {
+      editorVisibilityObserver.observe(node, {
+        attributes: true,
+        attributeFilter: ["class", "style", "hidden"],
+      });
     }
 
     // Recompute only on viewport/media changes, not on every AI panel/grid mutation.
@@ -1166,9 +1578,25 @@ if (!blockWeb) {
       if (isExpanded()) fitExpandedPlayer();
       else {
         const r = player.getBoundingClientRect();
-        const width = Math.max(Math.min(340, bounds.width), Math.min(r.width, bounds.width));
+        const width = Math.max(
+          Math.min(340, bounds.width),
+          Math.min(r.width, bounds.width),
+        );
         const height = Math.min(r.height, bounds.height);
-        setRect(clamp(r.left, bounds.left, Math.max(bounds.left, bounds.right - width)), clamp(r.top, bounds.top, Math.max(bounds.top, bounds.bottom - height)), width, height);
+        setRect(
+          clamp(
+            r.left,
+            bounds.left,
+            Math.max(bounds.left, bounds.right - width),
+          ),
+          clamp(
+            r.top,
+            bounds.top,
+            Math.max(bounds.top, bounds.bottom - height),
+          ),
+          width,
+          height,
+        );
         syncMiniPlayerContent(width, height);
       }
     });
@@ -1177,14 +1605,29 @@ if (!blockWeb) {
       const r = player.getBoundingClientRect();
       if (isExpanded()) fitExpandedPlayer();
       else {
-        const width = Math.max(Math.min(340, bounds.width), Math.min(r.width, bounds.width));
+        const width = Math.max(
+          Math.min(340, bounds.width),
+          Math.min(r.width, bounds.width),
+        );
         const height = Math.min(r.height, bounds.height);
-        setRect(clamp(r.left, bounds.left, Math.max(bounds.left, bounds.right - width)), clamp(r.top, bounds.top, Math.max(bounds.top, bounds.bottom - height)), width, height);
+        setRect(
+          clamp(
+            r.left,
+            bounds.left,
+            Math.max(bounds.left, bounds.right - width),
+          ),
+          clamp(
+            r.top,
+            bounds.top,
+            Math.max(bounds.top, bounds.bottom - height),
+          ),
+          width,
+          height,
+        );
         syncMiniPlayerContent(width, height);
       }
     }).observe(editorSurface);
   })();
-
 
   // ─────────────────────────────────────────────
   // 💾 File Download / Download de Arquivo
@@ -1258,7 +1701,6 @@ if (!blockWeb) {
         editor.classList.remove("execution-active");
       }
 
-
       setTimeout(() => {
         if (!executorActive && executorOutput) {
           executorOutput.innerHTML = "";
@@ -1290,7 +1732,11 @@ if (!blockWeb) {
       const iframe = createIsolatedFrame();
       iframe.title = "Prévia do projeto importado";
       iframe.srcdoc = projectPreview.html;
-      iframe.addEventListener("load", () => setTimeout(projectPreview.revoke, 60000), { once: true });
+      iframe.addEventListener(
+        "load",
+        () => setTimeout(projectPreview.revoke, 60000),
+        { once: true },
+      );
       return;
     }
 
@@ -1368,7 +1814,6 @@ if (!blockWeb) {
 
       executorPanel.classList.add("executor-visible");
     });
-
   }
 
   // ─────────────────────────────────────────────
@@ -1628,7 +2073,8 @@ ${code}
 
   function config() {
     const opening = !WebsiteContainer.classList.contains("settings-active");
-    const wasExtensionsActive = WebsiteContainer.classList.contains("extensions-active");
+    const wasExtensionsActive =
+      WebsiteContainer.classList.contains("extensions-active");
     const extensionsPanel = document.getElementById("extensions-panel");
     const editorInput = document.getElementById("Editor-Input");
     const emptyState = document.getElementById("workspace-empty-state");
@@ -1645,7 +2091,8 @@ ${code}
     if (opening) {
       const fileLauncher = document.getElementById("file-gutter-icon");
       const fileView = document.getElementById("file-manager-view");
-      const fileAlreadySelected = fileLauncher?.getAttribute("aria-pressed") === "true";
+      const fileAlreadySelected =
+        fileLauncher?.getAttribute("aria-pressed") === "true";
       if (wasExtensionsActive && optionsPanel) optionsPanel.hidden = false;
       if (!fileAlreadySelected) {
         fileLauncher?.click();
@@ -1659,18 +2106,26 @@ ${code}
     WebsiteContainer.classList.toggle("settings-active", opening);
     configMenu.hidden = !opening;
     try {
-      localStorage.setItem(ACTIVE_WORKBENCH_VIEW_KEY, opening ? "settings" : "files");
+      localStorage.setItem(
+        ACTIVE_WORKBENCH_VIEW_KEY,
+        opening ? "settings" : "files",
+      );
     } catch {}
     window.darkStudioSettingsTransition = false;
     // Ao fechar Configurações, respeita o estado vazio do Explorer em vez de exibir Monaco sem arquivos.
-    if (editorInput) editorInput.hidden = opening || Boolean(emptyState && !emptyState.hidden);
+    if (editorInput)
+      editorInput.hidden = opening || Boolean(emptyState && !emptyState.hidden);
 
     if (opening) {
       requestAnimationFrame(() => {
         if (!WebsiteContainer.classList.contains("settings-active")) return;
         try {
-          const savedScrollTop = Number(localStorage.getItem(SETTINGS_SCROLL_KEY));
-          configMenu.scrollTop = Number.isFinite(savedScrollTop) ? savedScrollTop : 0;
+          const savedScrollTop = Number(
+            localStorage.getItem(SETTINGS_SCROLL_KEY),
+          );
+          configMenu.scrollTop = Number.isFinite(savedScrollTop)
+            ? savedScrollTop
+            : 0;
         } catch {
           configMenu.scrollTop = 0;
         }
@@ -1685,24 +2140,34 @@ ${code}
 
   window.config = config;
 
-  configMenu?.addEventListener("scroll", () => {
-    if (!WebsiteContainer.classList.contains("settings-active")) return;
-    clearTimeout(settingsScrollSaveTimer);
-    settingsScrollSaveTimer = window.setTimeout(() => {
-      try {
-        localStorage.setItem(SETTINGS_SCROLL_KEY, String(configMenu.scrollTop));
-      } catch {}
-    }, 160);
-  }, { passive: true });
+  configMenu?.addEventListener(
+    "scroll",
+    () => {
+      if (!WebsiteContainer.classList.contains("settings-active")) return;
+      clearTimeout(settingsScrollSaveTimer);
+      settingsScrollSaveTimer = window.setTimeout(() => {
+        try {
+          localStorage.setItem(
+            SETTINGS_SCROLL_KEY,
+            String(configMenu.scrollTop),
+          );
+        } catch {}
+      }, 160);
+    },
+    { passive: true },
+  );
 
   // O editor de prompt só precisa do módulo NightCoder quando sua seção é expandida.
-  const aiSettingsDetails = [...document.querySelectorAll("#config details.settings-tree")]
-    .find((details) => details.querySelector('summary[data-i18n="aiHeading"]'));
+  const aiSettingsDetails = [
+    ...document.querySelectorAll("#config details.settings-tree"),
+  ].find((details) => details.querySelector('summary[data-i18n="aiHeading"]'));
   aiSettingsDetails?.addEventListener("toggle", () => {
     if (aiSettingsDetails.open) void window.darkStudioLoadNightCoder?.();
   });
 
-  setupPanelResizers(WebsiteContainer, () => { chatOpen = true; });
+  setupPanelResizers(WebsiteContainer, () => {
+    chatOpen = true;
+  });
 
   // ─────────────────────────────────────────────
   // ⚙️ Shortcuts / Atalhos
@@ -1716,55 +2181,66 @@ ${code}
   });
 
   // Shortcuts used by the user's VS Code profile plus file-tab controls.
-  document.addEventListener("keydown", (e) => {
-    if (e.repeat) return;
-    const key = e.key.toLowerCase();
-    if (e.ctrlKey && !e.altKey && !e.shiftKey && key === "l" &&
-        (e.target instanceof Element && e.target.closest("#Editor-Input, .monaco-editor"))) {
-      e.preventDefault();
-      e.stopPropagation();
-      window.editor?.trigger("keyboard", "editor.action.gotoLine", null);
-      return;
-    }
-    if (e.ctrlKey && !e.metaKey && key === "tab") {
-      e.preventDefault();
-      e.stopPropagation();
-      window.darkStudioCycleEditorTab?.(e.shiftKey ? -1 : 1);
-      return;
-    }
-    if (e.ctrlKey && !e.metaKey && e.shiftKey && key === "w") {
-      e.preventDefault();
-      e.stopPropagation();
-      window.darkStudioCloseEditorTabs?.(true);
-      return;
-    }
-    if (e.ctrlKey && !e.metaKey && !e.shiftKey && key === "w") {
-      e.preventDefault();
-      e.stopPropagation();
-      window.darkStudioCloseEditorTabs?.(false);
-      return;
-    }
-    if (e.ctrlKey && e.altKey && !e.shiftKey && key === "e") {
-      e.preventDefault();
-      window.darkStudioSetActiveView?.("map");
-      return;
-    }
-    if (e.ctrlKey && e.altKey && !e.shiftKey && key === "c") {
-      e.preventDefault();
-      if (window.darkStudioDesktop?.isDesktop) void window.darkStudioOpenDesktopExtension?.("darkstudio.gitlens");
-      else window.darkStudioSetActiveView?.("map");
-      return;
-    }
-    if (e.ctrlKey && e.shiftKey && !e.altKey && key === "x") {
-      e.preventDefault();
-      window.darkStudioSetActiveView?.("map");
-      return;
-    }
-    if (e.ctrlKey && e.altKey && !e.shiftKey && key === "d") {
-      e.preventDefault();
-      window.darkStudioSetActiveView?.("debugger");
-    }
-  }, true);
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.repeat) return;
+      const key = e.key.toLowerCase();
+      if (
+        e.ctrlKey &&
+        !e.altKey &&
+        !e.shiftKey &&
+        key === "l" &&
+        e.target instanceof Element &&
+        e.target.closest("#Editor-Input, .monaco-editor")
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.editor?.trigger("keyboard", "editor.action.gotoLine", null);
+        return;
+      }
+      if (e.ctrlKey && !e.metaKey && key === "tab") {
+        e.preventDefault();
+        e.stopPropagation();
+        window.darkStudioCycleEditorTab?.(e.shiftKey ? -1 : 1);
+        return;
+      }
+      if (e.ctrlKey && !e.metaKey && e.shiftKey && key === "w") {
+        e.preventDefault();
+        e.stopPropagation();
+        window.darkStudioCloseEditorTabs?.(true);
+        return;
+      }
+      if (e.ctrlKey && !e.metaKey && !e.shiftKey && key === "w") {
+        e.preventDefault();
+        e.stopPropagation();
+        window.darkStudioCloseEditorTabs?.(false);
+        return;
+      }
+      if (e.ctrlKey && e.altKey && !e.shiftKey && key === "e") {
+        e.preventDefault();
+        window.darkStudioSetActiveView?.("map");
+        return;
+      }
+      if (e.ctrlKey && e.altKey && !e.shiftKey && key === "c") {
+        e.preventDefault();
+        if (window.darkStudioDesktop?.isDesktop)
+          void window.darkStudioOpenDesktopExtension?.("darkstudio.gitlens");
+        else window.darkStudioSetActiveView?.("map");
+        return;
+      }
+      if (e.ctrlKey && e.shiftKey && !e.altKey && key === "x") {
+        e.preventDefault();
+        window.darkStudioSetActiveView?.("map");
+        return;
+      }
+      if (e.ctrlKey && e.altKey && !e.shiftKey && key === "d") {
+        e.preventDefault();
+        window.darkStudioSetActiveView?.("debugger");
+      }
+    },
+    true,
+  );
 
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey && !e.altKey && e.key.toLowerCase() === "s") {
@@ -1798,7 +2274,11 @@ ${code}
 
     // Ctrl+I dentro do Monaco pertence ao assistente inline; não deve
     // também alternar o painel completo do NightCoder.
-    if (e.target instanceof Element && e.target.closest("#Editor-Input, .monaco-editor")) return;
+    if (
+      e.target instanceof Element &&
+      e.target.closest("#Editor-Input, .monaco-editor")
+    )
+      return;
 
     if (e.ctrlKey && e.key.toLowerCase() === "i") {
       e.preventDefault();
@@ -1845,7 +2325,12 @@ ${code}
     }
 
     if (login) login.style.opacity = "1";
-    if (!isInitialCheck && hadOfflineConnection && isMobile !== "Mobile" && aviso) {
+    if (
+      !isInitialCheck &&
+      hadOfflineConnection &&
+      isMobile !== "Mobile" &&
+      aviso
+    ) {
       if (getDevMode()) console.log("🟢 " + t("online"));
       aviso.textContent = t("onInternet");
       aviso.classList.add("is-visible");
@@ -1909,6 +2394,122 @@ ${code}
     });
   }
 
+  const SIGNATURE_FONT_STORAGE_KEY = "signatureGoogleFont";
+  let signatureFontRequest = 0;
+
+  function parseGoogleFontInput(value) {
+    let href = value.trim();
+    if (!href) return null;
+
+    if (/<link\b/i.test(href)) {
+      const parsed = new DOMParser().parseFromString(href, "text/html");
+      const fontLink = [...parsed.querySelectorAll("link[href]")].find((link) => {
+        try {
+          const url = new URL(link.href);
+          return (
+            url.protocol === "https:" &&
+            url.hostname === "fonts.googleapis.com" &&
+            url.pathname.startsWith("/css") &&
+            url.searchParams.has("family")
+          );
+        } catch {
+          return false;
+        }
+      });
+      if (!fontLink) return null;
+      href = fontLink.href;
+    }
+
+    try {
+      const url = new URL(href);
+      const family = url.searchParams.get("family")?.split(":")[0].trim();
+      if (
+        url.protocol !== "https:" ||
+        url.hostname !== "fonts.googleapis.com" ||
+        !url.pathname.startsWith("/css") ||
+        !family ||
+        !/^[\p{L}\p{N} _-]+$/u.test(family)
+      ) {
+        return null;
+      }
+      return { href: url.href, family };
+    } catch {
+      return null;
+    }
+  }
+
+  function setSignatureFontStatus(messageKey) {
+    if (!signatureFontStatus) return;
+    signatureFontStatus.textContent = messageKey ? t(messageKey) : "";
+    signatureFontStatus.hidden = !messageKey;
+  }
+
+  function applySignatureFont(value) {
+    const request = ++signatureFontRequest;
+    const rawValue = value.trim();
+    signatureFontInput?.setCustomValidity("");
+    if (!rawValue) {
+      document
+        .querySelectorAll('link[data-signature-google-font]')
+        .forEach((link) => link.remove());
+      document.documentElement.style.removeProperty("--signature-font-family");
+      localStorage.removeItem(SIGNATURE_FONT_STORAGE_KEY);
+      setSignatureFontStatus("");
+      return;
+    }
+
+    const font = parseGoogleFontInput(rawValue);
+    if (!font) {
+      setSignatureFontStatus("signatureFontUrlInvalid");
+      signatureFontInput?.setCustomValidity(t("signatureFontUrlInvalid"));
+      console.error("DarkStudio: invalid Google Fonts URL or link snippet.");
+      return;
+    }
+
+    setSignatureFontStatus("");
+    document
+      .querySelectorAll('link[data-signature-google-font="pending"]')
+      .forEach((link) => link.remove());
+
+    const stylesheet = document.createElement("link");
+    stylesheet.rel = "stylesheet";
+    stylesheet.href = font.href;
+    stylesheet.dataset.signatureGoogleFont = "pending";
+    stylesheet.onload = () => {
+      if (request !== signatureFontRequest) {
+        stylesheet.remove();
+        return;
+      }
+      document
+        .querySelectorAll('link[data-signature-google-font="active"]')
+        .forEach((link) => link.remove());
+      stylesheet.dataset.signatureGoogleFont = "active";
+      document.documentElement.style.setProperty(
+        "--signature-font-family",
+        JSON.stringify(font.family),
+      );
+      localStorage.setItem(SIGNATURE_FONT_STORAGE_KEY, font.href);
+    };
+    stylesheet.onerror = () => {
+      stylesheet.remove();
+      if (request !== signatureFontRequest) return;
+      setSignatureFontStatus("signatureFontUrlLoadError");
+      console.error("DarkStudio: could not load Google Font stylesheet.", font.href);
+    };
+    document.head.appendChild(stylesheet);
+  }
+
+  if (signatureFontInput) {
+    const savedSignatureFont = localStorage.getItem(SIGNATURE_FONT_STORAGE_KEY);
+    if (savedSignatureFont) {
+      signatureFontInput.value = savedSignatureFont;
+      applySignatureFont(savedSignatureFont);
+    }
+    signatureFontInput.addEventListener("change", () => {
+      applySignatureFont(signatureFontInput.value);
+    });
+  }
+
   // ─────────────────────────────────────────────
   // 🖥️ Screen Size Check / Verificação de Tela
   // ─────────────────────────────────────────────
@@ -1928,7 +2529,10 @@ ${code}
     const options = document.getElementById("options");
     const footer = document.getElementById("workspace-footer");
     const workspaceContainer = document.getElementById("Website-Container");
-    if (document.documentElement.classList.contains("mobile-device") && window.innerWidth <= 700) {
+    if (
+      document.documentElement.classList.contains("mobile-device") &&
+      window.innerWidth <= 700
+    ) {
       workspaceContainer?.style.removeProperty("--workspace-height");
       document.getElementById("ds-now-playing")?.style.removeProperty("height");
       return;
@@ -1937,8 +2541,8 @@ ${code}
       document.getElementById("main-content"),
       document.getElementById("config"),
       document.getElementById("mindmap-container"),
-      document.getElementById("extensions-panel")
-    ].find(panel => {
+      document.getElementById("extensions-panel"),
+    ].find((panel) => {
       if (!panel || getComputedStyle(panel).display === "none") return false;
       const rect = panel.getBoundingClientRect();
       return rect.width > 0 && rect.height > 0;
@@ -1948,7 +2552,10 @@ ${code}
     if (!containingBlock) return;
     const optionsRect = options.getBoundingClientRect();
     const parentRect = containingBlock.getBoundingClientRect();
-    footer.style.left = `${Math.max(0, optionsRect.right - parentRect.left + 8)}px`;
+    const launcherRail = document.getElementById("workspace-launcher-rail");
+    const launcherRailRight =
+      launcherRail?.getBoundingClientRect().right ?? optionsRect.left;
+    footer.style.left = `${Math.max(0, launcherRailRight - parentRect.left + 8)}px`;
 
     const sizingContainer = workspaceContainer || containingBlock;
     const minimumHeight = Math.min(260, window.innerHeight);
@@ -1958,9 +2565,15 @@ ${code}
       const footerRect = footer.getBoundingClientRect();
       const targetContentBottom = footerRect.top - 3;
       const heightAdjustment = targetContentBottom - contentRect.bottom;
-      if (Math.abs(heightAdjustment) < .5) break;
-      const nextHeight = Math.max(minimumHeight, currentContainerRect.height + heightAdjustment);
-      sizingContainer.style.setProperty("--workspace-height", `${nextHeight}px`);
+      if (Math.abs(heightAdjustment) < 0.5) break;
+      const nextHeight = Math.max(
+        minimumHeight,
+        currentContainerRect.height + heightAdjustment,
+      );
+      sizingContainer.style.setProperty(
+        "--workspace-height",
+        `${nextHeight}px`,
+      );
     }
 
     const nowPlaying = document.getElementById("ds-now-playing");
@@ -1986,8 +2599,10 @@ ${code}
     document.getElementById("mindmap-container"),
     document.getElementById("extensions-panel"),
     document.getElementById("workspace-footer"),
-    document.getElementById("Website-Container")
-  ].filter(Boolean).forEach(panel => optionsResizeObserver.observe(panel));
+    document.getElementById("Website-Container"),
+  ]
+    .filter(Boolean)
+    .forEach((panel) => optionsResizeObserver.observe(panel));
   syncWorkspacePanelHeight();
 
   // ─────────────────────────────────────────────
@@ -2033,15 +2648,21 @@ ${code}
   }
 
   async function applyWallpaperColors() {
-    const wallpaperColorsInput = document.getElementById("wallpaper-colors-checkbox");
+    const wallpaperColorsInput = document.getElementById(
+      "wallpaper-colors-checkbox",
+    );
     if (!wallpaperColorsInput?.checked) return;
 
     const root = document.documentElement;
-    const storedPrimary = localStorage.getItem("wallpaperPrimaryColor") || "#5d00ff";
-    const storedSecondary = localStorage.getItem("wallpaperSecondaryColor") || "#5d00ff";
+    const storedPrimary =
+      localStorage.getItem("wallpaperPrimaryColor") || "#5d00ff";
+    const storedSecondary =
+      localStorage.getItem("wallpaperSecondaryColor") || "#5d00ff";
     root.style.setProperty("--primary-color", storedPrimary);
     root.style.setProperty("--secondary-color", storedSecondary);
-    const storedSecondaryRgb = storedSecondary.match(/^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i);
+    const storedSecondaryRgb = storedSecondary.match(
+      /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i,
+    );
     if (storedSecondaryRgb) {
       root.style.setProperty(
         "--secondary-rgb",
@@ -2057,9 +2678,17 @@ ${code}
 
     try {
       await window.darkStudioLoadColorThief?.();
-      if (!wallpaperColorsInput.checked || typeof window.ColorThief !== "function") return;
+      if (
+        !wallpaperColorsInput.checked ||
+        typeof window.ColorThief !== "function"
+      )
+        return;
       const palette = new window.ColorThief().getPalette(image, 2);
-      if (!Array.isArray(palette) || !Array.isArray(palette[0]) || palette[0].length < 3) {
+      if (
+        !Array.isArray(palette) ||
+        !Array.isArray(palette[0]) ||
+        palette[0].length < 3
+      ) {
         throw new Error("Color Thief returned an invalid wallpaper palette.");
       }
       const primary = colorToHex(palette[0]);
@@ -2103,16 +2732,18 @@ ${code}
       }
     });
     checkbox.checked = savedEnabled;
-    const needsWallpaperPalette = localStorage.getItem("wallpaperColorsEnabled") === "true";
-    if ((savedEnabled || needsWallpaperPalette) && savedImg && pageBgImg) pageBgImg.src = savedImg;
+    const needsWallpaperPalette =
+      localStorage.getItem("wallpaperColorsEnabled") === "true";
+    if ((savedEnabled || needsWallpaperPalette) && savedImg && pageBgImg)
+      pageBgImg.src = savedImg;
     if (range) {
       range.value = savedBlur;
       if (valueSpan) valueSpan.textContent = String(savedBlur);
       document.documentElement.style.setProperty("--bg-blur", savedBlur + "px");
     }
 
-    // Ensure UI reflects current enabled state
-    setTimeout(() => toggleBg(savedEnabled), 10);
+    // Keep the wallpaper hidden until its image is ready; CSS hides it on the first paint.
+    toggleBg(savedEnabled);
 
     checkbox.addEventListener("change", (e) => {
       const v = e.target.checked;
@@ -2136,7 +2767,10 @@ ${code}
         }
         const reader = new FileReader();
         reader.onerror = () => {
-          console.error("Could not read the selected background image:", reader.error);
+          console.error(
+            "Could not read the selected background image:",
+            reader.error,
+          );
           if (localStorage.getItem("wallpaperColorsEnabled") === "true") {
             setWallpaperColorStatus("wallpaperColorsError");
           }
@@ -2269,17 +2903,23 @@ ${code}
   loadCheckboxState();
 
   const seasonalThemeInput = document.getElementById("auto-fest-checkbox");
-  const wallpaperColorsInput = document.getElementById("wallpaper-colors-checkbox");
+  const wallpaperColorsInput = document.getElementById(
+    "wallpaper-colors-checkbox",
+  );
   const seasonalThemeOption = document.getElementById("seasonal-theme-option");
-  const wallpaperColorsOption = document.getElementById("wallpaper-colors-option");
+  const wallpaperColorsOption = document.getElementById(
+    "wallpaper-colors-option",
+  );
   const customColorSettings = document.getElementById("custom-color-settings");
   const savedSeasonalTheme = localStorage.getItem("autoTheme");
-  const wallpaperColorsEnabled = localStorage.getItem("wallpaperColorsEnabled") === "true";
+  const wallpaperColorsEnabled =
+    localStorage.getItem("wallpaperColorsEnabled") === "true";
 
   if (seasonalThemeInput && savedSeasonalTheme !== null) {
     seasonalThemeInput.checked = savedSeasonalTheme === "true";
   }
-  if (wallpaperColorsInput) wallpaperColorsInput.checked = wallpaperColorsEnabled;
+  if (wallpaperColorsInput)
+    wallpaperColorsInput.checked = wallpaperColorsEnabled;
   if (wallpaperColorsEnabled && seasonalThemeInput) {
     seasonalThemeInput.checked = false;
     localStorage.setItem("autoTheme", "false");
@@ -2345,10 +2985,14 @@ ${code}
     const accent = localStorage.getItem("accentColor");
     const legacyDefaults = ["#ff8a3d", "#ff6700", "#683ab7"];
     setBorderColor(
-      border && !legacyDefaults.includes(border.toLowerCase()) ? border : "#5d00ff",
+      border && !legacyDefaults.includes(border.toLowerCase())
+        ? border
+        : "#5d00ff",
     );
     setAccentColor(
-      accent && !legacyDefaults.includes(accent.toLowerCase()) ? accent : "#5d00ff",
+      accent && !legacyDefaults.includes(accent.toLowerCase())
+        ? accent
+        : "#5d00ff",
     );
   }
 
@@ -2368,7 +3012,10 @@ ${code}
   });
 
   wallpaperColorsInput?.addEventListener("change", () => {
-    localStorage.setItem("wallpaperColorsEnabled", String(wallpaperColorsInput.checked));
+    localStorage.setItem(
+      "wallpaperColorsEnabled",
+      String(wallpaperColorsInput.checked),
+    );
     if (wallpaperColorsInput.checked && seasonalThemeInput) {
       seasonalThemeInput.checked = false;
       localStorage.setItem("autoTheme", "false");
@@ -2378,7 +3025,8 @@ ${code}
     if (wallpaperColorsInput.checked) {
       const image = document.getElementById("page-bg-img");
       const savedBackground = localStorage.getItem("bgImageData") || "";
-      if (savedBackground && image && !image.getAttribute("src")) image.src = savedBackground;
+      if (savedBackground && image && !image.getAttribute("src"))
+        image.src = savedBackground;
       if (image?.complete && image.naturalWidth) void applyWallpaperColors();
     } else {
       setWallpaperColorStatus("");
@@ -2487,7 +3135,12 @@ ${code}
         const savedAccent = localStorage.getItem("accentColor");
         const customAccent =
           localStorage.getItem("accentColorCustomized") === "true" ||
-          Boolean(savedAccent && !["#5d00ff", "#683ab7", "#ff6700"].includes(savedAccent.toLowerCase()));
+          Boolean(
+            savedAccent &&
+            !["#5d00ff", "#683ab7", "#ff6700"].includes(
+              savedAccent.toLowerCase(),
+            ),
+          );
         if (
           document.getElementById("auto-fest-checkbox")?.checked ||
           localStorage.getItem("wallpaperColorsEnabled") === "true" ||

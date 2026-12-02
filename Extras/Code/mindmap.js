@@ -18,8 +18,13 @@ const MAX_LOCAL_STORAGE_STATE_CHARS = 350_000;
 const OPEN_EDITOR_TABS_KEY = "darkstudio-open-editor-tabs-v1";
 let openEditorTabIds = [];
 try {
-  const storedTabs = JSON.parse(localStorage.getItem(OPEN_EDITOR_TABS_KEY) || "[]");
-  if (Array.isArray(storedTabs)) openEditorTabIds = storedTabs.filter((id) => typeof id === "string").slice(-30);
+  const storedTabs = JSON.parse(
+    localStorage.getItem(OPEN_EDITOR_TABS_KEY) || "[]",
+  );
+  if (Array.isArray(storedTabs))
+    openEditorTabIds = storedTabs
+      .filter((id) => typeof id === "string")
+      .slice(-30);
 } catch {}
 let storageQuotaWarningShown = false;
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -34,7 +39,8 @@ function applyLanguageToNode(node, language, manual = false) {
   const parentPath = parent?.filePath || "";
   const newPath = parentPath ? `${parentPath}/${newName}` : newName;
 
-  if (nodes.some((item) => item.id !== node.id && item.filePath === newPath)) return false;
+  if (nodes.some((item) => item.id !== node.id && item.filePath === newPath))
+    return false;
 
   node.name = newName;
   node.filePath = newPath;
@@ -48,7 +54,10 @@ function applyLanguageToNode(node, language, manual = false) {
   if (currentEditingNode?.id === node.id) {
     window.darkStudioWorkspaceCurrentFile = node;
     if (window.editor?.getModel() && window.monaco?.editor?.setModelLanguage) {
-      window.monaco.editor.setModelLanguage(window.editor.getModel(), language.monaco);
+      window.monaco.editor.setModelLanguage(
+        window.editor.getModel(),
+        language.monaco,
+      );
     }
     const display = document.querySelector("#code-language h4");
     if (display) display.textContent = language.label;
@@ -64,8 +73,10 @@ function syncDetectedWorkspaceLanguage(label) {
   const node = currentEditingNode;
   if (!node || node.type === "folder" || node.languageOverride) return;
   let language = getWorkspaceLanguage(label);
-  if (!language && String(label) === tr("text")) language = getWorkspaceLanguage("Texto");
-  if (!language && String(label) === tr("gitText")) language = getWorkspaceLanguage("Git");
+  if (!language && String(label) === tr("text"))
+    language = getWorkspaceLanguage("Texto");
+  if (!language && String(label) === tr("gitText"))
+    language = getWorkspaceLanguage("Git");
   if (!language) return;
 
   // Não redesenhe nem salve o Workspace a cada análise se a extensão já está correta.
@@ -84,33 +95,55 @@ function showLanguageContextMenu(node, x, y) {
     position: "fixed",
     left: `${Math.max(8, Math.min(x, window.innerWidth - 230))}px`,
     top: `${Math.max(8, Math.min(y, window.innerHeight - 420))}px`,
-    zIndex: "1000003", width: "220px", maxHeight: "min(420px, 80vh)",
-    overflowY: "auto", padding: "6px", borderRadius: "9px",
+    zIndex: "1000003",
+    width: "220px",
+    maxHeight: "min(420px, 80vh)",
+    overflowY: "auto",
+    padding: "6px",
+    borderRadius: "9px",
     border: "1px solid var(--secondary-color, #5d00ff)",
-    background: "#151515", color: "#fff", boxShadow: "0 12px 32px #0009",
+    background: "#151515",
+    color: "#fff",
+    boxShadow: "0 12px 32px #0009",
   });
 
   const autoButton = document.createElement("button");
   autoButton.type = "button";
   autoButton.textContent = "Detectar automaticamente";
   Object.assign(autoButton.style, {
-    display: "block", width: "100%", padding: "9px 10px", border: "0",
-    borderRadius: "5px", background: "transparent", color: "inherit",
-    textAlign: "left", font: "inherit", fontSize: "13px", cursor: "pointer",
+    display: "block",
+    width: "100%",
+    padding: "9px 10px",
+    border: "0",
+    borderRadius: "5px",
+    background: "transparent",
+    color: "inherit",
+    textAlign: "left",
+    font: "inherit",
+    fontSize: "13px",
+    cursor: "pointer",
   });
-  autoButton.addEventListener("mouseenter", () => { autoButton.style.background = "rgba(120,90,255,.2)"; });
-  autoButton.addEventListener("mouseleave", () => { autoButton.style.background = "transparent"; });
+  autoButton.addEventListener("mouseenter", () => {
+    autoButton.style.background = "rgba(120,90,255,.2)";
+  });
+  autoButton.addEventListener("mouseleave", () => {
+    autoButton.style.background = "transparent";
+  });
   autoButton.addEventListener("click", () => {
     menu.remove();
-    const detected = getFileExtension(node.name) === "ps1"
-      ? "PowerShell"
-      : detectLanguage(String(node.content || ""));
+    const detected =
+      getFileExtension(node.name) === "ps1"
+        ? "PowerShell"
+        : detectLanguage(String(node.content || ""));
     node.languageOverride = false;
     node.languageOverrideLabel = "";
     node.detectedLanguageLabel = detected;
 
-    const language = getWorkspaceLanguage(detected) ||
-      (detected === tr("text") || detected === tr("gitText") ? getWorkspaceLanguage("Texto") : null);
+    const language =
+      getWorkspaceLanguage(detected) ||
+      (detected === tr("text") || detected === tr("gitText")
+        ? getWorkspaceLanguage("Texto")
+        : null);
     if (language && getFileExtension(node.name) !== language.extension) {
       if (!applyLanguageToNode(node, language, false)) {
         alert(tr("fileExists"));
@@ -123,9 +156,16 @@ function showLanguageContextMenu(node, x, y) {
 
     if (currentEditingNode?.id === node.id) {
       window.darkStudioWorkspaceCurrentFile = node;
-      const monacoLanguage = language?.monaco || getLanguageFromFile(node.filePath || node.name);
-      if (window.editor?.getModel() && window.monaco?.editor?.setModelLanguage) {
-        window.monaco.editor.setModelLanguage(window.editor.getModel(), monacoLanguage);
+      const monacoLanguage =
+        language?.monaco || getLanguageFromFile(node.filePath || node.name);
+      if (
+        window.editor?.getModel() &&
+        window.monaco?.editor?.setModelLanguage
+      ) {
+        window.monaco.editor.setModelLanguage(
+          window.editor.getModel(),
+          monacoLanguage,
+        );
       }
       const display = document.querySelector("#code-language h4");
       if (display) display.textContent = detected;
@@ -135,7 +175,11 @@ function showLanguageContextMenu(node, x, y) {
 
   const heading = document.createElement("div");
   heading.textContent = "Definir linguagem / extensão";
-  Object.assign(heading.style, { padding: "8px 10px", fontSize: "12px", opacity: ".75" });
+  Object.assign(heading.style, {
+    padding: "8px 10px",
+    fontSize: "12px",
+    opacity: ".75",
+  });
   menu.appendChild(heading);
 
   for (const language of WORKSPACE_LANGUAGES) {
@@ -143,14 +187,28 @@ function showLanguageContextMenu(node, x, y) {
     button.type = "button";
     button.textContent = `${language.label} (.${language.extension})`;
     Object.assign(button.style, {
-      display: "block", width: "100%", padding: "8px 10px", border: "0",
-      borderRadius: "5px", background: "transparent", color: "inherit",
-      textAlign: "left", font: "inherit", fontSize: "13px", cursor: "pointer",
+      display: "block",
+      width: "100%",
+      padding: "8px 10px",
+      border: "0",
+      borderRadius: "5px",
+      background: "transparent",
+      color: "inherit",
+      textAlign: "left",
+      font: "inherit",
+      fontSize: "13px",
+      cursor: "pointer",
     });
-    if (node.languageOverrideLabel === language.label) button.style.background = "rgba(120,90,255,.25)";
-    button.addEventListener("mouseenter", () => { button.style.background = "rgba(120,90,255,.2)"; });
+    if (node.languageOverrideLabel === language.label)
+      button.style.background = "rgba(120,90,255,.25)";
+    button.addEventListener("mouseenter", () => {
+      button.style.background = "rgba(120,90,255,.2)";
+    });
     button.addEventListener("mouseleave", () => {
-      button.style.background = node.languageOverrideLabel === language.label ? "rgba(120,90,255,.25)" : "transparent";
+      button.style.background =
+        node.languageOverrideLabel === language.label
+          ? "rgba(120,90,255,.25)"
+          : "transparent";
     });
     button.addEventListener("click", () => {
       menu.remove();
@@ -162,8 +220,14 @@ function showLanguageContextMenu(node, x, y) {
         window.darkStudioWorkspaceCurrentFile = node;
         if (window.editor && typeof window.editor.setValue === "function") {
           window.editor.setValue(node.content || "");
-          if (window.editor.getModel() && window.monaco?.editor?.setModelLanguage) {
-            window.monaco.editor.setModelLanguage(window.editor.getModel(), language.monaco);
+          if (
+            window.editor.getModel() &&
+            window.monaco?.editor?.setModelLanguage
+          ) {
+            window.monaco.editor.setModelLanguage(
+              window.editor.getModel(),
+              language.monaco,
+            );
           }
         }
         const display = document.querySelector("#code-language h4");
@@ -180,7 +244,10 @@ function showLanguageContextMenu(node, x, y) {
       document.removeEventListener("pointerdown", closeMenu, true);
     }
   };
-  setTimeout(() => document.addEventListener("pointerdown", closeMenu, true), 0);
+  setTimeout(
+    () => document.addEventListener("pointerdown", closeMenu, true),
+    0,
+  );
 }
 
 const mind = document.getElementById("mindmap-container");
@@ -220,8 +287,10 @@ const WORKSPACES_KEY = "darkstudio_workspaces_v1";
 const ACTIVE_WORKSPACE_KEY = "darkstudio_active_workspace_id";
 const ACTIVE_WORKSPACE_FILE_PREFIX = "darkstudio_active_file_id:";
 let workspaceAutosaveInstalled = false;
-const EMPTY_FILE_DELETE_ENABLED_KEY = "darkstudio_empty_file_auto_delete_enabled";
-const EMPTY_FILE_DELETE_MINUTES_KEY = "darkstudio_empty_file_auto_delete_minutes";
+const EMPTY_FILE_DELETE_ENABLED_KEY =
+  "darkstudio_empty_file_auto_delete_enabled";
+const EMPTY_FILE_DELETE_MINUTES_KEY =
+  "darkstudio_empty_file_auto_delete_minutes";
 const DEFAULT_EMPTY_FILE_DELETE_MINUTES = 15;
 const MIN_EMPTY_FILE_DELETE_MINUTES = 3.1;
 let emptyFileDeletionEnabled = false;
@@ -252,36 +321,88 @@ function getNode(id) {
 function saveAndRenderEditorTabs() {
   const tabs = document.getElementById("editor-tabs");
   if (!tabs) return;
-  openEditorTabIds = [...new Set(openEditorTabIds)].filter((id) => {
-    const node = getNode(id);
-    return node && node.type !== "folder" && node.type !== "image" && node.type !== "binary";
-  }).slice(-30);
-  try { localStorage.setItem(OPEN_EDITOR_TABS_KEY, JSON.stringify(openEditorTabIds)); } catch {}
-  tabs.replaceChildren();
-  for (const id of openEditorTabIds) {
+  openEditorTabIds = [...new Set(openEditorTabIds)]
+    .filter((id) => {
+      const node = getNode(id);
+      return (
+        node &&
+        node.type !== "folder" &&
+        node.type !== "image" &&
+        node.type !== "binary"
+      );
+    })
+    .slice(-30);
+  try {
+    localStorage.setItem(
+      OPEN_EDITOR_TABS_KEY,
+      JSON.stringify(openEditorTabIds),
+    );
+  } catch {}
+  const existingTabs = new Map(
+    [...tabs.children].map((tab) => [tab.dataset.fileId, tab]),
+  );
+  const renderedIds = new Set();
+  for (const [index, id] of openEditorTabIds.entries()) {
     const node = getNode(id);
     if (!node) continue;
-    const tab = document.createElement("div");
-    tab.className = "editor-file-tab";
-    tab.setAttribute("role", "tab");
+    let tab = existingTabs.get(id);
+    if (!tab) {
+      tab = document.createElement("div");
+      tab.className = "editor-file-tab is-opening";
+      tab.dataset.fileId = id;
+      tab.setAttribute("role", "tab");
+      const label = document.createElement("span");
+      label.className = "editor-file-tab-label";
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "editor-file-tab-close";
+      close.textContent = "×";
+      close.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          closeEditorTab(id);
+          return;
+        }
+        close.disabled = true;
+        tab.classList.add("is-closing");
+        let fallbackTimer;
+        const finishClose = () => {
+          window.clearTimeout(fallbackTimer);
+          closeEditorTab(id);
+        };
+        tab.addEventListener(
+          "animationend",
+          (animationEvent) => {
+            if (animationEvent.target === tab) finishClose();
+          },
+          { once: true },
+        );
+        fallbackTimer = window.setTimeout(finishClose, 220);
+      });
+      tab.append(label, close);
+      tab.addEventListener("animationend", (animationEvent) => {
+        if (animationEvent.target === tab) tab.classList.remove("is-opening");
+      });
+      tab.addEventListener("click", () => {
+        const currentNode = getNode(id);
+        if (currentNode) openNodeInEditor(currentNode);
+      });
+    }
+
+    const label = tab.querySelector(".editor-file-tab-label");
+    const close = tab.querySelector(".editor-file-tab-close");
+    if (label) label.textContent = node.name;
     tab.setAttribute("aria-selected", String(currentEditingNode?.id === id));
     tab.title = node.filePath || node.name;
-    const label = document.createElement("span");
-    label.className = "editor-file-tab-label";
-    label.textContent = node.name;
-    const close = document.createElement("button");
-    close.type = "button";
-    close.className = "editor-file-tab-close";
-    close.setAttribute("aria-label", `Fechar ${node.name}`);
-    close.textContent = "×";
-    close.addEventListener("click", (event) => {
-      event.stopPropagation();
-      closeEditorTab(id);
-    });
-    tab.append(label, close);
-    tab.addEventListener("click", () => openNodeInEditor(node));
-    tabs.appendChild(tab);
+    close?.setAttribute("aria-label", `Fechar ${node.name}`);
+    const currentTab = tabs.children[index];
+    if (currentTab !== tab) tabs.insertBefore(tab, currentTab || null);
+    renderedIds.add(id);
   }
+  for (const [id, tab] of existingTabs) if (!renderedIds.has(id)) tab.remove();
+  document
+    .getElementById("main-content")
+    ?.classList.toggle("has-editor-tabs", tabs.childElementCount > 0);
 }
 
 function closeEditorTab(id) {
@@ -289,7 +410,8 @@ function closeEditorTab(id) {
   if (index < 0) return;
   openEditorTabIds.splice(index, 1);
   if (currentEditingNode?.id === id) {
-    const nextId = openEditorTabIds[Math.min(index, openEditorTabIds.length - 1)];
+    const nextId =
+      openEditorTabIds[Math.min(index, openEditorTabIds.length - 1)];
     const nextNode = nextId ? getNode(nextId) : null;
     if (nextNode) openNodeInEditor(nextNode);
     else {
@@ -322,9 +444,11 @@ window.darkStudioCloseEditorTabs = (all = false) => {
 window.darkStudioCycleEditorTab = (direction = 1) => {
   if (!openEditorTabIds.length) return false;
   const currentIndex = openEditorTabIds.indexOf(currentEditingNode?.id);
-  const nextIndex = currentIndex < 0
-    ? 0
-    : (currentIndex + direction + openEditorTabIds.length) % openEditorTabIds.length;
+  const nextIndex =
+    currentIndex < 0
+      ? 0
+      : (currentIndex + direction + openEditorTabIds.length) %
+        openEditorTabIds.length;
   const node = getNode(openEditorTabIds[nextIndex]);
   if (!node) return false;
   openNodeInEditor(node);
@@ -343,18 +467,32 @@ function rememberActiveWorkspaceFile(node) {
       localStorage.setItem("darkstudio-editor-session-mode", "workspace");
     }
   } catch (error) {
-    console.warn("DarkStudio: não foi possível lembrar o arquivo ativo.", error);
+    console.warn(
+      "DarkStudio: não foi possível lembrar o arquivo ativo.",
+      error,
+    );
   }
 }
 
 function restoreActiveWorkspaceFile() {
   try {
-    if (localStorage.getItem("darkstudio-editor-session-mode") === "external-file") return false;
+    if (
+      localStorage.getItem("darkstudio-editor-session-mode") === "external-file"
+    )
+      return false;
   } catch {}
   let savedId = "";
-  try { savedId = localStorage.getItem(activeWorkspaceFileKey()) || ""; } catch {}
+  try {
+    savedId = localStorage.getItem(activeWorkspaceFileKey()) || "";
+  } catch {}
   const node = savedId ? getNode(savedId) : null;
-  if (!node || node.type === "folder" || node.type === "image" || node.type === "binary") return false;
+  if (
+    !node ||
+    node.type === "folder" ||
+    node.type === "image" ||
+    node.type === "binary"
+  )
+    return false;
   openNodeInEditor(node);
   return true;
 }
@@ -369,10 +507,6 @@ function getNodeElement(id) {
 function getWorkspacePath(node) {
   return node?.filePath || node?.name || "";
 }
-
-
-
-
 
 function escapeSelector(value) {
   if (window.CSS?.escape) return CSS.escape(String(value));
@@ -405,14 +539,26 @@ function applyWorkspacePan() {
 // ============================================================
 
 function getWorkspaceSnapshot() {
-  return { id: workspaceId, name: workspaceName, description: workspaceDescription,
-    tags: [...workspaceTags], photo: workspacePhoto, nodes, connections, workspacePan: { ...workspacePan } };
+  return {
+    id: workspaceId,
+    name: workspaceName,
+    description: workspaceDescription,
+    tags: [...workspaceTags],
+    photo: workspacePhoto,
+    nodes,
+    connections,
+    workspacePan: { ...workspacePan },
+  };
 }
 function readWorkspaceRegistry() {
   try {
     const stored = JSON.parse(localStorage.getItem(WORKSPACES_KEY) || "[]");
-    return Array.isArray(stored) ? stored.filter((item) => item && typeof item.id === "string") : [];
-  } catch { return []; }
+    return Array.isArray(stored)
+      ? stored.filter((item) => item && typeof item.id === "string")
+      : [];
+  } catch {
+    return [];
+  }
 }
 function makeWorkspaceRegistryEntry(snapshot, includeContent = true) {
   const entry = {
@@ -420,29 +566,50 @@ function makeWorkspaceRegistryEntry(snapshot, includeContent = true) {
     name: snapshot.name || "workspace 1",
     description: snapshot.description || "",
     tags: Array.isArray(snapshot.tags) ? [...snapshot.tags] : [],
-    photo: typeof snapshot.photo === "string" && snapshot.photo.length <= 100_000 ? snapshot.photo : "",
+    photo:
+      typeof snapshot.photo === "string" && snapshot.photo.length <= 100_000
+        ? snapshot.photo
+        : "",
     workspacePan: snapshot.workspacePan || { x: 0, y: 0 },
-    nodeCount: Array.isArray(snapshot.nodes) ? snapshot.nodes.length : Number(snapshot.nodeCount) || 0,
+    nodeCount: Array.isArray(snapshot.nodes)
+      ? snapshot.nodes.length
+      : Number(snapshot.nodeCount) || 0,
   };
   if (includeContent) {
     entry.nodes = Array.isArray(snapshot.nodes) ? snapshot.nodes : [];
-    entry.connections = Array.isArray(snapshot.connections) ? snapshot.connections : [];
+    entry.connections = Array.isArray(snapshot.connections)
+      ? snapshot.connections
+      : [];
   }
   return entry;
 }
 
 function saveState() {
   const snapshot = getWorkspaceSnapshot();
-  const state = { nodes, connections, workspaceName, workspaceDescription, workspaceTags, workspacePan };
+  const state = {
+    nodes,
+    connections,
+    workspaceName,
+    workspaceDescription,
+    workspaceTags,
+    workspacePan,
+  };
   // Estime o volume pelo conteúdo antes de serializar para não criar strings
   // gigantes só para descobrir que localStorage não tem espaço suficiente.
   const estimatedContentChars = nodes.reduce(
-    (total, node) => total + (typeof node.content === "string" ? node.content.length : 0),
+    (total, node) =>
+      total + (typeof node.content === "string" ? node.content.length : 0),
     0,
   );
-  const keepContentInLocalStorage = estimatedContentChars <= MAX_LOCAL_STORAGE_STATE_CHARS;
-  const serializedState = keepContentInLocalStorage ? JSON.stringify(state) : "";
-  const registryEntry = makeWorkspaceRegistryEntry(snapshot, keepContentInLocalStorage);
+  const keepContentInLocalStorage =
+    estimatedContentChars <= MAX_LOCAL_STORAGE_STATE_CHARS;
+  const serializedState = keepContentInLocalStorage
+    ? JSON.stringify(state)
+    : "";
+  const registryEntry = makeWorkspaceRegistryEntry(
+    snapshot,
+    keepContentInLocalStorage,
+  );
   const workspaces = readWorkspaceRegistry();
   const index = workspaces.findIndex((item) => item.id === workspaceId);
   if (index >= 0) workspaces[index] = registryEntry;
@@ -459,9 +626,13 @@ function saveState() {
     localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId);
   } catch (error) {
     if (error?.name === "QuotaExceededError") {
-      try { localStorage.removeItem(STORAGE_KEY); } catch {}
       try {
-        const compactRegistry = workspaces.map((item) => makeWorkspaceRegistryEntry(item, false));
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      try {
+        const compactRegistry = workspaces.map((item) =>
+          makeWorkspaceRegistryEntry(item, false),
+        );
         localStorage.setItem(WORKSPACES_KEY, JSON.stringify(compactRegistry));
         localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId);
       } catch {}
@@ -472,7 +643,10 @@ function saveState() {
         storageQuotaWarningShown = true;
       }
     } else {
-      console.warn("DarkStudio: não foi possível salvar os metadados do Workspace.", error);
+      console.warn(
+        "DarkStudio: não foi possível salvar os metadados do Workspace.",
+        error,
+      );
     }
   }
 
@@ -493,7 +667,8 @@ function openWorkspaceDB() {
       }
     };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error || new Error("Falha no IndexedDB"));
+    request.onerror = () =>
+      reject(request.error || new Error("Falha no IndexedDB"));
   });
   return indexedDbPromise;
 }
@@ -522,18 +697,27 @@ async function restoreStateFromIndexedDB(id = workspaceId) {
   try {
     const db = await openWorkspaceDB();
     const saved = await new Promise((resolve, reject) => {
-      const request = db.transaction("workspace", "readonly").objectStore("workspace").get(id || "current");
+      const request = db
+        .transaction("workspace", "readonly")
+        .objectStore("workspace")
+        .get(id || "current");
       request.onsuccess = () => resolve(request.result || null);
       request.onerror = () => reject(request.error);
     });
     if (!saved || !Array.isArray(saved.nodes)) return false;
-    if (Number.isFinite(saved.workspacePan?.x) && Number.isFinite(saved.workspacePan?.y)) {
+    if (
+      Number.isFinite(saved.workspacePan?.x) &&
+      Number.isFinite(saved.workspacePan?.y)
+    ) {
       workspacePan = { x: saved.workspacePan.x, y: saved.workspacePan.y };
     }
     normalizeWorkspaceData(saved);
     return true;
   } catch (error) {
-    console.warn("DarkStudio: não foi possível restaurar o Workspace ampliado.", error);
+    console.warn(
+      "DarkStudio: não foi possível restaurar o Workspace ampliado.",
+      error,
+    );
     return false;
   }
 }
@@ -542,23 +726,69 @@ function normalizeWorkspaceData(data = {}) {
   nodes = Array.isArray(data.nodes) ? data.nodes : [];
   connections = Array.isArray(data.connections) ? data.connections : [];
   workspaceName = data.name || data.workspaceName || "workspace 1";
-  workspaceDescription = typeof data.description === "string" ? data.description : (typeof data.workspaceDescription === "string" ? data.workspaceDescription : "");
+  workspaceDescription =
+    typeof data.description === "string"
+      ? data.description
+      : typeof data.workspaceDescription === "string"
+        ? data.workspaceDescription
+        : "";
   const savedTags = Array.isArray(data.tags) ? data.tags : data.workspaceTags;
-  workspaceTags = Array.isArray(savedTags) ? [...new Set(savedTags.filter((tag) => typeof tag === "string").map((tag) => tag.trim()).filter(Boolean))] : [];
-  workspacePhoto = typeof data.photo === "string" && data.photo.startsWith("data:image/") ? data.photo : "";
-  workspacePan = Number.isFinite(data.workspacePan?.x) && Number.isFinite(data.workspacePan?.y) ? { x: data.workspacePan.x, y: data.workspacePan.y } : { x: 0, y: 0 };
+  workspaceTags = Array.isArray(savedTags)
+    ? [
+        ...new Set(
+          savedTags
+            .filter((tag) => typeof tag === "string")
+            .map((tag) => tag.trim())
+            .filter(Boolean),
+        ),
+      ]
+    : [];
+  workspacePhoto =
+    typeof data.photo === "string" && data.photo.startsWith("data:image/")
+      ? data.photo
+      : "";
+  workspacePan =
+    Number.isFinite(data.workspacePan?.x) &&
+    Number.isFinite(data.workspacePan?.y)
+      ? { x: data.workspacePan.x, y: data.workspacePan.y }
+      : { x: 0, y: 0 };
   for (const node of nodes) {
-    node.id = String(node.id || makeId()); node.name = node.name || tr("newFile");
-    node.content = typeof node.content === "string" ? node.content : ""; node.filePath = node.filePath || node.name; node.type = node.type || "text";
-    if (!Number.isFinite(node.x)) node.x = 120; if (!Number.isFinite(node.y)) node.y = 120;
-    node.x = snapToGrid(node.x); node.y = snapToGrid(node.y);
-    node.width = Math.max(MIN_NODE_WIDTH, snapToGrid(Number(node.width) || 144));
-    node.height = Math.max(MIN_NODE_HEIGHT, snapToGrid(Number(node.height) || 48));
-    if (!Number.isFinite(node.vx)) node.vx = 0; if (!Number.isFinite(node.vy)) node.vy = 0;
-    if (!Number.isFinite(node.zIndex)) node.zIndex = 0; if (node.type === "folder") node.isOpen = node.isOpen !== false;
+    node.id = String(node.id || makeId());
+    node.name = node.name || tr("newFile");
+    node.content = typeof node.content === "string" ? node.content : "";
+    node.filePath = node.filePath || node.name;
+    node.type = node.type || "text";
+    if (!Number.isFinite(node.x)) node.x = 120;
+    if (!Number.isFinite(node.y)) node.y = 120;
+    node.x = snapToGrid(node.x);
+    node.y = snapToGrid(node.y);
+    node.width = Math.max(
+      MIN_NODE_WIDTH,
+      snapToGrid(Number(node.width) || 144),
+    );
+    node.height = Math.max(
+      MIN_NODE_HEIGHT,
+      snapToGrid(Number(node.height) || 48),
+    );
+    if (!Number.isFinite(node.vx)) node.vx = 0;
+    if (!Number.isFinite(node.vy)) node.vy = 0;
+    if (!Number.isFinite(node.zIndex)) node.zIndex = 0;
+    if (node.type === "folder") node.isOpen = node.isOpen !== false;
   }
-  connections = connections.filter((connection) => getNode(connection.from) && getNode(connection.to) && connection.from !== connection.to);
-  for (const node of nodes) if (node.parentFolderId && !nodes.some((item) => item.id === node.parentFolderId && item.type === "folder")) delete node.parentFolderId;
+  connections = connections.filter(
+    (connection) =>
+      getNode(connection.from) &&
+      getNode(connection.to) &&
+      connection.from !== connection.to,
+  );
+  for (const node of nodes)
+    if (
+      node.parentFolderId &&
+      !nodes.some(
+        (item) => item.id === node.parentFolderId && item.type === "folder",
+      )
+    )
+      delete node.parentFolderId;
 }
 function loadState() {
   try {
@@ -567,18 +797,33 @@ function loadState() {
     let active = workspaces.find((item) => item.id === activeId);
     if (!workspaces.length) {
       let legacy = {};
-      try { legacy = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); } catch {}
+      try {
+        legacy = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      } catch {}
       workspaceId = makeId();
-      active = { id: workspaceId, name: legacy.workspaceName || "workspace 1", description: legacy.workspaceDescription || "",
-        tags: legacy.workspaceTags || [], photo: "", nodes: legacy.nodes || [], connections: legacy.connections || [], workspacePan: legacy.workspacePan || { x: 0, y: 0 } };
+      active = {
+        id: workspaceId,
+        name: legacy.workspaceName || "workspace 1",
+        description: legacy.workspaceDescription || "",
+        tags: legacy.workspaceTags || [],
+        photo: "",
+        nodes: legacy.nodes || [],
+        connections: legacy.connections || [],
+        workspacePan: legacy.workspacePan || { x: 0, y: 0 },
+      };
       workspaces = [active];
-      localStorage.setItem(WORKSPACES_KEY, JSON.stringify(workspaces)); localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId);
+      localStorage.setItem(WORKSPACES_KEY, JSON.stringify(workspaces));
+      localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId);
     } else if (!active) {
-      active = workspaces[0]; workspaceId = active.id; localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId);
+      active = workspaces[0];
+      workspaceId = active.id;
+      localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId);
     } else workspaceId = active.id;
     normalizeWorkspaceData(active);
   } catch (error) {
-    console.warn("DarkStudio: erro ao carregar o Workspace.", error); workspaceId = makeId(); normalizeWorkspaceData({});
+    console.warn("DarkStudio: erro ao carregar o Workspace.", error);
+    workspaceId = makeId();
+    normalizeWorkspaceData({});
   }
 }
 
@@ -587,71 +832,159 @@ function setWorkspaceManagerView(enabled) {
   if (svg) svg.style.display = workspaceManagerView ? "none" : "";
   if (nodeLayer) nodeLayer.style.display = workspaceManagerView ? "none" : "";
   const detailsButton = document.getElementById("workspace-details-button");
-  if (detailsButton) detailsButton.style.display = mind && getComputedStyle(mind).display !== "none" ? "block" : "none";
+  if (detailsButton)
+    detailsButton.style.display =
+      mind && getComputedStyle(mind).display !== "none" ? "block" : "none";
   let panel = document.getElementById("workspace-manager-view");
   if (workspaceManagerView) {
     if (!panel) {
-      panel = document.createElement("section"); panel.id = "workspace-manager-view";
-      Object.assign(panel.style, { position: "absolute", inset: "0", overflow: "auto", boxSizing: "border-box", padding: "clamp(18px, 4vw, 48px)", color: "#f5f5f5", background: "#0b0b0b" });
+      panel = document.createElement("section");
+      panel.id = "workspace-manager-view";
+      Object.assign(panel.style, {
+        position: "absolute",
+        inset: "0",
+        overflow: "auto",
+        boxSizing: "border-box",
+        padding: "clamp(18px, 4vw, 48px)",
+        color: "#f5f5f5",
+        background: "#0b0b0b",
+      });
       mind.appendChild(panel);
     }
-    panel.style.display = "block"; renderWorkspaceManager();
+    panel.style.display = "block";
+    renderWorkspaceManager();
   } else if (panel) panel.style.display = "none";
 }
 function renderWorkspaceManager() {
   if (!workspaceManagerView || !mind) return;
-  const panel = document.getElementById("workspace-manager-view"); if (!panel) return;
-  const workspaces = readWorkspaceRegistry(); panel.replaceChildren();
-  const heading = document.createElement("h2"); heading.textContent = tr("workspacesTitle");
-  Object.assign(heading.style, { margin: "0 0 8px", fontSize: "clamp(22px, 3vw, 32px)" }); panel.appendChild(heading);
-  const intro = document.createElement("p"); intro.textContent = tr("workspacesDescription");
-  Object.assign(intro.style, { margin: "0 0 24px", color: "#aaa", lineHeight: "1.5" }); panel.appendChild(intro);
-  const createButton = document.createElement("button"); createButton.type = "button";
-  createButton.textContent = "+ " + tr("workspaceCreate"); createButton.className = "workspace-manager-primary";
+  const panel = document.getElementById("workspace-manager-view");
+  if (!panel) return;
+  const workspaces = readWorkspaceRegistry();
+  panel.replaceChildren();
+  const heading = document.createElement("h2");
+  heading.textContent = tr("workspacesTitle");
+  Object.assign(heading.style, {
+    margin: "0 0 8px",
+    fontSize: "clamp(22px, 3vw, 32px)",
+  });
+  panel.appendChild(heading);
+  const intro = document.createElement("p");
+  intro.textContent = tr("workspacesDescription");
+  Object.assign(intro.style, {
+    margin: "0 0 24px",
+    color: "#aaa",
+    lineHeight: "1.5",
+  });
+  panel.appendChild(intro);
+  const createButton = document.createElement("button");
+  createButton.type = "button";
+  createButton.textContent = "+ " + tr("workspaceCreate");
+  createButton.className = "workspace-manager-primary";
   createButton.addEventListener("click", async () => {
-    const name = await showNameDialog("", tr("workspaceCreate")); if (!name || !name.trim()) return;
+    const name = await showNameDialog("", tr("workspaceCreate"));
+    if (!name || !name.trim()) return;
     saveState();
-    const created = { id: makeId(), name: name.trim(), description: "", tags: [], photo: "", nodes: [], connections: [], workspacePan: { x: 0, y: 0 } };
-    const all = readWorkspaceRegistry(); all.push(created); localStorage.setItem(WORKSPACES_KEY, JSON.stringify(all)); activateWorkspace(created.id);
-  }); panel.appendChild(createButton);
+    const created = {
+      id: makeId(),
+      name: name.trim(),
+      description: "",
+      tags: [],
+      photo: "",
+      nodes: [],
+      connections: [],
+      workspacePan: { x: 0, y: 0 },
+    };
+    const all = readWorkspaceRegistry();
+    all.push(created);
+    localStorage.setItem(WORKSPACES_KEY, JSON.stringify(all));
+    activateWorkspace(created.id);
+  });
+  panel.appendChild(createButton);
   const list = document.createElement("div");
-  Object.assign(list.style, { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 270px), 1fr))", gap: "16px", marginTop: "22px" });
+  Object.assign(list.style, {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 270px), 1fr))",
+    gap: "16px",
+    marginTop: "22px",
+  });
   for (const item of workspaces) {
-    const card = document.createElement("article"); card.className = "workspace-card";
-    card.style.borderColor = item.id === workspaceId ? "var(--secondary-color, #7654ff)" : "#333";
+    const card = document.createElement("article");
+    card.className = "workspace-card";
+    card.style.borderColor =
+      item.id === workspaceId ? "var(--secondary-color, #7654ff)" : "#333";
     if (item.photo) {
-      const photoWrap = document.createElement("div"); photoWrap.className = "workspace-card-photo";
-      const photo = document.createElement("img"); photo.src = item.photo; photo.alt = tr("workspacePhoto"); photo.draggable = false;
-      const clip = document.createElement("span"); clip.className = "workspace-photo-clip"; clip.setAttribute("aria-hidden", "true");
-      photoWrap.append(photo, clip); card.appendChild(photoWrap);
+      const photoWrap = document.createElement("div");
+      photoWrap.className = "workspace-card-photo";
+      const photo = document.createElement("img");
+      photo.src = item.photo;
+      photo.alt = tr("workspacePhoto");
+      photo.draggable = false;
+      const clip = document.createElement("span");
+      clip.className = "workspace-photo-clip";
+      clip.setAttribute("aria-hidden", "true");
+      photoWrap.append(photo, clip);
+      card.appendChild(photoWrap);
     }
-    const title = document.createElement("h3"); title.className = "workspace-card-title"; title.textContent = item.name || tr("currentWorkspace"); card.appendChild(title);
-    const description = document.createElement("p"); description.className = "workspace-card-description"; description.textContent = item.description || tr("workspaceNoDescription"); card.appendChild(description);
+    const title = document.createElement("h3");
+    title.className = "workspace-card-title";
+    title.textContent = item.name || tr("currentWorkspace");
+    card.appendChild(title);
+    const description = document.createElement("p");
+    description.className = "workspace-card-description";
+    description.textContent = item.description || tr("workspaceNoDescription");
+    card.appendChild(description);
     if (Array.isArray(item.tags) && item.tags.length) {
-      const tags = document.createElement("p"); tags.className = "workspace-card-tags"; tags.textContent = item.tags.map((tag) => "#" + tag).join("  "); card.appendChild(tags);
+      const tags = document.createElement("p");
+      tags.className = "workspace-card-tags";
+      tags.textContent = item.tags.map((tag) => "#" + tag).join("  ");
+      card.appendChild(tags);
     }
-    const actions = document.createElement("div"); actions.className = "workspace-card-actions";
-    const openButton = document.createElement("button"); openButton.type = "button";
-    openButton.textContent = item.id === workspaceId ? tr("workspaceCurrent") : tr("workspaceOpen");
+    const actions = document.createElement("div");
+    actions.className = "workspace-card-actions";
+    const openButton = document.createElement("button");
+    openButton.type = "button";
+    openButton.textContent =
+      item.id === workspaceId ? tr("workspaceCurrent") : tr("workspaceOpen");
     openButton.disabled = item.id === workspaceId;
-    openButton.addEventListener("click", () => activateWorkspace(item.id)); actions.appendChild(openButton);
-    const editButton = document.createElement("button"); editButton.type = "button";
-    editButton.textContent = tr("workspaceEdit"); editButton.addEventListener("click", () => showWorkspaceSettings(item.id)); actions.appendChild(editButton);
+    openButton.addEventListener("click", () => activateWorkspace(item.id));
+    actions.appendChild(openButton);
+    const editButton = document.createElement("button");
+    editButton.type = "button";
+    editButton.textContent = tr("workspaceEdit");
+    editButton.addEventListener("click", () => showWorkspaceSettings(item.id));
+    actions.appendChild(editButton);
     if (workspaces.length > 1) {
-      const deleteButton = document.createElement("button"); deleteButton.type = "button"; deleteButton.textContent = tr("workspaceDelete");
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.textContent = tr("workspaceDelete");
       deleteButton.addEventListener("click", () => {
-        if (!confirm(tr("workspaceDeleteConfirm").replace("{name}", item.name || ""))) return;
-        const remaining = readWorkspaceRegistry().filter((entry) => entry.id !== item.id);
+        if (
+          !confirm(
+            tr("workspaceDeleteConfirm").replace("{name}", item.name || ""),
+          )
+        )
+          return;
+        const remaining = readWorkspaceRegistry().filter(
+          (entry) => entry.id !== item.id,
+        );
         localStorage.setItem(WORKSPACES_KEY, JSON.stringify(remaining));
         if (item.id === workspaceId) {
-          const next = remaining[0]; workspaceId = next.id;
-          localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId); normalizeWorkspaceData(next);
-          currentEditingNode = null; connectMode = false; connectSource = null; applyWorkspacePan(); saveState();
+          const next = remaining[0];
+          workspaceId = next.id;
+          localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId);
+          normalizeWorkspaceData(next);
+          currentEditingNode = null;
+          connectMode = false;
+          connectSource = null;
+          applyWorkspacePan();
+          saveState();
         }
         renderWorkspaceManager();
-      }); actions.appendChild(deleteButton);
+      });
+      actions.appendChild(deleteButton);
     }
-    card.appendChild(actions); list.appendChild(card);
+    card.appendChild(actions);
+    list.appendChild(card);
   }
   panel.appendChild(list);
 }
@@ -663,7 +996,9 @@ async function activateWorkspace(id) {
     syncCurrentEditorToMap();
     saveState();
     workspaceId = target.id;
-    try { localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId); } catch {}
+    try {
+      localStorage.setItem(ACTIVE_WORKSPACE_KEY, workspaceId);
+    } catch {}
     const restored = await restoreStateFromIndexedDB(workspaceId);
     if (!restored) normalizeWorkspaceData(target);
     currentEditingNode = null;
@@ -673,7 +1008,9 @@ async function activateWorkspace(id) {
     applyWorkspacePan();
     saveState();
   }
-  try { localStorage.setItem("darkstudio-editor-session-mode", "workspace"); } catch {}
+  try {
+    localStorage.setItem("darkstudio-editor-session-mode", "workspace");
+  } catch {}
   setWorkspaceManagerView(false);
   renderNodes();
   updateWorkspaceNameUI();
@@ -956,10 +1293,16 @@ function updateWorkspaceNameUI() {
   label.title = [
     `${tr("currentWorkspace")}: ${workspaceName}`,
     workspaceDescription,
-    workspaceTags.length ? `${tr("workspaceTags")}: ${workspaceTags.join(", ")}` : "",
-  ].filter(Boolean).join("\n");
+    workspaceTags.length
+      ? `${tr("workspaceTags")}: ${workspaceTags.join(", ")}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
 
-  const explorerLabel = document.querySelector("#explorer-toggle .explorer-label");
+  const explorerLabel = document.querySelector(
+    "#explorer-toggle .explorer-label",
+  );
   if (explorerLabel) {
     explorerLabel.textContent = workspaceName;
     explorerLabel.title = tr("workspaceRename");
@@ -972,7 +1315,9 @@ function updateWorkspaceNameUI() {
         workspaceLabelClickTimer = null;
         const explorer = document.getElementById("explorer");
         const isOpen = explorer?.classList.toggle("explorer-open") ?? false;
-        document.getElementById("explorer-toggle")?.setAttribute("aria-expanded", String(isOpen));
+        document
+          .getElementById("explorer-toggle")
+          ?.setAttribute("aria-expanded", String(isOpen));
       }, 180);
     };
     explorerLabel.ondblclick = (event) => {
@@ -996,7 +1341,13 @@ function updateWorkspaceNameUI() {
 }
 
 function beginExplorerFileRename(node, label, options = {}) {
-  if (!node || node.type === "folder" || !label || label.dataset.renaming === "true") return;
+  if (
+    !node ||
+    node.type === "folder" ||
+    !label ||
+    label.dataset.renaming === "true"
+  )
+    return;
 
   const input = document.createElement("input");
   input.type = "text";
@@ -1028,7 +1379,9 @@ function beginExplorerFileRename(node, label, options = {}) {
   label.dataset.renaming = "true";
   label.replaceChildren(input);
 
-  const iconElement = label.closest(".explorer-file")?.querySelector(".explorer-file-icon");
+  const iconElement = label
+    .closest(".explorer-file")
+    ?.querySelector(".explorer-file-icon");
   const originalIconMarkup = iconElement?.innerHTML || "";
   const originalIconText = iconElement?.textContent || "";
   const restoreIcon = () => {
@@ -1051,7 +1404,12 @@ function beginExplorerFileRename(node, label, options = {}) {
     if (svgIcon) {
       iconElement.innerHTML = svgIcon;
       const svg = iconElement.querySelector("svg");
-      if (svg) Object.assign(svg.style, { width: "100%", height: "100%", display: "block" });
+      if (svg)
+        Object.assign(svg.style, {
+          width: "100%",
+          height: "100%",
+          display: "block",
+        });
     } else {
       iconElement.textContent = getNodeIcon(previewNode);
     }
@@ -1073,7 +1431,9 @@ function beginExplorerFileRename(node, label, options = {}) {
       const parent = getParentFolder(node);
       const parentPath = parent?.filePath || "";
       const nextPath = parentPath ? parentPath + "/" + nextName : nextName;
-      if (nodes.some((item) => item.id !== node.id && item.filePath === nextPath)) {
+      if (
+        nodes.some((item) => item.id !== node.id && item.filePath === nextPath)
+      ) {
         alert(tr("fileExists"));
         input.focus();
         return;
@@ -1270,9 +1630,8 @@ function showNameDialog(initialName = "", title = "Nome") {
         padding: "9px 13px",
         borderRadius: "7px",
         border: "1px solid #444",
-        background: button === confirm
-          ? "var(--primary-color, #5d00ff)"
-          : "#242424",
+        background:
+          button === confirm ? "var(--primary-color, #5d00ff)" : "#242424",
         color: "#fff",
         cursor: "pointer",
       });
@@ -1330,87 +1689,282 @@ function showNameDialog(initialName = "", title = "Nome") {
   });
 }
 
-
 function showWorkspaceSettings(targetWorkspaceId = workspaceId) {
   document.getElementById("workspace-settings-popup")?.remove();
   const isActive = targetWorkspaceId === workspaceId;
-  const target = isActive ? getWorkspaceSnapshot() : readWorkspaceRegistry().find((item) => item.id === targetWorkspaceId);
+  const target = isActive
+    ? getWorkspaceSnapshot()
+    : readWorkspaceRegistry().find((item) => item.id === targetWorkspaceId);
   if (!target) return;
   let draftPhoto = target.photo || "";
   let selectedPhotoFile = null;
-  const overlay = document.createElement("div"); overlay.id = "workspace-settings-popup";
-  Object.assign(overlay.style, { position: "fixed", inset: "0", zIndex: "1000004", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px", background: "rgba(0,0,0,.72)", backdropFilter: "blur(5px)" });
+  const overlay = document.createElement("div");
+  overlay.id = "workspace-settings-popup";
+  Object.assign(overlay.style, {
+    position: "fixed",
+    inset: "0",
+    zIndex: "1000004",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "20px",
+    background: "rgba(0,0,0,.72)",
+    backdropFilter: "blur(5px)",
+  });
   const panel = document.createElement("form");
-  Object.assign(panel.style, { width: "100%", maxWidth: "480px", maxHeight: "85vh", overflowY: "auto", padding: "22px", borderRadius: "13px", border: "1px solid var(--secondary-color, #5d00ff)", background: "#151515", color: "#fff", boxShadow: "0 20px 60px #0009", fontFamily: "inherit", display: "grid", gap: "9px" });
-  const heading = document.createElement("h3"); heading.textContent = tr("workspaceEdit"); heading.style.margin = "0 0 8px";
-  const makeLabel = (text, id) => { const label = document.createElement("label"); label.textContent = text; label.htmlFor = id; label.style.cssText = "font-size:13px;margin-top:5px;"; return label; };
-  const makeField = (id, value, placeholder) => { const field = document.createElement("input"); field.id = id; field.value = value; field.placeholder = placeholder; field.style.cssText = "box-sizing:border-box;width:100%;padding:10px;border:1px solid #444;border-radius:7px;background:#202020;color:#fff;font:inherit;"; return field; };
-  const name = makeField("workspace-settings-name", target.name || "", tr("workspaceNamePlaceholder")); name.maxLength = 100;
-  const description = document.createElement("textarea"); description.id = "workspace-settings-description"; description.value = target.description || ""; description.placeholder = tr("workspaceDescriptionPlaceholder"); description.maxLength = 1000; description.rows = 3;
-  description.style.cssText = "box-sizing:border-box;width:100%;resize:vertical;padding:10px;border:1px solid #444;border-radius:7px;background:#202020;color:#fff;font:inherit;";
-  const photoInput = document.createElement("input"); photoInput.type = "file"; photoInput.accept = "image/*"; photoInput.id = "workspace-settings-photo"; photoInput.style.cssText = "box-sizing:border-box;width:100%;font:inherit;color:#ccc;";
-  const photoHint = document.createElement("p"); photoHint.textContent = tr("workspacePhotoHint"); photoHint.style.cssText = "font-size:12px;color:#aaa;margin:0;";
-  const photoPreview = document.createElement("div"); photoPreview.className = "workspace-photo-preview";
-  const photoPreviewImage = document.createElement("img"); photoPreviewImage.alt = tr("workspacePhoto"); photoPreviewImage.hidden = true;
-  const previewClip = document.createElement("span"); previewClip.className = "workspace-photo-clip"; previewClip.setAttribute("aria-hidden", "true");
+  Object.assign(panel.style, {
+    width: "100%",
+    maxWidth: "480px",
+    maxHeight: "85vh",
+    overflowY: "auto",
+    padding: "22px",
+    borderRadius: "13px",
+    border: "1px solid var(--secondary-color, #5d00ff)",
+    background: "#151515",
+    color: "#fff",
+    boxShadow: "0 20px 60px #0009",
+    fontFamily: "inherit",
+    display: "grid",
+    gap: "9px",
+  });
+  const heading = document.createElement("h3");
+  heading.textContent = tr("workspaceEdit");
+  heading.style.margin = "0 0 8px";
+  const makeLabel = (text, id) => {
+    const label = document.createElement("label");
+    label.textContent = text;
+    label.htmlFor = id;
+    label.style.cssText = "font-size:13px;margin-top:5px;";
+    return label;
+  };
+  const makeField = (id, value, placeholder) => {
+    const field = document.createElement("input");
+    field.id = id;
+    field.value = value;
+    field.placeholder = placeholder;
+    field.style.cssText =
+      "box-sizing:border-box;width:100%;padding:10px;border:1px solid #444;border-radius:7px;background:#202020;color:#fff;font:inherit;";
+    return field;
+  };
+  const name = makeField(
+    "workspace-settings-name",
+    target.name || "",
+    tr("workspaceNamePlaceholder"),
+  );
+  name.maxLength = 100;
+  const description = document.createElement("textarea");
+  description.id = "workspace-settings-description";
+  description.value = target.description || "";
+  description.placeholder = tr("workspaceDescriptionPlaceholder");
+  description.maxLength = 1000;
+  description.rows = 3;
+  description.style.cssText =
+    "box-sizing:border-box;width:100%;resize:vertical;padding:10px;border:1px solid #444;border-radius:7px;background:#202020;color:#fff;font:inherit;";
+  const photoInput = document.createElement("input");
+  photoInput.type = "file";
+  photoInput.accept = "image/*";
+  photoInput.id = "workspace-settings-photo";
+  photoInput.style.cssText =
+    "box-sizing:border-box;width:100%;font:inherit;color:#ccc;";
+  const photoHint = document.createElement("p");
+  photoHint.textContent = tr("workspacePhotoHint");
+  photoHint.style.cssText = "font-size:12px;color:#aaa;margin:0;";
+  const photoPreview = document.createElement("div");
+  photoPreview.className = "workspace-photo-preview";
+  const photoPreviewImage = document.createElement("img");
+  photoPreviewImage.alt = tr("workspacePhoto");
+  photoPreviewImage.hidden = true;
+  const previewClip = document.createElement("span");
+  previewClip.className = "workspace-photo-clip";
+  previewClip.setAttribute("aria-hidden", "true");
   photoPreview.append(photoPreviewImage, previewClip);
-  const removePhoto = document.createElement("button"); removePhoto.type = "button"; removePhoto.textContent = tr("workspacePhotoRemove");
-  removePhoto.style.cssText = "padding:7px 10px;border:1px solid #444;border-radius:7px;background:#252525;color:#fff;cursor:pointer;justify-self:start;";
-  const updatePhotoPreview = () => { photoPreviewImage.hidden = !draftPhoto; if (draftPhoto) photoPreviewImage.src = draftPhoto; removePhoto.hidden = !draftPhoto; };
+  const removePhoto = document.createElement("button");
+  removePhoto.type = "button";
+  removePhoto.textContent = tr("workspacePhotoRemove");
+  removePhoto.style.cssText =
+    "padding:7px 10px;border:1px solid #444;border-radius:7px;background:#252525;color:#fff;cursor:pointer;justify-self:start;";
+  const updatePhotoPreview = () => {
+    photoPreviewImage.hidden = !draftPhoto;
+    if (draftPhoto) photoPreviewImage.src = draftPhoto;
+    removePhoto.hidden = !draftPhoto;
+  };
   updatePhotoPreview();
   photoInput.addEventListener("change", () => {
-    const file = photoInput.files?.[0]; if (!file) return;
-    if (!file.type.startsWith("image/")) { alert(tr("workspacePhotoHint")); photoInput.value = ""; return; }
-    if (file.size > 8 * 1024 * 1024) { alert(tr("workspacePhotoTooLarge")); photoInput.value = ""; return; }
+    const file = photoInput.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      alert(tr("workspacePhotoHint"));
+      photoInput.value = "";
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      alert(tr("workspacePhotoTooLarge"));
+      photoInput.value = "";
+      return;
+    }
     selectedPhotoFile = file;
     const reader = new FileReader();
-    reader.onload = () => { draftPhoto = String(reader.result || ""); updatePhotoPreview(); };
+    reader.onload = () => {
+      draftPhoto = String(reader.result || "");
+      updatePhotoPreview();
+    };
     reader.onerror = () => alert(tr("workspacePhotoHint"));
     reader.readAsDataURL(file);
   });
-  removePhoto.addEventListener("click", () => { draftPhoto = ""; selectedPhotoFile = null; photoInput.value = ""; updatePhotoPreview(); });
-  const tagInput = makeField("workspace-settings-tag-input", "", tr("workspaceTagPlaceholder"));
-  const tagList = document.createElement("div"); Object.assign(tagList.style, { display: "flex", flexWrap: "wrap", gap: "6px", margin: "2px 0 8px" });
+  removePhoto.addEventListener("click", () => {
+    draftPhoto = "";
+    selectedPhotoFile = null;
+    photoInput.value = "";
+    updatePhotoPreview();
+  });
+  const tagInput = makeField(
+    "workspace-settings-tag-input",
+    "",
+    tr("workspaceTagPlaceholder"),
+  );
+  const tagList = document.createElement("div");
+  Object.assign(tagList.style, {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "6px",
+    margin: "2px 0 8px",
+  });
   const draftTags = [...(Array.isArray(target.tags) ? target.tags : [])];
   const renderTags = () => {
     tagList.replaceChildren();
     draftTags.forEach((tag, index) => {
-      const chip = document.createElement("span"); Object.assign(chip.style, { display: "inline-flex", alignItems: "center", gap: "7px", padding: "5px 8px", borderRadius: "14px", background: "rgba(120,90,255,.2)", border: "1px solid rgba(120,90,255,.45)", fontSize: "12px" });
-      const text = document.createElement("span"); text.textContent = tag;
-      const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "×"; remove.title = tr("workspaceRemoveTag"); remove.setAttribute("aria-label", `${tr("workspaceRemoveTag")}: ${tag}`);
-      remove.style.cssText = "border:0;background:transparent;color:inherit;cursor:pointer;font-size:16px;padding:0;line-height:1;";
-      remove.addEventListener("click", () => { draftTags.splice(index, 1); renderTags(); }); chip.append(text, remove); tagList.appendChild(chip);
+      const chip = document.createElement("span");
+      Object.assign(chip.style, {
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "7px",
+        padding: "5px 8px",
+        borderRadius: "14px",
+        background: "rgba(120,90,255,.2)",
+        border: "1px solid rgba(120,90,255,.45)",
+        fontSize: "12px",
+      });
+      const text = document.createElement("span");
+      text.textContent = tag;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "×";
+      remove.title = tr("workspaceRemoveTag");
+      remove.setAttribute("aria-label", `${tr("workspaceRemoveTag")}: ${tag}`);
+      remove.style.cssText =
+        "border:0;background:transparent;color:inherit;cursor:pointer;font-size:16px;padding:0;line-height:1;";
+      remove.addEventListener("click", () => {
+        draftTags.splice(index, 1);
+        renderTags();
+      });
+      chip.append(text, remove);
+      tagList.appendChild(chip);
     });
   };
-  const addTag = () => { const value = tagInput.value.trim().replace(/,/g, ""); if (!value) return; if (!draftTags.some((tag) => tag.toLocaleLowerCase() === value.toLocaleLowerCase())) draftTags.push(value); tagInput.value = ""; renderTags(); tagInput.focus(); };
-  tagInput.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === ",") { event.preventDefault(); addTag(); } });
-  const addTagButton = document.createElement("button"); addTagButton.type = "button"; addTagButton.textContent = tr("workspaceAddTag"); addTagButton.style.cssText = "padding:8px 10px;border:1px solid #444;border-radius:7px;background:#252525;color:#fff;cursor:pointer;justify-self:start;"; addTagButton.addEventListener("click", addTag);
-  const actions = document.createElement("div"); Object.assign(actions.style, { display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "10px" });
-  const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = tr("cancel");
-  const save = document.createElement("button"); save.type = "submit"; save.textContent = tr("save");
-  for (const button of [cancel, save]) button.style.cssText = "padding:9px 14px;border:1px solid #444;border-radius:7px;background:#252525;color:#fff;cursor:pointer;";
-  save.style.borderColor = "var(--secondary-color, #5d00ff)"; cancel.addEventListener("click", () => overlay.remove()); actions.append(cancel, save);
-  panel.append(heading, makeLabel(tr("workspaceName"), name.id), name, makeLabel(tr("workspaceDescription"), description.id), description,
-    makeLabel(tr("workspacePhoto"), photoInput.id), photoInput, photoHint, photoPreview, removePhoto,
-    makeLabel(tr("workspaceTags"), tagInput.id), tagInput, addTagButton, tagList, actions);
+  const addTag = () => {
+    const value = tagInput.value.trim().replace(/,/g, "");
+    if (!value) return;
+    if (
+      !draftTags.some(
+        (tag) => tag.toLocaleLowerCase() === value.toLocaleLowerCase(),
+      )
+    )
+      draftTags.push(value);
+    tagInput.value = "";
+    renderTags();
+    tagInput.focus();
+  };
+  tagInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === ",") {
+      event.preventDefault();
+      addTag();
+    }
+  });
+  const addTagButton = document.createElement("button");
+  addTagButton.type = "button";
+  addTagButton.textContent = tr("workspaceAddTag");
+  addTagButton.style.cssText =
+    "padding:8px 10px;border:1px solid #444;border-radius:7px;background:#252525;color:#fff;cursor:pointer;justify-self:start;";
+  addTagButton.addEventListener("click", addTag);
+  const actions = document.createElement("div");
+  Object.assign(actions.style, {
+    display: "flex",
+    justifyContent: "flex-end",
+    gap: "8px",
+    marginTop: "10px",
+  });
+  const cancel = document.createElement("button");
+  cancel.type = "button";
+  cancel.textContent = tr("cancel");
+  const save = document.createElement("button");
+  save.type = "submit";
+  save.textContent = tr("save");
+  for (const button of [cancel, save])
+    button.style.cssText =
+      "padding:9px 14px;border:1px solid #444;border-radius:7px;background:#252525;color:#fff;cursor:pointer;";
+  save.style.borderColor = "var(--secondary-color, #5d00ff)";
+  cancel.addEventListener("click", () => overlay.remove());
+  actions.append(cancel, save);
+  panel.append(
+    heading,
+    makeLabel(tr("workspaceName"), name.id),
+    name,
+    makeLabel(tr("workspaceDescription"), description.id),
+    description,
+    makeLabel(tr("workspacePhoto"), photoInput.id),
+    photoInput,
+    photoHint,
+    photoPreview,
+    removePhoto,
+    makeLabel(tr("workspaceTags"), tagInput.id),
+    tagInput,
+    addTagButton,
+    tagList,
+    actions,
+  );
   panel.addEventListener("submit", async (event) => {
-    event.preventDefault(); const nextName = name.value.trim(); if (!nextName) { name.focus(); return; }
+    event.preventDefault();
+    const nextName = name.value.trim();
+    if (!nextName) {
+      name.focus();
+      return;
+    }
     if (tagInput.value.trim()) addTag();
     if (selectedPhotoFile) {
-      try { draftPhoto = await compressWorkspacePhoto(selectedPhotoFile); }
-      catch (error) { alert(tr("workspacePhotoHint")); return; }
+      try {
+        draftPhoto = await compressWorkspacePhoto(selectedPhotoFile);
+      } catch (error) {
+        alert(tr("workspacePhotoHint"));
+        return;
+      }
     }
     const all = readWorkspaceRegistry();
-    const updated = { ...target, name: nextName, description: description.value.trim(), tags: [...draftTags], photo: draftPhoto };
+    const updated = {
+      ...target,
+      name: nextName,
+      description: description.value.trim(),
+      tags: [...draftTags],
+      photo: draftPhoto,
+    };
     const index = all.findIndex((item) => item.id === targetWorkspaceId);
-    if (index >= 0) all[index] = updated; else all.push(updated);
+    if (index >= 0) all[index] = updated;
+    else all.push(updated);
     localStorage.setItem(WORKSPACES_KEY, JSON.stringify(all));
-    if (isActive) { workspaceName = updated.name; workspaceDescription = updated.description; workspaceTags = [...updated.tags]; workspacePhoto = updated.photo; saveState(); }
-    else if (workspaceManagerView) renderWorkspaceManager();
+    if (isActive) {
+      workspaceName = updated.name;
+      workspaceDescription = updated.description;
+      workspaceTags = [...updated.tags];
+      workspacePhoto = updated.photo;
+      saveState();
+    } else if (workspaceManagerView) renderWorkspaceManager();
     overlay.remove();
   });
-  overlay.addEventListener("click", (event) => { if (event.target === overlay) overlay.remove(); });
-  overlay.appendChild(panel); document.body.appendChild(overlay); name.focus();
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) overlay.remove();
+  });
+  overlay.appendChild(panel);
+  document.body.appendChild(overlay);
+  name.focus();
 }
 
 function compressWorkspacePhoto(file) {
@@ -1421,12 +1975,25 @@ function compressWorkspacePhoto(file) {
       const image = new Image();
       image.onerror = reject;
       image.onload = () => {
-        const maxSide = 720; const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
-        const canvas = document.createElement("canvas"); canvas.width = Math.max(1, Math.round(image.naturalWidth * scale)); canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-        const context = canvas.getContext("2d"); if (!context) { reject(new Error("Canvas unavailable")); return; }
+        const maxSide = 720;
+        const scale = Math.min(
+          1,
+          maxSide / Math.max(image.naturalWidth, image.naturalHeight),
+        );
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext("2d");
+        if (!context) {
+          reject(new Error("Canvas unavailable"));
+          return;
+        }
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
-        if (dataUrl.length > 900000) { reject(new Error("Image too large after compression")); return; }
+        if (dataUrl.length > 900000) {
+          reject(new Error("Image too large after compression"));
+          return;
+        }
         resolve(dataUrl);
       };
       image.src = String(reader.result || "");
@@ -1494,7 +2061,8 @@ function createFileInline(parentFolder = null) {
   const parentPath = parentFolder?.filePath || "";
   const baseName = tr("newFile") + ".txt";
   const extensionIndex = baseName.lastIndexOf(".");
-  const stem = extensionIndex > 0 ? baseName.slice(0, extensionIndex) : baseName;
+  const stem =
+    extensionIndex > 0 ? baseName.slice(0, extensionIndex) : baseName;
   const extension = extensionIndex > 0 ? baseName.slice(extensionIndex) : "";
   let name = baseName;
   let suffix = 2;
@@ -1507,13 +2075,20 @@ function createFileInline(parentFolder = null) {
     suffix++;
   }
 
-  const file = addNode(name, "", "text", centerPosition((nodes.length % 8) * 18));
+  const file = addNode(
+    name,
+    "",
+    "text",
+    centerPosition((nodes.length % 8) * 18),
+  );
   file.filePath = parentPath ? parentPath + "/" + name : name;
   if (parentFolder) attachNodeToFolder(file, parentFolder);
   saveState();
   renderNodes();
 
-  const label = document.querySelector('#explorer-files [data-node-id="' + file.id + '"] .explorer-file-name');
+  const label = document.querySelector(
+    '#explorer-files [data-node-id="' + file.id + '"] .explorer-file-name',
+  );
   if (!label) return file;
 
   beginExplorerFileRename(file, label, {
@@ -1554,7 +2129,9 @@ function createNodeElement(node) {
   element.style.top = `${node.y}px`;
   element.style.width = `${Number(node.width) || 144}px`;
   element.style.height = `${Number(node.height) || 48}px`;
-  element.style.zIndex = String(Number(node.zIndex) || (node.type === "folder" ? 2 : 3));
+  element.style.zIndex = String(
+    Number(node.zIndex) || (node.type === "folder" ? 2 : 3),
+  );
 
   if (node.type === "folder") {
     element.setAttribute("aria-expanded", String(node.isOpen !== false));
@@ -1575,11 +2152,20 @@ function createNodeElement(node) {
     } else if (customFileIcon) {
       icon.innerHTML = customFileIcon;
       Object.assign(icon.style, {
-        display: "inline-flex", alignItems: "center", justifyContent: "center",
-        width: "18px", height: "18px", flex: "0 0 18px",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: "18px",
+        height: "18px",
+        flex: "0 0 18px",
       });
       const svgIcon = icon.querySelector("svg");
-      if (svgIcon) Object.assign(svgIcon.style, { width: "100%", height: "100%", display: "block" });
+      if (svgIcon)
+        Object.assign(svgIcon.style, {
+          width: "100%",
+          height: "100%",
+          display: "block",
+        });
     } else {
       icon.textContent = getNodeIcon(node);
     }
@@ -1600,7 +2186,9 @@ function createNodeElement(node) {
     handle.dataset.edge = edge;
     handle.setAttribute("role", "separator");
     handle.setAttribute("aria-label", "Resize workspace item");
-    handle.addEventListener("pointerdown", (event) => beginNodeResize(event, node, element, edge));
+    handle.addEventListener("pointerdown", (event) =>
+      beginNodeResize(event, node, element, edge),
+    );
     element.appendChild(handle);
   }
 
@@ -1687,9 +2275,21 @@ function getNodeIconSvg(node) {
 function getNodeIcon(node) {
   const extension = getFileExtension(node.name);
   const icons = {
-    js: "🟨", mjs: "🟨", ts: "🔷", html: "🌐", htm: "🌐", css: "🎨",
-    json: "🧩", md: "📝", py: "🐍", java: "☕", jpg: "🖼️", jpeg: "🖼️",
-    gif: "🖼️", svg: "🖼️", txt: "📄",
+    js: "🟨",
+    mjs: "🟨",
+    ts: "🔷",
+    html: "🌐",
+    htm: "🌐",
+    css: "🎨",
+    json: "🧩",
+    md: "📝",
+    py: "🐍",
+    java: "☕",
+    jpg: "🖼️",
+    jpeg: "🖼️",
+    gif: "🖼️",
+    svg: "🖼️",
+    txt: "📄",
   };
   return icons[extension] || "▤";
 }
@@ -1736,19 +2336,24 @@ function refreshExplorerList() {
       sensitivity: "base",
       numeric: true,
     });
-  const childrenOf = (parent) => nodes
-    .filter((node) => (node.parentFolderId || null) === (parent?.id || null))
-    .sort((a, b) => {
-      const aFolder = a.type === "folder";
-      const bFolder = b.type === "folder";
-      if (aFolder !== bFolder) return aFolder ? -1 : 1;
-      return compareNames(a, b);
-    });
+  const childrenOf = (parent) =>
+    nodes
+      .filter((node) => (node.parentFolderId || null) === (parent?.id || null))
+      .sort((a, b) => {
+        const aFolder = a.type === "folder";
+        const bFolder = b.type === "folder";
+        if (aFolder !== bFolder) return aFolder ? -1 : 1;
+        return compareNames(a, b);
+      });
 
   const renderBranch = (parent, container) => {
     for (const node of childrenOf(parent)) {
       const row = document.createElement("div");
-      row.className = "explorer-entry" + (node.type === "folder" ? " explorer-folder-entry" : " explorer-file-entry");
+      row.className =
+        "explorer-entry" +
+        (node.type === "folder"
+          ? " explorer-folder-entry"
+          : " explorer-file-entry");
       row.dataset.nodeId = node.id;
 
       const item = document.createElement("button");
@@ -1758,24 +2363,42 @@ function refreshExplorerList() {
       item.dataset.nodeId = node.id;
       item.title = node.filePath || node.name;
       item.draggable = true;
-      item.setAttribute("aria-expanded", node.type === "folder" ? String(node.isOpen !== false) : "false");
+      item.setAttribute(
+        "aria-expanded",
+        node.type === "folder" ? String(node.isOpen !== false) : "false",
+      );
 
       const icon = document.createElement("span");
       icon.className = "explorer-file-icon";
       icon.setAttribute("aria-hidden", "true");
-      const customFileIcon = node.type === "folder" ? null : getNodeIconSvg(node);
+      const customFileIcon =
+        node.type === "folder" ? null : getNodeIconSvg(node);
       if (node.type === "folder") {
         icon.textContent = node.isOpen === false ? "📁" : "📂";
       } else if (customFileIcon) {
         icon.innerHTML = customFileIcon;
         Object.assign(icon.style, {
-          display: "inline-flex", alignItems: "center", justifyContent: "center",
-          width: "16px", height: "16px", flex: "0 0 16px",
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: "16px",
+          height: "16px",
+          flex: "0 0 16px",
         });
         const svgIcon = icon.querySelector("svg");
-        if (svgIcon) Object.assign(svgIcon.style, { width: "100%", height: "100%", display: "block" });
+        if (svgIcon)
+          Object.assign(svgIcon.style, {
+            width: "100%",
+            height: "100%",
+            display: "block",
+          });
       } else {
-        icon.textContent = node.type === "image" ? "▧" : node.type === "binary" ? "▤" : getNodeIcon(node);
+        icon.textContent =
+          node.type === "image"
+            ? "▧"
+            : node.type === "binary"
+              ? "▤"
+              : getNodeIcon(node);
       }
 
       const label = document.createElement("span");
@@ -1785,27 +2408,31 @@ function refreshExplorerList() {
       item.appendChild(icon);
       if (node.type !== "folder") {
         const renameAction = document.createElement("span");
-        renameAction.className = "explorer-inline-action explorer-rename-action";
+        renameAction.className =
+          "explorer-inline-action explorer-rename-action";
         renameAction.dataset.explorerAction = "rename";
         renameAction.dataset.nodeId = node.id;
         renameAction.title = tr("renameFile");
         renameAction.setAttribute("role", "button");
         renameAction.setAttribute("tabindex", "0");
         renameAction.setAttribute("aria-label", tr("renameFile"));
-        renameAction.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>';
+        renameAction.innerHTML =
+          '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>';
         item.appendChild(renameAction);
       }
       item.appendChild(label);
       if (node.type !== "folder") {
         const deleteAction = document.createElement("span");
-        deleteAction.className = "explorer-inline-action explorer-delete-action";
+        deleteAction.className =
+          "explorer-inline-action explorer-delete-action";
         deleteAction.dataset.explorerAction = "delete";
         deleteAction.dataset.nodeId = node.id;
         deleteAction.title = tr("deleteFile");
         deleteAction.setAttribute("role", "button");
         deleteAction.setAttribute("tabindex", "0");
         deleteAction.setAttribute("aria-label", tr("deleteFile"));
-        deleteAction.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>';
+        deleteAction.innerHTML =
+          '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg>';
         item.appendChild(deleteAction);
       }
       if (node.detectedLanguageLabel && node.type !== "folder") {
@@ -1896,7 +2523,9 @@ function renameFolderNode(folder, newName) {
   const parentPath = parent?.filePath || "";
 
   const newPath = parentPath ? `${parentPath}/${newName}` : newName;
-  if (nodes.some((node) => node.id !== folder.id && node.filePath === newPath)) {
+  if (
+    nodes.some((node) => node.id !== folder.id && node.filePath === newPath)
+  ) {
     alert(tr("fileExists"));
     return;
   }
@@ -1927,7 +2556,9 @@ function renameFileNode(file, newName) {
   const parent = getParentFolder(file);
   const parentPath = parent?.filePath || "";
   const newPath = parentPath ? `${parentPath}/${newName}` : newName;
-  const collision = nodes.some((node) => node.id !== file.id && node.filePath === newPath);
+  const collision = nodes.some(
+    (node) => node.id !== file.id && node.filePath === newPath,
+  );
   if (collision) {
     alert(tr("fileExists"));
     return;
@@ -1935,7 +2566,11 @@ function renameFileNode(file, newName) {
   const previousType = file.type;
   const extension = getFileExtension(newName);
   const extensionChanged = getFileExtension(file.name) !== extension;
-  const nextType = IMAGE_FILE_EXTENSIONS.has(extension) ? "image" : BINARY_FILE_EXTENSIONS.has(extension) ? "binary" : "text";
+  const nextType = IMAGE_FILE_EXTENSIONS.has(extension)
+    ? "image"
+    : BINARY_FILE_EXTENSIONS.has(extension)
+      ? "binary"
+      : "text";
   file.name = newName;
   file.filePath = newPath;
   file.type = nextType;
@@ -2013,8 +2648,12 @@ function onPointerMove(event) {
   const drag = activeDrag;
   const rect = mind.getBoundingClientRect();
 
-  const x = snapToGrid(event.clientX - rect.left - drag.offsetX - workspacePan.x);
-  const y = snapToGrid(event.clientY - rect.top - drag.offsetY - workspacePan.y);
+  const x = snapToGrid(
+    event.clientX - rect.left - drag.offsetX - workspacePan.x,
+  );
+  const y = snapToGrid(
+    event.clientY - rect.top - drag.offsetY - workspacePan.y,
+  );
 
   if (
     Math.abs(event.clientX - drag.startX) +
@@ -2071,8 +2710,12 @@ function highlightDropTarget(node, clientX, clientY) {
     .filter(({ element }) => {
       if (!element || element.style.display === "none") return false;
       const rect = element.getBoundingClientRect();
-      return clientX >= rect.left && clientX <= rect.right &&
-        clientY >= rect.top && clientY <= rect.bottom;
+      return (
+        clientX >= rect.left &&
+        clientX <= rect.right &&
+        clientY >= rect.top &&
+        clientY <= rect.bottom
+      );
     })
     .sort((a, b) => {
       const za = Number(a.element.style.zIndex) || 0;
@@ -2145,16 +2788,23 @@ function beginNodeResize(event, node, element, edge) {
   event.stopPropagation();
 
   activeResize = {
-    node, element, edge, pointerId: event.pointerId,
-    startX: event.clientX, startY: event.clientY,
-    x: node.x, y: node.y,
+    node,
+    element,
+    edge,
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    x: node.x,
+    y: node.y,
     width: Number(node.width) || element.getBoundingClientRect().width || 144,
     height: Number(node.height) || element.getBoundingClientRect().height || 48,
   };
   element.classList.add("resizing");
   element.setPointerCapture?.(event.pointerId);
   document.body.style.userSelect = "none";
-  document.addEventListener("pointermove", onNodeResizeMove, { passive: false });
+  document.addEventListener("pointermove", onNodeResizeMove, {
+    passive: false,
+  });
   document.addEventListener("pointerup", endNodeResize);
   document.addEventListener("pointercancel", endNodeResize);
 }
@@ -2172,8 +2822,10 @@ function onNodeResizeMove(event) {
   let width = resize.width;
   let height = resize.height;
 
-  if (edge.includes("e")) width = snapToGrid(Math.max(MIN_NODE_WIDTH, resize.width + dx));
-  if (edge.includes("s")) height = snapToGrid(Math.max(MIN_NODE_HEIGHT, resize.height + dy));
+  if (edge.includes("e"))
+    width = snapToGrid(Math.max(MIN_NODE_WIDTH, resize.width + dx));
+  if (edge.includes("s"))
+    height = snapToGrid(Math.max(MIN_NODE_HEIGHT, resize.height + dy));
   if (edge.includes("w")) {
     width = snapToGrid(Math.max(MIN_NODE_WIDTH, resize.width - dx));
     x = snapToGrid(resize.x + resize.width - width);
@@ -2197,7 +2849,11 @@ function onNodeResizeMove(event) {
 }
 
 function endNodeResize(event) {
-  if (!activeResize || (event?.pointerId != null && event.pointerId !== activeResize.pointerId)) return;
+  if (
+    !activeResize ||
+    (event?.pointerId != null && event.pointerId !== activeResize.pointerId)
+  )
+    return;
   document.removeEventListener("pointermove", onNodeResizeMove);
   document.removeEventListener("pointerup", endNodeResize);
   document.removeEventListener("pointercancel", endNodeResize);
@@ -2210,14 +2866,28 @@ function endNodeResize(event) {
 }
 
 function beginWorkspacePan(event) {
-  if (event.button !== 0 || connectMode || activeDrag || event.target.closest(".mm-node, button, input, select, textarea, a")) return;
+  if (
+    event.button !== 0 ||
+    connectMode ||
+    activeDrag ||
+    event.target.closest(".mm-node, button, input, select, textarea, a")
+  )
+    return;
   if (event.target !== nodeLayer && event.target !== mind) return;
   event.preventDefault();
-  activePan = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, x: workspacePan.x, y: workspacePan.y };
+  activePan = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    x: workspacePan.x,
+    y: workspacePan.y,
+  };
   mind.setPointerCapture?.(event.pointerId);
   mind.style.cursor = "grabbing";
   document.body.style.userSelect = "none";
-  document.addEventListener("pointermove", onWorkspacePanMove, { passive: false });
+  document.addEventListener("pointermove", onWorkspacePanMove, {
+    passive: false,
+  });
   document.addEventListener("pointerup", endWorkspacePan);
   document.addEventListener("pointercancel", endWorkspacePan);
 }
@@ -2225,13 +2895,20 @@ function beginWorkspacePan(event) {
 function onWorkspacePanMove(event) {
   if (!activePan || event.pointerId !== activePan.pointerId) return;
   event.preventDefault();
-  workspacePan = { x: activePan.x + event.clientX - activePan.startX, y: activePan.y + event.clientY - activePan.startY };
+  workspacePan = {
+    x: activePan.x + event.clientX - activePan.startX,
+    y: activePan.y + event.clientY - activePan.startY,
+  };
   applyWorkspacePan();
   updateConnections();
 }
 
 function endWorkspacePan(event) {
-  if (!activePan || (event?.pointerId != null && event.pointerId !== activePan.pointerId)) return;
+  if (
+    !activePan ||
+    (event?.pointerId != null && event.pointerId !== activePan.pointerId)
+  )
+    return;
   document.removeEventListener("pointermove", onWorkspacePanMove);
   document.removeEventListener("pointerup", endWorkspacePan);
   document.removeEventListener("pointercancel", endWorkspacePan);
@@ -2248,7 +2925,9 @@ function attachNodeToFolder(node, folder) {
   // Posiciona o item logo abaixo da pasta para que o vínculo fique visível
   // e a pasta não seja encoberta pelo elemento recém-solto.
   node.x = snapToGrid(folder.x + 24);
-  node.y = snapToGrid(folder.y + (Number(folder.height) || MIN_NODE_HEIGHT) + 24);
+  node.y = snapToGrid(
+    folder.y + (Number(folder.height) || MIN_NODE_HEIGHT) + 24,
+  );
   node.folderOffsetX = node.x - folder.x;
   node.folderOffsetY = node.y - folder.y;
 
@@ -2268,9 +2947,14 @@ function moveNodeIntoExplorerFolder(node, folder) {
   const oldParent = getParentFolder(node);
   const newParentPath = folder.filePath || folder.name;
   const newPath = `${newParentPath}/${node.name}`;
-  const affected = node.type === "folder"
-    ? nodes.filter((item) => item.id === node.id || String(item.filePath || "").startsWith(`${oldPath}/`))
-    : [node];
+  const affected =
+    node.type === "folder"
+      ? nodes.filter(
+          (item) =>
+            item.id === node.id ||
+            String(item.filePath || "").startsWith(`${oldPath}/`),
+        )
+      : [node];
 
   const pathFor = (item) => {
     const currentPath = item.filePath || item.name;
@@ -2282,9 +2966,14 @@ function moveNodeIntoExplorerFolder(node, folder) {
   const nextPaths = new Set();
   for (const item of affected) {
     const nextPath = pathFor(item);
-    if (nextPaths.has(nextPath) || nodes.some((other) =>
-      !affectedIds.has(other.id) && (other.filePath || other.name) === nextPath
-    )) {
+    if (
+      nextPaths.has(nextPath) ||
+      nodes.some(
+        (other) =>
+          !affectedIds.has(other.id) &&
+          (other.filePath || other.name) === nextPath,
+      )
+    ) {
       alert(tr("fileExists"));
       return false;
     }
@@ -2295,7 +2984,8 @@ function moveNodeIntoExplorerFolder(node, folder) {
   attachNodeToFolder(node, folder);
   for (const item of affected) item.filePath = pathFor(item);
   folder.isOpen = true;
-  if (oldParent && oldParent.id !== folder.id) oldParent.isOpen = oldParent.isOpen !== false;
+  if (oldParent && oldParent.id !== folder.id)
+    oldParent.isOpen = oldParent.isOpen !== false;
   saveState();
   renderNodes();
   return true;
@@ -2306,20 +2996,31 @@ function moveNodeToExplorerRoot(node) {
 
   const oldPath = node.filePath || node.name;
   const newPath = node.name;
-  const affected = node.type === "folder"
-    ? nodes.filter((item) => item.id === node.id || String(item.filePath || "").startsWith(`${oldPath}/`))
-    : [node];
+  const affected =
+    node.type === "folder"
+      ? nodes.filter(
+          (item) =>
+            item.id === node.id ||
+            String(item.filePath || "").startsWith(`${oldPath}/`),
+        )
+      : [node];
   const affectedIds = new Set(affected.map((item) => item.id));
-  const pathFor = (item) => item.id === node.id
-    ? newPath
-    : newPath + String(item.filePath || item.name).slice(oldPath.length);
+  const pathFor = (item) =>
+    item.id === node.id
+      ? newPath
+      : newPath + String(item.filePath || item.name).slice(oldPath.length);
 
   const nextPaths = new Set();
   for (const item of affected) {
     const nextPath = pathFor(item);
-    if (nextPaths.has(nextPath) || nodes.some((other) =>
-      !affectedIds.has(other.id) && (other.filePath || other.name) === nextPath
-    )) {
+    if (
+      nextPaths.has(nextPath) ||
+      nodes.some(
+        (other) =>
+          !affectedIds.has(other.id) &&
+          (other.filePath || other.name) === nextPath,
+      )
+    ) {
       alert(tr("fileExists"));
       return false;
     }
@@ -2492,28 +3193,73 @@ function ensureFolderPath(path) {
   return folder;
 }
 
-const IMAGE_FILE_EXTENSIONS = new Set(["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg", "ico", "avif", "tif", "tiff"]);
-const BINARY_FILE_MIME_TYPES = /^(?:application\/(?:octet-stream|x-msdownload|x-iso9660-image|zip|x-7z-compressed|x-rar-compressed)|audio\/|video\/|font\/)/i;
+const IMAGE_FILE_EXTENSIONS = new Set([
+  "png",
+  "jpg",
+  "jpeg",
+  "gif",
+  "webp",
+  "bmp",
+  "svg",
+  "ico",
+  "avif",
+  "tif",
+  "tiff",
+]);
+const BINARY_FILE_MIME_TYPES =
+  /^(?:application\/(?:octet-stream|x-msdownload|x-iso9660-image|zip|x-7z-compressed|x-rar-compressed)|audio\/|video\/|font\/)/i;
 const BINARY_FILE_EXTENSIONS = new Set([
-  "iso", "bin", "exe", "dll", "sys", "apk", "zip", "7z", "rar", "tar",
-  "gz", "bz2", "xz", "dmg", "img", "class", "wasm", "dat", "mp4", "webm", "mov", "mkv", "avi", "m4v", "ogv"
+  "iso",
+  "bin",
+  "exe",
+  "dll",
+  "sys",
+  "apk",
+  "zip",
+  "7z",
+  "rar",
+  "tar",
+  "gz",
+  "bz2",
+  "xz",
+  "dmg",
+  "img",
+  "class",
+  "wasm",
+  "dat",
+  "mp4",
+  "webm",
+  "mov",
+  "mkv",
+  "avi",
+  "m4v",
+  "ogv",
 ]);
 
 async function hasBinaryFileContent(file) {
   if (!file || !file.size) return false;
   const sampleLength = Math.min(file.size, 8192);
-  const sample = new Uint8Array(await file.slice(0, sampleLength).arrayBuffer());
+  const sample = new Uint8Array(
+    await file.slice(0, sampleLength).arrayBuffer(),
+  );
   if (!sample.length) return false;
 
-  const hasUtf16Bom = sample.length >= 2 &&
-    ((sample[0] === 0xff && sample[1] === 0xfe) || (sample[0] === 0xfe && sample[1] === 0xff));
+  const hasUtf16Bom =
+    sample.length >= 2 &&
+    ((sample[0] === 0xff && sample[1] === 0xfe) ||
+      (sample[0] === 0xfe && sample[1] === 0xff));
   if (sample.includes(0) && !hasUtf16Bom) return true;
 
-  const usableLength = file.size > sampleLength ? Math.max(2, sample.length - 4) : sample.length;
+  const usableLength =
+    file.size > sampleLength ? Math.max(2, sample.length - 4) : sample.length;
   const bytes = sample.subarray(0, usableLength);
   let invalidUtf8 = false;
   try {
-    const encoding = hasUtf16Bom ? (sample[0] === 0xff ? "utf-16le" : "utf-16be") : "utf-8";
+    const encoding = hasUtf16Bom
+      ? sample[0] === 0xff
+        ? "utf-16le"
+        : "utf-16be"
+      : "utf-8";
     new TextDecoder(encoding, { fatal: true }).decode(bytes);
   } catch {
     if (hasUtf16Bom) return true;
@@ -2525,10 +3271,20 @@ async function hasBinaryFileContent(file) {
   let highBytes = 0;
   for (const byte of bytes) {
     if (byte >= 0x80) highBytes++;
-    if (byte < 0x20 && byte !== 0x08 && byte !== 0x09 && byte !== 0x0a && byte !== 0x0c && byte !== 0x0d) controls++;
+    if (
+      byte < 0x20 &&
+      byte !== 0x08 &&
+      byte !== 0x09 &&
+      byte !== 0x0a &&
+      byte !== 0x0c &&
+      byte !== 0x0d
+    )
+      controls++;
   }
-  return controls / Math.max(1, bytes.length) > 0.02 ||
-    (invalidUtf8 && highBytes / Math.max(1, bytes.length) > 0.25);
+  return (
+    controls / Math.max(1, bytes.length) > 0.02 ||
+    (invalidUtf8 && highBytes / Math.max(1, bytes.length) > 0.25)
+  );
 }
 
 async function readFileContent(file, isImage = false) {
@@ -2544,22 +3300,44 @@ async function readFileContent(file, isImage = false) {
 }
 
 const IMPORT_IGNORED_DIRECTORIES = new Set([
-  ".git", "node_modules", ".next", ".nuxt", ".output", "dist", "build",
-  "coverage", "vendor", ".venv", "venv", "__pycache__", ".pytest_cache",
-  ".mypy_cache", ".tox", "target", ".cache", "bower_components"
+  ".git",
+  "node_modules",
+  ".next",
+  ".nuxt",
+  ".output",
+  "dist",
+  "build",
+  "coverage",
+  "vendor",
+  ".venv",
+  "venv",
+  "__pycache__",
+  ".pytest_cache",
+  ".mypy_cache",
+  ".tox",
+  "target",
+  ".cache",
+  "bower_components",
 ]);
 const MAX_IMPORT_FILE_BYTES = 4 * 1024 * 1024;
 const MAX_IMPORT_TOTAL_BYTES = 25 * 1024 * 1024;
 
 function shouldIgnoreImportedPath(path) {
-  return String(path || "").replace(/\\/g, "/").split("/").some((part) =>
-    IMPORT_IGNORED_DIRECTORIES.has(part.toLowerCase())
-  );
+  return String(path || "")
+    .replace(/\\/g, "/")
+    .split("/")
+    .some((part) => IMPORT_IGNORED_DIRECTORIES.has(part.toLowerCase()));
 }
 
-async function importWorkspaceFiles(fileList, targetFolder = null, options = {}) {
+async function importWorkspaceFiles(
+  fileList,
+  targetFolder = null,
+  options = {},
+) {
   const files = Array.from(fileList || []);
-  const directoryPaths = Array.isArray(options.directoryPaths) ? options.directoryPaths : [];
+  const directoryPaths = Array.isArray(options.directoryPaths)
+    ? options.directoryPaths
+    : [];
   const preserveRoot = Boolean(options.preserveRoot);
   const replaceWorkspace = Boolean(options.replaceWorkspace);
 
@@ -2568,7 +3346,9 @@ async function importWorkspaceFiles(fileList, targetFolder = null, options = {})
   const isDirectoryImport = files.some((file) => file.webkitRelativePath);
   let rootName = "";
   if (isDirectoryImport) {
-    const firstPath = files.find((file) => file.webkitRelativePath)?.webkitRelativePath;
+    const firstPath = files.find(
+      (file) => file.webkitRelativePath,
+    )?.webkitRelativePath;
     rootName = firstPath?.split("/")[0] || "";
     if (!rootName || files.some((file) => !file.webkitRelativePath)) {
       throw new Error("Não foi possível identificar a pasta importada.");
@@ -2578,7 +3358,10 @@ async function importWorkspaceFiles(fileList, targetFolder = null, options = {})
   const basePath = targetFolder?.filePath || "";
   const importedFolderPaths = new Set();
   const markImportedFolderPath = (path) => {
-    const parts = String(path || "").replace(/\\/g, "/").split("/").filter(Boolean);
+    const parts = String(path || "")
+      .replace(/\\/g, "/")
+      .split("/")
+      .filter(Boolean);
     for (let i = 1; i <= parts.length; i++) {
       importedFolderPaths.add(parts.slice(0, i).join("/"));
     }
@@ -2593,23 +3376,30 @@ async function importWorkspaceFiles(fileList, targetFolder = null, options = {})
   // de dependências/builds e arquivos gigantes na memória do navegador.
   for (const file of files) {
     const sourcePath = file.webkitRelativePath || file.name;
-    const parts = sourcePath.replace(/\\/g, "/").split("/").filter((part) => part && part !== ".");
+    const parts = sourcePath
+      .replace(/\\/g, "/")
+      .split("/")
+      .filter((part) => part && part !== ".");
     if (parts.some((part) => part === "..")) continue;
     if (shouldIgnoreImportedPath(parts.join("/"))) {
       ignoredDirectoryFiles++;
       continue;
     }
-    if (isDirectoryImport && !preserveRoot && parts[0] === rootName) parts.shift();
+    if (isDirectoryImport && !preserveRoot && parts[0] === rootName)
+      parts.shift();
     if (!parts.length) continue;
 
     const filename = parts.pop();
-    const extension = filename.includes(".") ? filename.split(".").pop().toLowerCase() : "";
-    const isImage = /^image\//i.test(file.type || "") || IMAGE_FILE_EXTENSIONS.has(extension);
-    const isBinary = !isImage && (
-      BINARY_FILE_MIME_TYPES.test(file.type || "") ||
-      BINARY_FILE_EXTENSIONS.has(extension) ||
-      await hasBinaryFileContent(file)
-    );
+    const extension = filename.includes(".")
+      ? filename.split(".").pop().toLowerCase()
+      : "";
+    const isImage =
+      /^image\//i.test(file.type || "") || IMAGE_FILE_EXTENSIONS.has(extension);
+    const isBinary =
+      !isImage &&
+      (BINARY_FILE_MIME_TYPES.test(file.type || "") ||
+        BINARY_FILE_EXTENSIONS.has(extension) ||
+        (await hasBinaryFileContent(file)));
     if (!isBinary && file.size > MAX_IMPORT_FILE_BYTES) {
       oversizedFiles++;
       continue;
@@ -2620,18 +3410,37 @@ async function importWorkspaceFiles(fileList, targetFolder = null, options = {})
     }
 
     const relativeDirectoryPath = parts.join("/");
-    const directoryPath = [basePath, relativeDirectoryPath].filter(Boolean).join("/");
+    const directoryPath = [basePath, relativeDirectoryPath]
+      .filter(Boolean)
+      .join("/");
     if (directoryPath) markImportedFolderPath(directoryPath);
-    const filePath = [basePath, relativeDirectoryPath, filename].filter(Boolean).join("/");
-    if ((!isDirectoryImport || targetFolder) && nodes.some((node) => (node.filePath || node.name) === filePath)) continue;
-    prepared.push({ file, filename, directoryPath, filePath, isImage, isBinary });
+    const filePath = [basePath, relativeDirectoryPath, filename]
+      .filter(Boolean)
+      .join("/");
+    if (
+      (!isDirectoryImport || targetFolder) &&
+      nodes.some((node) => (node.filePath || node.name) === filePath)
+    )
+      continue;
+    prepared.push({
+      file,
+      filename,
+      directoryPath,
+      filePath,
+      isImage,
+      isBinary,
+    });
     if (!isBinary) totalBytes += file.size;
   }
 
-  const filteredDirectories = directoryPaths.filter((path) => !shouldIgnoreImportedPath(path));
+  const filteredDirectories = directoryPaths.filter(
+    (path) => !shouldIgnoreImportedPath(path),
+  );
   if (!prepared.length && !filteredDirectories.length) {
     if (ignoredDirectoryFiles || oversizedFiles || overBudgetFiles) {
-      alert("Nenhum arquivo foi importado. Pastas de dependências/build e arquivos grandes são ignorados para evitar falta de memória.");
+      alert(
+        "Nenhum arquivo foi importado. Pastas de dependências/build e arquivos grandes são ignorados para evitar falta de memória.",
+      );
       return;
     }
     throw new Error("A pasta não contém arquivos importáveis.");
@@ -2649,9 +3458,13 @@ async function importWorkspaceFiles(fileList, targetFolder = null, options = {})
   }
 
   for (const directoryPath of filteredDirectories) {
-    const normalizedDirectory = String(directoryPath || "").replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+    const normalizedDirectory = String(directoryPath || "")
+      .replace(/\\/g, "/")
+      .replace(/^\/+|\/+$/g, "");
     if (!normalizedDirectory) continue;
-    const fullDirectoryPath = [basePath, normalizedDirectory].filter(Boolean).join("/");
+    const fullDirectoryPath = [basePath, normalizedDirectory]
+      .filter(Boolean)
+      .join("/");
     markImportedFolderPath(fullDirectoryPath);
     ensureFolderPath(fullDirectoryPath);
   }
@@ -2663,10 +3476,18 @@ async function importWorkspaceFiles(fileList, targetFolder = null, options = {})
   for (const entry of prepared) {
     if (seenPaths.has(entry.filePath)) continue;
     seenPaths.add(entry.filePath);
-    if ((!isDirectoryImport || targetFolder) && nodes.some((node) => (node.filePath || node.name) === entry.filePath)) continue;
+    if (
+      (!isDirectoryImport || targetFolder) &&
+      nodes.some((node) => (node.filePath || node.name) === entry.filePath)
+    )
+      continue;
 
-    const parent = entry.directoryPath ? ensureFolderPath(entry.directoryPath) : targetFolder;
-    const content = entry.isBinary ? "" : await readFileContent(entry.file, entry.isImage);
+    const parent = entry.directoryPath
+      ? ensureFolderPath(entry.directoryPath)
+      : targetFolder;
+    const content = entry.isBinary
+      ? ""
+      : await readFileContent(entry.file, entry.isImage);
     const node = addNode(
       entry.filename,
       content,
@@ -2686,7 +3507,9 @@ async function importWorkspaceFiles(fileList, targetFolder = null, options = {})
     if (
       node.type === "folder" &&
       node.id !== targetFolder?.id &&
-      importedFolderPaths.has(String(node.filePath || node.name).replace(/\\/g, "/"))
+      importedFolderPaths.has(
+        String(node.filePath || node.name).replace(/\\/g, "/"),
+      )
     ) {
       node.isOpen = false;
     }
@@ -2696,13 +3519,19 @@ async function importWorkspaceFiles(fileList, targetFolder = null, options = {})
   renderNodes();
 
   const skipped = ignoredDirectoryFiles + oversizedFiles + overBudgetFiles;
-  console.info(`DarkStudio: ${importedCount} arquivo(s) importado(s); ${skipped} ignorado(s) por filtros de memória.`);
+  console.info(
+    `DarkStudio: ${importedCount} arquivo(s) importado(s); ${skipped} ignorado(s) por filtros de memória.`,
+  );
   if (skipped) {
     const reasons = [];
-    if (ignoredDirectoryFiles) reasons.push(`${ignoredDirectoryFiles} em pastas de dependências/build`);
+    if (ignoredDirectoryFiles)
+      reasons.push(`${ignoredDirectoryFiles} em pastas de dependências/build`);
     if (oversizedFiles) reasons.push(`${oversizedFiles} acima de 4 MB`);
-    if (overBudgetFiles) reasons.push(`${overBudgetFiles} além do limite total de 25 MB`);
-    alert(`Importação concluída: ${importedCount} arquivo(s) importado(s). Ignorados: ${reasons.join("; ")}.`);
+    if (overBudgetFiles)
+      reasons.push(`${overBudgetFiles} além do limite total de 25 MB`);
+    alert(
+      `Importação concluída: ${importedCount} arquivo(s) importado(s). Ignorados: ${reasons.join("; ")}.`,
+    );
   }
 }
 
@@ -2710,32 +3539,58 @@ async function importWorkspaceFiles(fileList, targetFolder = null, options = {})
 window.darkStudioAgentTools = {
   listFiles() {
     syncCurrentEditorToMap();
-    return { files: nodes.slice(0, 200).map((node) => ({
-      path: normalizeProjectPath(node.filePath || node.name),
-      name: node.name,
-      type: node.type,
-      size: typeof node.content === "string" ? node.content.length : 0,
-      active: node.id === currentEditingNode?.id,
-    })), truncated: nodes.length > 200, total: nodes.length };
+    return {
+      files: nodes.slice(0, 200).map((node) => ({
+        path: normalizeProjectPath(node.filePath || node.name),
+        name: node.name,
+        type: node.type,
+        size: typeof node.content === "string" ? node.content.length : 0,
+        active: node.id === currentEditingNode?.id,
+      })),
+      truncated: nodes.length > 200,
+      total: nodes.length,
+    };
   },
   readFile({ path } = {}) {
     syncCurrentEditorToMap();
     const normalized = normalizeProjectPath(path);
-    const node = nodes.find((item) => item.type !== "folder" && normalizeProjectPath(item.filePath || item.name) === normalized);
-    if (!node) throw new Error("Arquivo não encontrado no Workspace: " + normalized);
-    if (node.type === "binary" || node.type === "image") throw new Error("Este tipo de arquivo não pode ser lido como texto.");
+    const node = nodes.find(
+      (item) =>
+        item.type !== "folder" &&
+        normalizeProjectPath(item.filePath || item.name) === normalized,
+    );
+    if (!node)
+      throw new Error("Arquivo não encontrado no Workspace: " + normalized);
+    if (node.type === "binary" || node.type === "image")
+      throw new Error("Este tipo de arquivo não pode ser lido como texto.");
     const content = String(node.content || "");
-    return { path: normalized, content: content.slice(0, 18000), truncated: content.length > 18000, totalCharacters: content.length };
+    return {
+      path: normalized,
+      content: content.slice(0, 18000),
+      truncated: content.length > 18000,
+      totalCharacters: content.length,
+    };
   },
   writeFile({ path, content } = {}) {
     const normalized = normalizeProjectPath(path);
-    if (!normalized || normalized.split("/").some((part) => !part || part === "..")) throw new Error("Caminho inválido.");
-    if (typeof content !== "string" || content.length > 30000) throw new Error("Conteúdo inválido ou maior que 30 KB por operação.");
-    const existing = nodes.find((item) => item.type !== "folder" && normalizeProjectPath(item.filePath || item.name) === normalized);
-    if (existing && existing.type !== "text") throw new Error("O agente só pode alterar arquivos de texto.");
+    if (
+      !normalized ||
+      normalized.split("/").some((part) => !part || part === "..")
+    )
+      throw new Error("Caminho inválido.");
+    if (typeof content !== "string" || content.length > 30000)
+      throw new Error("Conteúdo inválido ou maior que 30 KB por operação.");
+    const existing = nodes.find(
+      (item) =>
+        item.type !== "folder" &&
+        normalizeProjectPath(item.filePath || item.name) === normalized,
+    );
+    if (existing && existing.type !== "text")
+      throw new Error("O agente só pode alterar arquivos de texto.");
     if (existing) {
       existing.content = content;
-      if (currentEditingNode?.id === existing.id) window.editor?.setValue?.(content);
+      if (currentEditingNode?.id === existing.id)
+        window.editor?.setValue?.(content);
       saveState();
       renderNodes();
       return { action: "updated", path: normalized, size: content.length };
@@ -2743,7 +3598,12 @@ window.darkStudioAgentTools = {
     const parts = normalized.split("/");
     const name = parts.pop();
     const parent = parts.length ? ensureFolderPath(parts.join("/")) : null;
-    const node = addNode(name, content, "text", centerPosition((nodes.length % 8) * 18));
+    const node = addNode(
+      name,
+      content,
+      "text",
+      centerPosition((nodes.length % 8) * 18),
+    );
     node.filePath = normalized;
     if (parent) attachNodeToFolder(node, parent);
     saveState();
@@ -2754,7 +3614,9 @@ window.darkStudioAgentTools = {
 
 function normalizeProjectPath(path) {
   const parts = [];
-  for (const part of String(path || "").replace(/\\/g, "/").split("/")) {
+  for (const part of String(path || "")
+    .replace(/\\/g, "/")
+    .split("/")) {
     if (!part || part === ".") continue;
     if (part === "..") parts.pop();
     else parts.push(part);
@@ -2767,7 +3629,11 @@ function resolveProjectFile(reference, fromNode = currentEditingNode) {
   if (!raw || /^(?:[a-z][a-z\d+.-]*:|#|\/\/)/i.test(raw)) return null;
 
   let path = raw.split(/[?#]/, 1)[0];
-  try { path = decodeURIComponent(path); } catch { /* Keep malformed escapes as a literal path. */ }
+  try {
+    path = decodeURIComponent(path);
+  } catch {
+    /* Keep malformed escapes as a literal path. */
+  }
   path = path.replace(/\\/g, "/");
   if (!path) return null;
 
@@ -2775,23 +3641,39 @@ function resolveProjectFile(reference, fromNode = currentEditingNode) {
   const sourceDirectory = sourcePath.includes("/")
     ? sourcePath.slice(0, sourcePath.lastIndexOf("/"))
     : "";
-  const targetPath = normalizeProjectPath(path.startsWith("/")
-    ? path
-    : `${sourceDirectory ? `${sourceDirectory}/` : ""}${path}`);
+  const targetPath = normalizeProjectPath(
+    path.startsWith("/")
+      ? path
+      : `${sourceDirectory ? `${sourceDirectory}/` : ""}${path}`,
+  );
 
-  let match = nodes.find((node) => node.type !== "folder" && normalizeProjectPath(node.filePath || node.name) === targetPath);
+  let match = nodes.find(
+    (node) =>
+      node.type !== "folder" &&
+      normalizeProjectPath(node.filePath || node.name) === targetPath,
+  );
   if (!match) {
     const lowerPath = targetPath.toLowerCase();
-    match = nodes.find((node) => node.type !== "folder" && normalizeProjectPath(node.filePath || node.name).toLowerCase() === lowerPath);
+    match = nodes.find(
+      (node) =>
+        node.type !== "folder" &&
+        normalizeProjectPath(node.filePath || node.name).toLowerCase() ===
+          lowerPath,
+    );
   }
 
   return match ? normalizeProjectPath(match.filePath || match.name) : null;
 }
 
-window.darkStudioResolveProjectReference = (reference) => resolveProjectFile(reference);
+window.darkStudioResolveProjectReference = (reference) =>
+  resolveProjectFile(reference);
 window.darkStudioOpenProjectFile = (path) => {
   const normalized = normalizeProjectPath(path);
-  const node = nodes.find((item) => item.type !== "folder" && normalizeProjectPath(item.filePath || item.name) === normalized);
+  const node = nodes.find(
+    (item) =>
+      item.type !== "folder" &&
+      normalizeProjectPath(item.filePath || item.name) === normalized,
+  );
   if (!node) return false;
   openNodeInEditor(node);
   return true;
@@ -2799,12 +3681,40 @@ window.darkStudioOpenProjectFile = (path) => {
 
 function previewMime(path) {
   const ext = path.split(".").pop().toLowerCase();
-  return ({ html: "text/html", htm: "text/html", css: "text/css", js: "text/javascript", mjs: "text/javascript", json: "application/json", svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", ico: "image/x-icon", woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", otf: "font/otf", mp4: "video/mp4", webm: "video/webm", mp3: "audio/mpeg", wav: "audio/wav" })[ext] || "text/plain";
+  return (
+    {
+      html: "text/html",
+      htm: "text/html",
+      css: "text/css",
+      js: "text/javascript",
+      mjs: "text/javascript",
+      json: "application/json",
+      svg: "image/svg+xml",
+      png: "image/png",
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg",
+      gif: "image/gif",
+      webp: "image/webp",
+      ico: "image/x-icon",
+      woff: "font/woff",
+      woff2: "font/woff2",
+      ttf: "font/ttf",
+      otf: "font/otf",
+      mp4: "video/mp4",
+      webm: "video/webm",
+      mp3: "audio/mpeg",
+      wav: "audio/wav",
+    }[ext] || "text/plain"
+  );
 }
 
 function createProjectPreview(node) {
   if (!node || node.type === "folder") return null;
-  const files = new Map(nodes.filter((item) => item.type !== "folder" && item.filePath).map((item) => [normalizeProjectPath(item.filePath), item]));
+  const files = new Map(
+    nodes
+      .filter((item) => item.type !== "folder" && item.filePath)
+      .map((item) => [normalizeProjectPath(item.filePath), item]),
+  );
   const index = files.get(normalizeProjectPath(node.filePath));
   if (!index || !/\.html?$/i.test(index.filePath || index.name)) return null;
 
@@ -2813,10 +3723,15 @@ function createProjectPreview(node) {
   for (const [path, item] of files) {
     const mime = previewMime(path);
     const content = String(item.content ?? "");
-    const blob = content.startsWith("data:") || /\.css$/i.test(path)
-      ? null
-      : new Blob([content], { type: mime });
-    const resourceUrl = blob ? URL.createObjectURL(blob) : (content.startsWith("data:") ? content : "");
+    const blob =
+      content.startsWith("data:") || /\.css$/i.test(path)
+        ? null
+        : new Blob([content], { type: mime });
+    const resourceUrl = blob
+      ? URL.createObjectURL(blob)
+      : content.startsWith("data:")
+        ? content
+        : "";
     urls.set(path, resourceUrl);
     if (resourceUrl.startsWith("blob:")) generatedUrls.add(resourceUrl);
   }
@@ -2826,9 +3741,19 @@ function createProjectPreview(node) {
     if (!raw || /^(?:[a-z][a-z\d+.-]*:|#|\/\/)/i.test(raw)) return null;
     const clean = raw.split(/[?#]/, 1)[0];
     let decoded;
-    try { decoded = decodeURIComponent(clean); } catch { decoded = clean; }
-    const parent = fromPath.includes("/") ? fromPath.slice(0, fromPath.lastIndexOf("/")) : "";
-    return normalizeProjectPath(decoded.startsWith("/") ? decoded : `${parent ? `${parent}/` : ""}${decoded}`);
+    try {
+      decoded = decodeURIComponent(clean);
+    } catch {
+      decoded = clean;
+    }
+    const parent = fromPath.includes("/")
+      ? fromPath.slice(0, fromPath.lastIndexOf("/"))
+      : "";
+    return normalizeProjectPath(
+      decoded.startsWith("/")
+        ? decoded
+        : `${parent ? `${parent}/` : ""}${decoded}`,
+    );
   };
   const resolve = (reference, fromPath) => {
     const raw = String(reference || "").trim();
@@ -2836,10 +3761,11 @@ function createProjectPreview(node) {
     const target = resolvePath(raw, fromPath);
     return urls.get(target) || raw;
   };
-  const rewriteCss = (css, path) => css.replace(
-    /url\(\s*(['"]?)(.*?)\1\s*\)/gi,
-    (all, quote, ref) => `url("${resolve(ref, path)}")`,
-  );
+  const rewriteCss = (css, path) =>
+    css.replace(
+      /url\(\s*(['"]?)(.*?)\1\s*\)/gi,
+      (all, quote, ref) => `url("${resolve(ref, path)}")`,
+    );
 
   const inlineCss = (css, path, importStack = new Set()) => {
     if (importStack.has(path)) return "";
@@ -2854,7 +3780,9 @@ function createProjectPreview(node) {
           return all.replace(reference, resolve(reference, path));
         }
         const contents = inlineCss(imported.content, target, nextStack);
-        return media.trim() ? `@media ${media.trim()} {\n${contents}\n}` : contents;
+        return media.trim()
+          ? `@media ${media.trim()} {\n${contents}\n}`
+          : contents;
       },
     );
     return rewriteCss(withImports, path).replace(/<\/style/gi, "\\3C /style");
@@ -2873,15 +3801,21 @@ function createProjectPreview(node) {
     const source = String(item.content || "").replace(
       /\b(from\s*|import\s*(?:\(\s*)?)(["'])(?:(\.{1,2}\/|\/))([^"']+)\2/g,
       (all, prefix, quote, pathPrefix, specifier) => {
-        const target = normalizeProjectPath(pathPrefix === "/"
-          ? `/${specifier}`
-          : `${path.includes("/") ? path.slice(0, path.lastIndexOf("/")) + "/" : ""}${pathPrefix}${specifier}`);
-        const url = files.has(target) ? buildModuleUrl(target) : resolve(`${pathPrefix}${specifier}`, path);
+        const target = normalizeProjectPath(
+          pathPrefix === "/"
+            ? `/${specifier}`
+            : `${path.includes("/") ? path.slice(0, path.lastIndexOf("/")) + "/" : ""}${pathPrefix}${specifier}`,
+        );
+        const url = files.has(target)
+          ? buildModuleUrl(target)
+          : resolve(`${pathPrefix}${specifier}`, path);
         return `${prefix}${quote}${url}${quote}`;
       },
     );
     moduleStack.delete(path);
-    const url = URL.createObjectURL(new Blob([source], { type: "text/javascript" }));
+    const url = URL.createObjectURL(
+      new Blob([source], { type: "text/javascript" }),
+    );
     generatedUrls.add(url);
     moduleUrls.set(path, url);
     urls.set(path, url);
@@ -2905,15 +3839,38 @@ function createProjectPreview(node) {
     const media = tag.match(/\bmedia\s*=\s*(["'])(.*?)\1/i)?.[2];
     return `<style${media ? ` media="${media.replace(/["&<>]/g, "")}"` : ""}>${inlineCss(stylesheet.content, target)}</style>`;
   });
-  html = html.replace(/(<(?:script|link|img|source|video|audio|track|iframe|input)\b[^>]*?\b(?:src|href|poster)\s*=\s*)(["'])(.*?)\2/gi,
-    (all, prefix, quote, ref) => `${prefix}${quote}${resolve(ref, index.filePath)}${quote}`);
-  html = html.replace(/\bsrcset\s*=\s*(["'])(.*?)\1/gi, (all, quote, value) => `srcset=${quote}${value.split(",").map((part) => { const [url, ...descriptor] = part.trim().split(/\s+/); return [resolve(url, index.filePath), ...descriptor].join(" "); }).join(", ")}${quote}`);
-  html = html.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (all, css) => all.replace(css, inlineCss(css, index.filePath)));
-  html = html.replace(/\bstyle\s*=\s*(["'])(.*?)\1/gi, (all, quote, css) => `style=${quote}${rewriteCss(css, index.filePath)}${quote}`);
-  return { html, revoke: () => generatedUrls.forEach((url) => URL.revokeObjectURL(url)) };
+  html = html.replace(
+    /(<(?:script|link|img|source|video|audio|track|iframe|input)\b[^>]*?\b(?:src|href|poster)\s*=\s*)(["'])(.*?)\2/gi,
+    (all, prefix, quote, ref) =>
+      `${prefix}${quote}${resolve(ref, index.filePath)}${quote}`,
+  );
+  html = html.replace(
+    /\bsrcset\s*=\s*(["'])(.*?)\1/gi,
+    (all, quote, value) =>
+      `srcset=${quote}${value
+        .split(",")
+        .map((part) => {
+          const [url, ...descriptor] = part.trim().split(/\s+/);
+          return [resolve(url, index.filePath), ...descriptor].join(" ");
+        })
+        .join(", ")}${quote}`,
+  );
+  html = html.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (all, css) =>
+    all.replace(css, inlineCss(css, index.filePath)),
+  );
+  html = html.replace(
+    /\bstyle\s*=\s*(["'])(.*?)\1/gi,
+    (all, quote, css) =>
+      `style=${quote}${rewriteCss(css, index.filePath)}${quote}`,
+  );
+  return {
+    html,
+    revoke: () => generatedUrls.forEach((url) => URL.revokeObjectURL(url)),
+  };
 }
 
-window.getMindmapProjectPreview = () => createProjectPreview(currentEditingNode);
+window.getMindmapProjectPreview = () =>
+  createProjectPreview(currentEditingNode);
 
 // ============================================================
 // MENU DE ADIÇÃO
@@ -2951,15 +3908,24 @@ function createAddMenu(position = null) {
         const chooser = document.createElement("div");
         chooser.id = "mindmap-import-choice";
         Object.assign(chooser.style, {
-          position: "fixed", inset: "0", zIndex: "1000001",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          background: "rgba(0,0,0,.55)"
+          position: "fixed",
+          inset: "0",
+          zIndex: "1000001",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "rgba(0,0,0,.55)",
         });
         const panel = document.createElement("div");
         Object.assign(panel.style, {
-          display: "grid", gap: "8px", minWidth: "230px", padding: "16px",
-          border: "1px solid var(--secondary-color,#5d00ff)", borderRadius: "10px",
-          background: "#151515", color: "#fff"
+          display: "grid",
+          gap: "8px",
+          minWidth: "230px",
+          padding: "16px",
+          border: "1px solid var(--secondary-color,#5d00ff)",
+          borderRadius: "10px",
+          background: "#151515",
+          color: "#fff",
         });
         const title = document.createElement("strong");
         title.textContent = tr("importFiles");
@@ -2974,14 +3940,27 @@ function createAddMenu(position = null) {
         cancelButton.textContent = tr("cancel");
         for (const button of [filesButton, folderButton, cancelButton]) {
           Object.assign(button.style, {
-            padding: "9px 12px", borderRadius: "6px", border: "1px solid #444",
-            background: "#242424", color: "#fff", cursor: "pointer", textAlign: "left"
+            padding: "9px 12px",
+            borderRadius: "6px",
+            border: "1px solid #444",
+            background: "#242424",
+            color: "#fff",
+            cursor: "pointer",
+            textAlign: "left",
           });
         }
-        filesButton.addEventListener("click", () => { chooser.remove(); fileInput.click(); });
-        folderButton.addEventListener("click", () => { chooser.remove(); folderInput.click(); });
+        filesButton.addEventListener("click", () => {
+          chooser.remove();
+          fileInput.click();
+        });
+        folderButton.addEventListener("click", () => {
+          chooser.remove();
+          folderInput.click();
+        });
         cancelButton.addEventListener("click", () => chooser.remove());
-        chooser.addEventListener("click", (event) => { if (event.target === chooser) chooser.remove(); });
+        chooser.addEventListener("click", (event) => {
+          if (event.target === chooser) chooser.remove();
+        });
         panel.append(title, filesButton, folderButton, cancelButton);
         chooser.appendChild(panel);
         document.body.appendChild(chooser);
@@ -3029,8 +4008,12 @@ function createAddMenu(position = null) {
   document.body.appendChild(menu);
 
   const rect = mind?.getBoundingClientRect();
-  const menuX = Number.isFinite(position?.x) ? position.x : (rect?.left || 12) + 12;
-  const menuY = Number.isFinite(position?.y) ? position.y : (rect?.top || 12) + 12;
+  const menuX = Number.isFinite(position?.x)
+    ? position.x
+    : (rect?.left || 12) + 12;
+  const menuY = Number.isFinite(position?.y)
+    ? position.y
+    : (rect?.top || 12) + 12;
 
   menu.style.left = `${Math.max(
     12,
@@ -3067,7 +4050,8 @@ function setEditorLanguage(node) {
   const selected = node.languageOverride
     ? getWorkspaceLanguage(node.languageOverrideLabel)
     : getWorkspaceLanguageForFile(getWorkspacePath(node));
-  const language = selected?.monaco || getLanguageFromFile(getWorkspacePath(node));
+  const language =
+    selected?.monaco || getLanguageFromFile(getWorkspacePath(node));
 
   if (window.monaco?.editor?.setModelLanguage) {
     window.monaco.editor.setModelLanguage(editor.getModel(), language);
@@ -3075,7 +4059,8 @@ function setEditorLanguage(node) {
 
   const display = document.querySelector("#code-language h4");
   if (display && node.languageOverride) {
-    display.textContent = node.languageOverrideLabel || selected?.label || "Texto";
+    display.textContent =
+      node.languageOverrideLabel || selected?.label || "Texto";
   }
 }
 
@@ -3102,12 +4087,15 @@ function clearEmptyFileDeletionTimer(nodeId) {
 function getNextExplorerFile(nodeId) {
   const list = document.getElementById("explorer-files");
   if (!list) return null;
-  const visibleFiles = Array.from(list.querySelectorAll("button.explorer-file[data-node-id]"))
-    .filter((button) => {
-      const node = getNode(button.dataset.nodeId);
-      return node && node.type !== "folder" && button.getClientRects().length > 0;
-    });
-  const currentIndex = visibleFiles.findIndex((button) => button.dataset.nodeId === nodeId);
+  const visibleFiles = Array.from(
+    list.querySelectorAll("button.explorer-file[data-node-id]"),
+  ).filter((button) => {
+    const node = getNode(button.dataset.nodeId);
+    return node && node.type !== "folder" && button.getClientRects().length > 0;
+  });
+  const currentIndex = visibleFiles.findIndex(
+    (button) => button.dataset.nodeId === nodeId,
+  );
   if (currentIndex < 0) return null;
   for (let index = currentIndex + 1; index < visibleFiles.length; index += 1) {
     const next = getNode(visibleFiles[index].dataset.nodeId);
@@ -3129,58 +4117,77 @@ function updateEmptyFileDeletionTimer(node) {
     if (node?.id) clearEmptyFileDeletionTimer(node.id);
     return;
   }
-  if (!node || node.type === "folder" || node.type === "image" || node.type === "binary") {
+  if (
+    !node ||
+    node.type === "folder" ||
+    node.type === "image" ||
+    node.type === "binary"
+  ) {
     if (node?.id) clearEmptyFileDeletionTimer(node.id);
     return;
   }
 
-  const isEmpty = typeof node.content === "string" && node.content.trim().length === 0;
+  const isEmpty =
+    typeof node.content === "string" && node.content.trim().length === 0;
   if (!isEmpty) {
     clearEmptyFileDeletionTimer(node.id);
     return;
   }
   if (emptyFileDeletionTimers.has(node.id)) return;
 
-  const timer = setTimeout(() => {
-    emptyFileDeletionTimers.delete(node.id);
-    const target = getNode(node.id);
-    if (!target || target.type === "folder") return;
+  const timer = setTimeout(
+    () => {
+      emptyFileDeletionTimers.delete(node.id);
+      const target = getNode(node.id);
+      if (!target || target.type === "folder") return;
 
-    const isActive = currentEditingNode?.id === target.id;
-    const latestContent = isActive && window.editor
-      ? window.editor.getValue()
-      : target.content;
-    if (typeof latestContent !== "string" || latestContent.trim().length > 0) {
-      target.content = latestContent;
-      return;
-    }
-
-    const nextFile = isActive ? getNextExplorerFile(target.id) : null;
-    deleteNode(target.id);
-
-    if (isActive) {
-      if (nextFile && getNode(nextFile.id)) {
-        openNodeInEditor(nextFile);
-      } else {
-        showAutomaticWorkspaceEmptyState();
+      const isActive = currentEditingNode?.id === target.id;
+      const latestContent =
+        isActive && window.editor ? window.editor.getValue() : target.content;
+      if (
+        typeof latestContent !== "string" ||
+        latestContent.trim().length > 0
+      ) {
+        target.content = latestContent;
+        return;
       }
-    }
-  }, emptyFileDeletionMinutes * 60 * 1000);
+
+      const nextFile = isActive ? getNextExplorerFile(target.id) : null;
+      deleteNode(target.id);
+
+      if (isActive) {
+        if (nextFile && getNode(nextFile.id)) {
+          openNodeInEditor(nextFile);
+        } else {
+          showAutomaticWorkspaceEmptyState();
+        }
+      }
+    },
+    emptyFileDeletionMinutes * 60 * 1000,
+  );
 
   emptyFileDeletionTimers.set(node.id, timer);
 }
 
 function configureEmptyFileAutoDeletion() {
-  const enabledInput = document.getElementById("empty-file-auto-delete-checkbox");
-  const minutesInput = document.getElementById("empty-file-auto-delete-minutes");
+  const enabledInput = document.getElementById(
+    "empty-file-auto-delete-checkbox",
+  );
+  const minutesInput = document.getElementById(
+    "empty-file-auto-delete-minutes",
+  );
   if (!enabledInput || !minutesInput) return;
 
   try {
-    emptyFileDeletionEnabled = localStorage.getItem(EMPTY_FILE_DELETE_ENABLED_KEY) === "true";
-    const savedMinutes = Number(localStorage.getItem(EMPTY_FILE_DELETE_MINUTES_KEY));
-    emptyFileDeletionMinutes = Number.isFinite(savedMinutes) && savedMinutes > 3
-      ? savedMinutes
-      : DEFAULT_EMPTY_FILE_DELETE_MINUTES;
+    emptyFileDeletionEnabled =
+      localStorage.getItem(EMPTY_FILE_DELETE_ENABLED_KEY) === "true";
+    const savedMinutes = Number(
+      localStorage.getItem(EMPTY_FILE_DELETE_MINUTES_KEY),
+    );
+    emptyFileDeletionMinutes =
+      Number.isFinite(savedMinutes) && savedMinutes > 3
+        ? savedMinutes
+        : DEFAULT_EMPTY_FILE_DELETE_MINUTES;
   } catch {
     emptyFileDeletionEnabled = false;
     emptyFileDeletionMinutes = DEFAULT_EMPTY_FILE_DELETE_MINUTES;
@@ -3193,12 +4200,16 @@ function configureEmptyFileAutoDeletion() {
   enabledInput.addEventListener("change", () => {
     emptyFileDeletionEnabled = enabledInput.checked;
     try {
-      localStorage.setItem(EMPTY_FILE_DELETE_ENABLED_KEY, String(emptyFileDeletionEnabled));
+      localStorage.setItem(
+        EMPTY_FILE_DELETE_ENABLED_KEY,
+        String(emptyFileDeletionEnabled),
+      );
     } catch {}
     if (emptyFileDeletionEnabled) {
       nodes.forEach(updateEmptyFileDeletionTimer);
     } else {
-      for (const id of emptyFileDeletionTimers.keys()) clearEmptyFileDeletionTimer(id);
+      for (const id of emptyFileDeletionTimers.keys())
+        clearEmptyFileDeletionTimer(id);
     }
     minutesInput.disabled = !emptyFileDeletionEnabled;
   });
@@ -3217,9 +4228,13 @@ function configureEmptyFileAutoDeletion() {
     emptyFileDeletionMinutes = requestedMinutes;
     minutesInput.value = String(emptyFileDeletionMinutes);
     try {
-      localStorage.setItem(EMPTY_FILE_DELETE_MINUTES_KEY, String(emptyFileDeletionMinutes));
+      localStorage.setItem(
+        EMPTY_FILE_DELETE_MINUTES_KEY,
+        String(emptyFileDeletionMinutes),
+      );
     } catch {}
-    for (const id of emptyFileDeletionTimers.keys()) clearEmptyFileDeletionTimer(id);
+    for (const id of emptyFileDeletionTimers.keys())
+      clearEmptyFileDeletionTimer(id);
     if (emptyFileDeletionEnabled) nodes.forEach(updateEmptyFileDeletionTimer);
   });
 
@@ -3250,8 +4265,14 @@ function openNodeInEditor(node) {
   saveAndRenderEditorTabs();
   window.darkStudioWorkspaceCurrentFile = node;
   rememberActiveWorkspaceFile(node);
-  try { localStorage.setItem("darkstudio-editor-session-mode", "workspace"); } catch {}
-  window.dispatchEvent(new CustomEvent("darkstudio:workspace-file-opened", { detail: { nodeId: node.id, fileName: node.name } }));
+  try {
+    localStorage.setItem("darkstudio-editor-session-mode", "workspace");
+  } catch {}
+  window.dispatchEvent(
+    new CustomEvent("darkstudio:workspace-file-opened", {
+      detail: { nodeId: node.id, fileName: node.name },
+    }),
+  );
 
   if (window.editor && typeof window.editor.setValue === "function") {
     window.editor.setValue(node.content || "");
@@ -3267,14 +4288,23 @@ function openNodeInEditor(node) {
   // Configurações), solicita sua criação somente depois de revelar o editor.
   if (!window.editor) {
     const requestedNodeId = node.id;
-    window.addEventListener("darkstudio:editor-ready", () => {
-      if (currentEditingNode?.id !== requestedNodeId || !window.editor) return;
-      window.editor.setValue(node.content || "");
-      setEditorLanguage(node);
-      updateEmptyFileDeletionTimer(node);
-      window.darkStudioRefreshEditorUI?.();
-    }, { once: true });
-    if (!document.getElementById("Website-Container")?.classList.contains("settings-active")) {
+    window.addEventListener(
+      "darkstudio:editor-ready",
+      () => {
+        if (currentEditingNode?.id !== requestedNodeId || !window.editor)
+          return;
+        window.editor.setValue(node.content || "");
+        setEditorLanguage(node);
+        updateEmptyFileDeletionTimer(node);
+        window.darkStudioRefreshEditorUI?.();
+      },
+      { once: true },
+    );
+    if (
+      !document
+        .getElementById("Website-Container")
+        ?.classList.contains("settings-active")
+    ) {
       window.dispatchEvent(new Event("darkstudio:editor-requested"));
     }
   }
@@ -3285,7 +4315,9 @@ function showBinaryFileState(nodeOrName = "") {
   currentEditingNode = null;
   window.darkStudioWorkspaceCurrentFile = null;
   rememberActiveWorkspaceFile(null);
-  try { localStorage.setItem("darkstudio-editor-session-mode", "workspace"); } catch {}
+  try {
+    localStorage.setItem("darkstudio-editor-session-mode", "workspace");
+  } catch {}
   closeImageViewer();
   showEditor();
 
@@ -3296,9 +4328,14 @@ function showBinaryFileState(nodeOrName = "") {
   if (emptyState) emptyState.hidden = true;
   if (binaryState) binaryState.hidden = false;
 
-  window.dispatchEvent(new CustomEvent("darkstudio:workspace-file-opened", {
-    detail: { fileName: typeof nodeOrName === "string" ? nodeOrName : nodeOrName?.name || "" }
-  }));
+  window.dispatchEvent(
+    new CustomEvent("darkstudio:workspace-file-opened", {
+      detail: {
+        fileName:
+          typeof nodeOrName === "string" ? nodeOrName : nodeOrName?.name || "",
+      },
+    }),
+  );
   updateSelectedNodeUI();
 }
 window.darkStudioShowBinaryFileState = showBinaryFileState;
@@ -3309,7 +4346,9 @@ function showEditor() {
   setWorkspaceManagerView(false);
   const details = document.getElementById("workspace-details-button");
   if (details) details.style.display = "none";
-  document.getElementById("Website-Container")?.classList.remove("extensions-active");
+  document
+    .getElementById("Website-Container")
+    ?.classList.remove("extensions-active");
   const extensionsPanel = document.getElementById("extensions-panel");
   if (extensionsPanel) extensionsPanel.hidden = true;
   if (mind) mind.style.display = "none";
@@ -3324,7 +4363,9 @@ function showEditor() {
   if (extensionsView) extensionsView.hidden = true;
 
   const extensionsButton = document.getElementById("extensions-button");
-  if (extensionsButton) extensionsButton.style.display = previousDisplays["extensions-button"] ?? "";
+  if (extensionsButton)
+    extensionsButton.style.display =
+      previousDisplays["extensions-button"] ?? "";
 
   for (const id of ["download-file"]) {
     const element = document.getElementById(id);
@@ -3343,24 +4384,47 @@ function ensureCurrentEditorInWorkspace() {
   if (!window.editor || typeof window.editor.getValue !== "function") return;
 
   // Se o arquivo atual já está representado no Workspace, apenas sincroniza o conteúdo.
-  if (currentEditingNode && nodes.some((node) => node.id === currentEditingNode.id)) {
+  if (
+    currentEditingNode &&
+    nodes.some((node) => node.id === currentEditingNode.id)
+  ) {
     window.darkStudioWorkspaceCurrentFile = currentEditingNode;
     syncCurrentEditorToMap();
     return;
   }
 
-  const languageLabel = document.querySelector("#code-language h4")?.textContent?.trim().toLowerCase() || "";
+  const languageLabel =
+    document
+      .querySelector("#code-language h4")
+      ?.textContent?.trim()
+      .toLowerCase() || "";
   const extensionByLanguage = {
-    javascript: "js", "veloscript - pqpcara": "txt", python: "py", java: "java",
-    html: "html", css: "css", "batch (bat/cmd)": "bat", arduino: "ino",
-    json: "json", c: "c", "c++": "cpp", "c#": "cs", sql: "sql",
-    kotlin: "kt", adb: "txt", sbv: "sbv", vcf: "vcf", markdown: "md",
-    git: "git", texto: "txt", rust: "rs"
+    javascript: "js",
+    "veloscript - pqpcara": "txt",
+    python: "py",
+    java: "java",
+    html: "html",
+    css: "css",
+    "batch (bat/cmd)": "bat",
+    arduino: "ino",
+    json: "json",
+    c: "c",
+    "c++": "cpp",
+    "c#": "cs",
+    sql: "sql",
+    kotlin: "kt",
+    adb: "txt",
+    sbv: "sbv",
+    vcf: "vcf",
+    markdown: "md",
+    git: "git",
+    texto: "txt",
+    rust: "rs",
   };
   const extension = extensionByLanguage[languageLabel] || "txt";
   const name = `${tr("newFile")}.${extension}`;
-  const existingNode = nodes.find((node) =>
-    node.type !== "folder" && getWorkspacePath(node) === name
+  const existingNode = nodes.find(
+    (node) => node.type !== "folder" && getWorkspacePath(node) === name,
   );
 
   if (existingNode) {
@@ -3376,7 +4440,9 @@ function ensureCurrentEditorInWorkspace() {
 }
 
 function showMap() {
-  document.getElementById("Website-Container")?.classList.remove("extensions-active");
+  document
+    .getElementById("Website-Container")
+    ?.classList.remove("extensions-active");
   const extensionsPanel = document.getElementById("extensions-panel");
   if (extensionsPanel) extensionsPanel.hidden = true;
   ensureCurrentEditorInWorkspace();
@@ -3403,7 +4469,8 @@ function showMap() {
 
   const extensionsButton = document.getElementById("extensions-button");
   if (extensionsButton) {
-    previousDisplays["extensions-button"] = getComputedStyle(extensionsButton).display;
+    previousDisplays["extensions-button"] =
+      getComputedStyle(extensionsButton).display;
     extensionsButton.style.display = "none";
   }
 
@@ -3500,7 +4567,9 @@ window.addEventListener("darkstudio:external-file-opened", () => {
 
 function waitForEditor() {
   if (!window.editor) {
-    window.addEventListener("darkstudio:editor-ready", waitForEditor, { once: true });
+    window.addEventListener("darkstudio:editor-ready", waitForEditor, {
+      once: true,
+    });
     return;
   }
 
@@ -3510,7 +4579,8 @@ function waitForEditor() {
     const editorSurface = document.getElementById("main-content");
     const container = document.getElementById("Website-Container");
     const editorInput = document.getElementById("Editor-Input");
-    const editorVisible = editorSurface &&
+    const editorVisible =
+      editorSurface &&
       !container?.classList.contains("settings-active") &&
       !container?.classList.contains("extensions-active") &&
       !editorInput?.hidden &&
@@ -3598,17 +4668,20 @@ window.darkStudioHandleDroppedFiles = async (fileList) => {
   if (!files.length || !window.editor) return;
   const isTextFile = (file) => {
     const extension = file.name.split(".").pop().toLowerCase();
-    return !IMAGE_FILE_EXTENSIONS.has(extension) && (TEXT_FILE_EXTENSIONS.has(extension) || /^text\//i.test(file.type || ""));
+    return (
+      !IMAGE_FILE_EXTENSIONS.has(extension) &&
+      (TEXT_FILE_EXTENSIONS.has(extension) || /^text\//i.test(file.type || ""))
+    );
   };
   const file = files.find(isTextFile);
   if (!file) {
     const candidate = files[0];
     const extension = candidate?.name?.split(".").pop().toLowerCase();
-    const isBinary = candidate && (
-      BINARY_FILE_MIME_TYPES.test(candidate.type || "") ||
-      BINARY_FILE_EXTENSIONS.has(extension) ||
-      await hasBinaryFileContent(candidate)
-    );
+    const isBinary =
+      candidate &&
+      (BINARY_FILE_MIME_TYPES.test(candidate.type || "") ||
+        BINARY_FILE_EXTENSIONS.has(extension) ||
+        (await hasBinaryFileContent(candidate)));
     if (isBinary) {
       showBinaryFileState(candidate.name);
       return;
@@ -3659,7 +4732,9 @@ function setupFileInputs() {
 
   folderInput.addEventListener("change", async () => {
     try {
-      await importWorkspaceFiles(folderInput.files, null, { replaceWorkspace: true });
+      await importWorkspaceFiles(folderInput.files, null, {
+        replaceWorkspace: true,
+      });
     } catch (error) {
       console.error("Erro ao importar pasta:", error);
       alert(tr("folderImportError"));
@@ -3677,9 +4752,14 @@ function showExplorerContextMenu(node, x, y) {
     position: "fixed",
     left: `${Math.max(8, Math.min(x, window.innerWidth - 230))}px`,
     top: `${Math.max(8, Math.min(y, window.innerHeight - 250))}px`,
-    zIndex: "1000004", minWidth: "205px", padding: "6px",
-    border: "1px solid var(--secondary-color, #5d00ff)", borderRadius: "8px",
-    background: "#151515", color: "#fff", boxShadow: "0 12px 32px #0009",
+    zIndex: "1000004",
+    minWidth: "205px",
+    padding: "6px",
+    border: "1px solid var(--secondary-color, #5d00ff)",
+    borderRadius: "8px",
+    background: "#151515",
+    color: "#fff",
+    boxShadow: "0 12px 32px #0009",
   });
 
   const addAction = (label, action) => {
@@ -3687,16 +4767,31 @@ function showExplorerContextMenu(node, x, y) {
     button.type = "button";
     button.textContent = label;
     Object.assign(button.style, {
-      display: "block", width: "100%", padding: "9px 10px", border: "0",
-      borderRadius: "5px", background: "transparent", color: "inherit",
-      textAlign: "left", font: "inherit", cursor: "pointer",
+      display: "block",
+      width: "100%",
+      padding: "9px 10px",
+      border: "0",
+      borderRadius: "5px",
+      background: "transparent",
+      color: "inherit",
+      textAlign: "left",
+      font: "inherit",
+      cursor: "pointer",
     });
-    button.addEventListener("mouseenter", () => { button.style.background = "#ffffff18"; });
-    button.addEventListener("mouseleave", () => { button.style.background = "transparent"; });
+    button.addEventListener("mouseenter", () => {
+      button.style.background = "#ffffff18";
+    });
+    button.addEventListener("mouseleave", () => {
+      button.style.background = "transparent";
+    });
     button.addEventListener("click", async () => {
       menu.remove();
-      try { await action(); }
-      catch (error) { console.error(error); alert(tr("actionError")); }
+      try {
+        await action();
+      } catch (error) {
+        console.error(error);
+        alert(tr("actionError"));
+      }
     });
     menu.appendChild(button);
   };
@@ -3704,27 +4799,48 @@ function showExplorerContextMenu(node, x, y) {
   const parentFolder = node?.type === "folder" ? node : getParentFolder(node);
   addAction("＋ " + tr("newFile"), () => createFileInline(parentFolder));
   addAction("📁 " + tr("newFolder"), async () => {
-    const name = (await showNameDialog("", tr("createFolder")) || "").trim();
+    const name = ((await showNameDialog("", tr("createFolder"))) || "").trim();
     if (!name) return;
-    if (/[\\/]/.test(name)) { alert(tr("invalidName")); return; }
+    if (/[\\/]/.test(name)) {
+      alert(tr("invalidName"));
+      return;
+    }
     const parentPath = parentFolder?.filePath || "";
     const filePath = parentPath ? `${parentPath}/${name}` : name;
-    if (nodes.some((item) => item.filePath === filePath)) { alert(tr("fileExists")); return; }
-    const folder = addNode(name, "", "folder", centerPosition((nodes.length % 8) * 18));
+    if (nodes.some((item) => item.filePath === filePath)) {
+      alert(tr("fileExists"));
+      return;
+    }
+    const folder = addNode(
+      name,
+      "",
+      "folder",
+      centerPosition((nodes.length % 8) * 18),
+    );
     folder.filePath = filePath;
     if (parentFolder) attachNodeToFolder(folder, parentFolder);
-    saveState(); renderNodes();
+    saveState();
+    renderNodes();
   });
   if (node) {
-    addAction("✎ " + tr(node.type === "folder" ? "renameFolder" : "renameFile"), async () => {
-      if (node.type === "folder") {
-        const name = (await showNameDialog(node.name, tr("renameFolder")) || "").trim();
-        if (name && name !== node.name) renameFolderNode(node, name);
-        return;
-      }
-      const label = document.querySelector('#explorer-files [data-node-id="' + node.id + '"] .explorer-file-name');
-      if (label) beginExplorerFileRename(node, label);
-    });
+    addAction(
+      "✎ " + tr(node.type === "folder" ? "renameFolder" : "renameFile"),
+      async () => {
+        if (node.type === "folder") {
+          const name = (
+            (await showNameDialog(node.name, tr("renameFolder"))) || ""
+          ).trim();
+          if (name && name !== node.name) renameFolderNode(node, name);
+          return;
+        }
+        const label = document.querySelector(
+          '#explorer-files [data-node-id="' +
+            node.id +
+            '"] .explorer-file-name',
+        );
+        if (label) beginExplorerFileRename(node, label);
+      },
+    );
     addAction("🗑 Apagar", () => {
       const detail = node.type === "folder" ? " e todo o conteúdo dela" : "";
       if (!confirm(`Deseja apagar "${node.name}"${detail}?`)) return;
@@ -3763,7 +4879,12 @@ function wireUI() {
 
   mind?.addEventListener("contextmenu", (event) => {
     if (event.target.closest(".mm-node")) return;
-    if (event.target !== mind && event.target !== nodeLayer && event.target !== svg) return;
+    if (
+      event.target !== mind &&
+      event.target !== nodeLayer &&
+      event.target !== svg
+    )
+      return;
 
     event.preventDefault();
     event.stopPropagation();
@@ -3778,7 +4899,10 @@ function wireUI() {
   });
   const explorerFiles = document.getElementById("explorer-files");
   explorerFiles?.addEventListener("keydown", (event) => {
-    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const target =
+      event.target instanceof Element
+        ? event.target
+        : event.target?.parentElement;
     const action = target?.closest("[data-explorer-action][data-node-id]");
     if (!action || (event.key !== "Enter" && event.key !== " ")) return;
     event.preventDefault();
@@ -3786,18 +4910,30 @@ function wireUI() {
   });
 
   explorerFiles?.addEventListener("click", async (event) => {
-    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-    const actionButton = target?.closest("[data-explorer-action][data-node-id]");
+    const target =
+      event.target instanceof Element
+        ? event.target
+        : event.target?.parentElement;
+    const actionButton = target?.closest(
+      "[data-explorer-action][data-node-id]",
+    );
     if (actionButton) {
       event.preventDefault();
       event.stopPropagation();
       const actionNode = getNode(actionButton.dataset.nodeId);
       if (!actionNode || actionNode.type === "folder") return;
       if (actionButton.dataset.explorerAction === "rename") {
-        const label = actionButton.closest(".explorer-file")?.querySelector(".explorer-file-name");
+        const label = actionButton
+          .closest(".explorer-file")
+          ?.querySelector(".explorer-file-name");
         beginExplorerFileRename(actionNode, label);
       } else if (actionButton.dataset.explorerAction === "delete") {
-        if (!confirm(tr("deleteFileConfirm").replace("{name}", actionNode.name || ""))) return;
+        if (
+          !confirm(
+            tr("deleteFileConfirm").replace("{name}", actionNode.name || ""),
+          )
+        )
+          return;
         deleteNode(actionNode.id);
       }
       return;
@@ -3822,7 +4958,10 @@ function wireUI() {
 
   explorerFiles?.addEventListener("dblclick", (event) => {
     if (event.button !== 0) return;
-    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const target =
+      event.target instanceof Element
+        ? event.target
+        : event.target?.parentElement;
     if (target?.closest("[data-explorer-action]")) return;
     const button = target?.closest("button.explorer-file[data-node-id]");
     if (!button) return;
@@ -3840,7 +4979,10 @@ function wireUI() {
   });
 
   explorerFiles?.addEventListener("dragstart", (event) => {
-    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const target =
+      event.target instanceof Element
+        ? event.target
+        : event.target?.parentElement;
     const button = target?.closest("button.explorer-file[data-node-id]");
     const node = button ? getNode(button.dataset.nodeId) : null;
     if (!node || !event.dataTransfer) return;
@@ -3849,38 +4991,59 @@ function wireUI() {
     event.dataTransfer.effectAllowed = "move";
   });
   explorerFiles?.addEventListener("dragover", (event) => {
-    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const target =
+      event.target instanceof Element
+        ? event.target
+        : event.target?.parentElement;
     const button = target?.closest("button.explorer-file[data-node-id]");
     const folder = button ? getNode(button.dataset.nodeId) : null;
     if (event.dataTransfer?.types?.includes("application/x-darkstudio-node")) {
       event.preventDefault();
       event.dataTransfer.dropEffect = "move";
-      if (folder?.type === "folder") button.classList.add("explorer-drop-target");
-      else if (!target?.closest(".explorer-children") && !button) explorerFiles.classList.add("explorer-root-drop-target");
+      if (folder?.type === "folder")
+        button.classList.add("explorer-drop-target");
+      else if (!target?.closest(".explorer-children") && !button)
+        explorerFiles.classList.add("explorer-root-drop-target");
     } else if (event.dataTransfer?.types?.includes("Files")) {
       event.preventDefault();
-      if (folder?.type === "folder") button.classList.add("explorer-drop-target");
+      if (folder?.type === "folder")
+        button.classList.add("explorer-drop-target");
     }
   });
   explorerFiles?.addEventListener("dragleave", (event) => {
-    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-    target?.closest("button.explorer-file")?.classList.remove("explorer-drop-target");
+    const target =
+      event.target instanceof Element
+        ? event.target
+        : event.target?.parentElement;
+    target
+      ?.closest("button.explorer-file")
+      ?.classList.remove("explorer-drop-target");
   });
   explorerFiles?.addEventListener("drop", async (event) => {
-    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const target =
+      event.target instanceof Element
+        ? event.target
+        : event.target?.parentElement;
     const button = target?.closest("button.explorer-file[data-node-id]");
     const buttonNode = button ? getNode(button.dataset.nodeId) : null;
     const childrenContainer = target?.closest(".explorer-children");
     const parentId = childrenContainer?.dataset.parentFolderId;
-    const destinationFolder = buttonNode?.type === "folder"
-      ? buttonNode
-      : parentId ? getNode(parentId) : null;
-    explorerFiles.querySelectorAll(".explorer-drop-target").forEach((item) => item.classList.remove("explorer-drop-target"));
+    const destinationFolder =
+      buttonNode?.type === "folder"
+        ? buttonNode
+        : parentId
+          ? getNode(parentId)
+          : null;
+    explorerFiles
+      .querySelectorAll(".explorer-drop-target")
+      .forEach((item) => item.classList.remove("explorer-drop-target"));
     explorerFiles.classList.remove("explorer-root-drop-target");
     if (event.dataTransfer?.types?.includes("application/x-darkstudio-node")) {
       event.preventDefault();
       event.stopPropagation();
-      const dragged = getNode(event.dataTransfer.getData("application/x-darkstudio-node"));
+      const dragged = getNode(
+        event.dataTransfer.getData("application/x-darkstudio-node"),
+      );
       if (!dragged) return;
       if (destinationFolder?.type === "folder") {
         moveNodeIntoExplorerFolder(dragged, destinationFolder);
@@ -3892,7 +5055,10 @@ function wireUI() {
   explorer?.addEventListener("contextmenu", (event) => {
     event.preventDefault();
     event.stopPropagation();
-    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const target =
+      event.target instanceof Element
+        ? event.target
+        : event.target?.parentElement;
     const button = target?.closest("button.explorer-file[data-node-id]");
     const node = button ? getNode(button.dataset.nodeId) : null;
     showExplorerContextMenu(node, event.clientX, event.clientY);
@@ -3906,7 +5072,9 @@ function wireUI() {
   for (const eventName of ["dragleave", "drop"]) {
     explorer?.addEventListener(eventName, () => {
       explorer.classList.remove("explorer-drop-target");
-      document.getElementById("explorer-files")?.classList.remove("explorer-root-drop-target");
+      document
+        .getElementById("explorer-files")
+        ?.classList.remove("explorer-root-drop-target");
     });
   }
 
@@ -3976,7 +5144,9 @@ if (document.readyState === "loading") {
 }
 
 async function readDroppedFileEntry(fileEntry, relativePath, files) {
-  const file = await new Promise((resolve, reject) => fileEntry.file(resolve, reject));
+  const file = await new Promise((resolve, reject) =>
+    fileEntry.file(resolve, reject),
+  );
   try {
     Object.defineProperty(file, "webkitRelativePath", {
       configurable: true,
@@ -3985,16 +5155,18 @@ async function readDroppedFileEntry(fileEntry, relativePath, files) {
   } catch {
     // File objects are normally extensible; retain a wrapper for unusual browsers.
     const original = file;
-    files.push(Object.assign(Object.create(original), original, {
-      name: original.name,
-      type: original.type,
-      size: original.size,
-      lastModified: original.lastModified,
-      webkitRelativePath: relativePath,
-      text: () => original.text(),
-      arrayBuffer: () => original.arrayBuffer(),
-      slice: (...args) => original.slice(...args),
-    }));
+    files.push(
+      Object.assign(Object.create(original), original, {
+        name: original.name,
+        type: original.type,
+        size: original.size,
+        lastModified: original.lastModified,
+        webkitRelativePath: relativePath,
+        text: () => original.text(),
+        arrayBuffer: () => original.arrayBuffer(),
+        slice: (...args) => original.slice(...args),
+      }),
+    );
     return;
   }
   files.push(file);
@@ -4011,7 +5183,9 @@ async function readDroppedEntry(entry, parentPath, files, directories) {
   directories.push(relativePath);
   const reader = entry.createReader();
   while (true) {
-    const entries = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+    const entries = await new Promise((resolve, reject) =>
+      reader.readEntries(resolve, reject),
+    );
     if (!entries.length) break;
     for (const child of entries) {
       await readDroppedEntry(child, relativePath, files, directories);
@@ -4023,10 +5197,13 @@ async function collectDroppedItems(dataTransfer) {
   const files = [];
   const directories = [];
   const items = Array.from(dataTransfer?.items || []);
-  const entries = items.map((item) => item.webkitGetAsEntry?.()).filter(Boolean);
+  const entries = items
+    .map((item) => item.webkitGetAsEntry?.())
+    .filter(Boolean);
 
   if (entries.length) {
-    for (const entry of entries) await readDroppedEntry(entry, "", files, directories);
+    for (const entry of entries)
+      await readDroppedEntry(entry, "", files, directories);
   } else {
     files.push(...Array.from(dataTransfer?.files || []));
   }
@@ -4044,14 +5221,20 @@ document.addEventListener("drop", async (event) => {
 
   event.preventDefault();
   event.stopPropagation();
-  const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+  const target =
+    event.target instanceof Element
+      ? event.target
+      : event.target?.parentElement;
   const row = target?.closest("button.explorer-file[data-node-id]");
   const candidate = row ? getNode(row.dataset.nodeId) : null;
   const childrenContainer = target?.closest(".explorer-children");
   const parentId = childrenContainer?.dataset.parentFolderId;
-  const targetFolder = candidate?.type === "folder"
-    ? candidate
-    : parentId ? getNode(parentId) : null;
+  const targetFolder =
+    candidate?.type === "folder"
+      ? candidate
+      : parentId
+        ? getNode(parentId)
+        : null;
 
   try {
     const { files, directories } = await collectDroppedItems(dataTransfer);
@@ -4065,9 +5248,15 @@ document.addEventListener("drop", async (event) => {
     console.error("Erro ao processar arquivos/pastas arrastados:", error);
     alert(tr("fileImportError"));
   } finally {
-    document.querySelectorAll("#explorer .explorer-drop-target").forEach((item) => item.classList.remove("explorer-drop-target"));
-    document.getElementById("explorer")?.classList.remove("explorer-drop-target");
-    document.getElementById("explorer-files")?.classList.remove("explorer-root-drop-target");
+    document
+      .querySelectorAll("#explorer .explorer-drop-target")
+      .forEach((item) => item.classList.remove("explorer-drop-target"));
+    document
+      .getElementById("explorer")
+      ?.classList.remove("explorer-drop-target");
+    document
+      .getElementById("explorer-files")
+      ?.classList.remove("explorer-root-drop-target");
   }
 });
 
@@ -4081,15 +5270,22 @@ let sharedTextWorkspaceReady = false;
 const pendingSharedTexts = [];
 
 function appendSharedTextToWorkspace(payload) {
-  const sharedText = typeof payload === "string"
-    ? payload
-    : typeof payload?.text === "string" ? payload.text : "";
+  const sharedText =
+    typeof payload === "string"
+      ? payload
+      : typeof payload?.text === "string"
+        ? payload.text
+        : "";
   const normalizedText = sharedText.trim();
   if (!normalizedText) return { accepted: false, reason: "empty" };
-  if (normalizedText.length > 1000000) return { accepted: false, reason: "too-large" };
+  if (normalizedText.length > 1000000)
+    return { accepted: false, reason: "too-large" };
 
-  const requestedTitle = typeof payload?.title === "string" ? payload.title.trim() : "";
-  const title = (requestedTitle || `Texto compartilhado - ${new Date().toLocaleString()}`)
+  const requestedTitle =
+    typeof payload?.title === "string" ? payload.title.trim() : "";
+  const title = (
+    requestedTitle || `Texto compartilhado - ${new Date().toLocaleString()}`
+  )
     .replace(/[\\\\/]/g, "-")
     .slice(0, 100);
 
@@ -4120,7 +5316,11 @@ function processPendingSharedTexts() {
   if (sharedText) {
     appendSharedTextToWorkspace(sharedText);
     url.searchParams.delete("shared_text");
-    window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+    window.history.replaceState(
+      {},
+      document.title,
+      url.pathname + url.search + url.hash,
+    );
   }
 }
 

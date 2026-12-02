@@ -309,6 +309,101 @@
 html body { background-color: black; }
 html body #Website-Container { opacity: 1; }
 html body #Editor-Input { width: 100%; height: 100%; }
+html.ds-boot,
+html.ds-boot body {
+  background: #000 !important;
+}
+html.ds-boot #Website-Container {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+html.ds-reload-boot,
+html.ds-reload-boot body,
+html.ds-reload-exit,
+html.ds-reload-exit body {
+  background: #000 !important;
+}
+html.ds-reload-boot body #Website-Container {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: opacity .72s cubic-bezier(.22, 1, .36, 1) !important;
+}
+html.ds-reload-visible body #Website-Container {
+  opacity: 1 !important;
+  visibility: visible !important;
+  transition: opacity 1.2s cubic-bezier(.22, 1, .36, 1) !important;
+}
+html.ds-reload-exit body #Website-Container {
+  opacity: 0 !important;
+  visibility: visible !important;
+  transition: opacity .22s ease-out !important;
+}
+html #Website-Container {
+  transition: opacity 1.2s cubic-bezier(.22, 1, .36, 1) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html #Website-Container,
+  html.ds-reload-boot body #Website-Container,
+  html.ds-reload-visible body #Website-Container,
+  html.ds-reload-exit body #Website-Container {
+    transition: none !important;
+  }
+}
+/* Empty states are shared by desktop and mobile workspaces. */
+#main-content #workspace-empty-state,
+#main-content #binary-file-state {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  box-sizing: border-box;
+  text-align: center;
+  pointer-events: none;
+}
+#main-content #workspace-empty-state[hidden],
+#main-content #binary-file-state[hidden] {
+  display: none !important;
+}
+#Website-Container.settings-active #main-content #workspace-empty-state,
+#Website-Container.extensions-active #main-content #workspace-empty-state,
+#Website-Container.settings-active #main-content #binary-file-state,
+#Website-Container.extensions-active #main-content #binary-file-state {
+  display: none !important;
+}
+#workspace-empty-state img,
+#binary-file-state svg {
+  display: block;
+  width: clamp(76px, 11vw, 132px);
+  height: auto;
+  max-height: 132px;
+  object-fit: contain;
+  opacity: .92;
+}
+#workspace-empty-state {
+  --workspace-empty-caption-offset: clamp(52px, 7vw, 72px);
+}
+#workspace-empty-state img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+#workspace-empty-state p {
+  position: absolute;
+  top: calc(50% + var(--workspace-empty-caption-offset));
+  left: 50%;
+  width: calc(100% - 48px);
+  margin: 0;
+  transform: translateX(-50%);
+  color: var(--secondary-color, #fff);
+  font-size: clamp(16px, 2vw, 22px);
+  letter-spacing: .04em;
+}
 html body #config .settings-intro {
   margin: 0 0 14px;
   max-width: 620px;

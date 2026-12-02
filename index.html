@@ -2,43 +2,11 @@
 <html lang="en-US" translate="no">
 
 <head>
-  <script>
-    const root = document.documentElement;
-    const navigation = performance.getEntriesByType?.("navigation")?.[0];
-    const isReload = navigation?.type === "reload";
-    if (!isReload && navigation?.type !== "back_forward") root.classList.add("ds-boot");
-    if (window.darkStudioDesktop?.isDesktop) root.classList.add("desktop-app");
-    const isMobile = /Android|iPhone|iPad|iPod|Opera Mini|IEMobile|Mobile/i.test(navigator.userAgent);
-    const stylesheet = document.createElement("link");
-    stylesheet.rel = "stylesheet";
-    stylesheet.href = isMobile ? "Extras/Code/mobile.css" : "Extras/Code/dark.css";
-    document.head.appendChild(stylesheet);
-  </script>
-  <style>
-    html.ds-boot,
-    html.ds-boot body {
-      background: #000 !important;
-    }
-
-    html.ds-boot #Website-Container {
-      opacity: 0 !important;
-      visibility: hidden !important;
-    }
-
-    html #Website-Container {
-      transition: opacity 1.2s cubic-bezier(.22, 1, .36, 1) !important;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html #Website-Container {
-        transition: none !important;
-      }
-    }
-  </style>
+  <script src="Extras/Code/bootstrap.js"></script>
   <script src="Extras/Code/language-init.js"></script>
   <!-- ====== BASIC META / METADADOS BÁSICOS ====== -->
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
   <!-- ====== SEO & IDENTIFICATION / SEO E IDENTIFICAÇÃO ====== -->
   <title>DarkStudio</title>
@@ -182,6 +150,10 @@
           <h3 data-i18n="signature">Signature</h3>
           <label for="signature-input" data-i18n="signatureLabel">Your signature (max 22 chars):</label>
           <input type="text" id="signature-input" value="LUIZzz" maxlength="22" />
+          <label for="signature-font-url" data-i18n="signatureFontUrlLabel">Google Fonts URL or link snippet:</label>
+          <input type="text" id="signature-font-url" autocomplete="off" aria-describedby="signature-font-hint signature-font-status" />
+          <p id="signature-font-hint" data-i18n="signatureFontUrlHint">Paste a Google Fonts CSS URL or its link snippet. Leave blank to use the default font.</p>
+          <p id="signature-font-status" role="status" aria-live="polite" hidden></p>
           <button type="button" id="reset-signature" data-i18n="reset">Reset</button>
         </details>
 
@@ -300,7 +272,7 @@
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
-      <button id="debugger-launcher" class="workspace-launcher" type="button" draggable="true" aria-label="Depuração"
+      <button id="debugger-launcher" class="workspace-launcher" type="button" draggable="true" aria-label="Depuração" hidden
         data-i18n-aria-label="debuggerHeading" aria-pressed="false" title="Depuração" data-i18n-title="debuggerHeading">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" focusable="false" aria-hidden="true">
           <circle cx="14" cy="14" r="10" stroke="currentColor" stroke-width="2" stroke-linecap="round"
