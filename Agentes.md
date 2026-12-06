@@ -381,3 +381,4 @@ Formato obrigatório:
 | 2026-11-19 19:45 (UTC-03:00) | ChatGPT — GPT-6 | Restaura as animações de rotação contínua no desktop e mobile, removendo as regras que as anulavam. | Branch `melhoria/carregamento-sob-demanda-nightcoder`; PR #65 |
 | 2026-11-28 13:18 (UTC-03:00) | ChatGPT — GPT-6 | Adiciona revelação progressiva das respostas do NightCoder com onda luminosa temática, preservando o HTML/Markdown já renderizado. | Branch `melhoria/carregamento-sob-demanda-nightcoder` |
 | 2026-12-06 10:30 (UTC-03:00) | ChatGPT — GPT-6 | Integra ferramentas locais do NightCoder para listar, ler parcialmente, editar trechos do Workspace e executar comandos no terminal Electron com confirmação e permissão contínua configurável. | Commit `7bc90fbde43bcf7fa10c8461bc32c0606e2c5dd9` |
+| 2026-12-06 10:35 (UTC-03:00) | ChatGPT — GPT-6 | Cria `Agents.md` como ponto de entrada para as orientações completas já mantidas em `Agentes.md`. | Branch `main` |
