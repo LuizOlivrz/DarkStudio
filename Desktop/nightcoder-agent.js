@@ -10,7 +10,19 @@ function registerNightCoderAgentIpc({ipcMain,isTrustedEvent,getWorkspaceRoot}){
     if(path.isAbsolute(normalized)||normalized.split(path.sep).some(p=>p===".."))throw Error("O caminho precisa permanecer dentro do Workspace.");
     const target=path.resolve(root,normalized),realRoot=await fs.realpath(root);
     if(target!==realRoot&&!target.startsWith(realRoot+path.sep))throw Error("Acesso fora do Workspace bloqueado.");
-    if(missing){const parent=await fs.realpath(path.dirname(target));if(parent!==realRoot&&!parent.startsWith(realRoot+path.sep))throw Error("Acesso fora do Workspace bloqueado.");return target;}
+    if(missing){
+      try {
+        const existing=await fs.realpath(target);
+        if(existing!==realRoot&&!existing.startsWith(realRoot+path.sep))throw Error("Acesso fora do Workspace bloqueado.");
+        if(!(await fs.stat(existing)).isFile())throw Error("O caminho não é um arquivo.");
+        return existing;
+      } catch(error) {
+        if(error?.code!=="ENOENT")throw error;
+      }
+      const parent=await fs.realpath(path.dirname(target));
+      if(parent!==realRoot&&!parent.startsWith(realRoot+path.sep))throw Error("Acesso fora do Workspace bloqueado.");
+      return target;
+    }
     const real=await fs.realpath(target);if(real!==realRoot&&!real.startsWith(realRoot+path.sep))throw Error("Acesso fora do Workspace bloqueado.");
     if(!(await fs.stat(real)).isFile())throw Error("O caminho não é um arquivo.");return real;
   }

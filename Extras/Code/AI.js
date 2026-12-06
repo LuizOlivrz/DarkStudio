@@ -328,9 +328,11 @@ if (!blockWeb) {
     inputArea.insertAdjacentElement("beforebegin", label);
   }
   function hardBlocked(command) {
-    return /\b(format|diskpart|cipher\s+\/w|bcdedit|shutdown|reagentc|manage-bde)\b/i.test(command);
+    if (/(?:^|[;&|]\s*)(?:format|diskpart|cipher\s+\/w|bcdedit|shutdown|reagentc|manage-bde)(?:\s|$)/i.test(command)) return true;
+    return /(?:^|[;&|]\s*)(?:del|erase|rd|rmdir|remove-item|rm)\b[^\r\n]*(?:[A-Z]:\\(?:Windows|Program Files|ProgramData)|\\$env:windir|\/(?:etc|usr|root|boot|dev|sys)(?:\/|\s|$))/i.test(command);
   }
   function readOnly(command) {
+    if (/[;&|><`\r\n]/.test(command)) return false;
     return /^(?:pwd|cd|dir|ls|tree|type|cat|head|tail|findstr|grep|where|which|whoami|hostname|ver|git\s+(?:status|diff|log|branch|show|remote\s+-v)|npm\s+(?:test|run\s+(?:lint|test|check)|list)|node\s+--check|python(?:3)?\s+--version|dotnet\s+--info|java\s+-version)(?:\s|$)/i.test(command.trim());
   }
   async function runTerminal(args = {}) {
