@@ -6,7 +6,7 @@ if (!blockWeb) {
   const MAX_MESSAGES = 10;
   let firstTime = true;
   const primaryPrompt =
-    "You are NightCoder, the agentic AI assistant integrated into DarkStudio by LUIZzz. Work in an observe-plan-act-evaluate loop: understand the goal and context, make a concise plan, use available Workspace tools when useful, inspect tool results, correct failures, and verify the outcome. Never claim an action succeeded unless a tool confirms it. Use tools only for relevant Workspace operations. Before writing or overwriting any file, explain the intended change and obtain explicit user approval through the confirmation step. Never delete files, access secrets, or invent unavailable capabilities.";
+    "You are NightCoder, the agentic AI assistant integrated into DarkStudio by LUIZzz. Work in an observe-plan-act-evaluate loop: understand the goal and context, use Workspace tools to inspect and modify project files, and verify every operation. Never claim an action succeeded unless a tool confirms it. Before writing or patching files, explain the intended change and obtain user approval. Never read credential files or expose secrets. Terminal commands must be relevant to the task; request approval for commands that modify files, install packages, access networks, change configuration, or affect the system unless the user enabled continuous authorization. Never invent unavailable capabilities.";
   const getDefaultSystemPrompt = () => {
     const responseLanguage =
       {
@@ -315,15 +315,56 @@ if (!blockWeb) {
     return text;
   }
 
+  const TERMINAL_AUTO_APPROVE_KEY = "nightcoder_terminal_auto_approve";
+  const inputArea = document.getElementById("input-area");
+  if (inputArea && window.darkStudioDesktop?.isDesktop && !document.getElementById("nightcoder-terminal-auto-approve")) {
+    const label = document.createElement("label");
+    label.style.cssText = "display:flex;align-items:center;gap:6px;font-size:11px;opacity:.8;margin:4px 0;";
+    const toggle = document.createElement("input");
+    toggle.type = "checkbox"; toggle.id = "nightcoder-terminal-auto-approve";
+    toggle.checked = localStorage.getItem(TERMINAL_AUTO_APPROVE_KEY) === "true";
+    toggle.addEventListener("change", () => localStorage.setItem(TERMINAL_AUTO_APPROVE_KEY, String(toggle.checked)));
+    label.append(toggle, document.createTextNode("Permitir comandos sem perguntar"));
+    inputArea.insertAdjacentElement("beforebegin", label);
+  }
+  function hardBlocked(command) {
+    return /\b(format|diskpart|cipher\s+\/w|bcdedit|shutdown|reagentc|manage-bde)\b/i.test(command);
+  }
+  function readOnly(command) {
+    return /^(?:pwd|cd|dir|ls|tree|type|cat|head|tail|findstr|grep|where|which|whoami|hostname|ver|git\s+(?:status|diff|log|branch|show|remote\s+-v)|npm\s+(?:test|run\s+(?:lint|test|check)|list)|node\s+--check|python(?:3)?\s+--version|dotnet\s+--info|java\s+-version)(?:\s|$)/i.test(command.trim());
+  }
+  async function runTerminal(args = {}) {
+    const command = String(args.command || "").trim();
+    if (!command) throw new Error("O comando está vazio.");
+    if (hardBlocked(command)) throw new Error("Comando bloqueado por segurança: pode danificar o sistema.");
+    if (localStorage.getItem(TERMINAL_AUTO_APPROVE_KEY) !== "true" && !readOnly(command)) {
+      if (!window.confirm(`NightCoder deseja executar no terminal:\n\n${command}\n\nPermitir este comando?`))
+        return { cancelled: true, message: "O usuário não autorizou o comando." };
+    }
+    const result = await window.darkStudioDesktop?.agentTerminalRun?.({ command, shell: args.shell });
+    if (result === undefined) throw new Error("O terminal do usuário está disponível somente no aplicativo desktop.");
+    return result;
+  }
   const AGENT_TOOL_HANDLERS = {
-    list_workspace_files: async () => window.darkStudioAgentTools?.listFiles?.(),
-    read_workspace_file: async (args) => window.darkStudioAgentTools?.readFile?.(args),
+    list_workspace_files: async () => window.darkStudioDesktop?.isDesktop
+      ? window.darkStudioDesktop.agentWorkspaceList() : window.darkStudioAgentTools?.listFiles?.(),
+    read_workspace_file: async (args) => window.darkStudioDesktop?.isDesktop
+      ? window.darkStudioDesktop.agentWorkspaceRead(args) : window.darkStudioAgentTools?.readFile?.(args),
     write_workspace_file: async (args) => {
       const path = String(args?.path || "").trim();
-      const approved = window.confirm(`NightCoder deseja criar ou alterar o arquivo "${path}" no Workspace.\n\nDeseja permitir esta alteração?`);
-      if (!approved) return { cancelled: true, message: "O usuário não autorizou a alteração." };
-      return window.darkStudioAgentTools?.writeFile?.(args);
+      if (!window.confirm(`NightCoder deseja criar ou alterar o arquivo "${path}" no Workspace.\n\nDeseja permitir esta alteração?`))
+        return { cancelled: true, message: "O usuário não autorizou a alteração." };
+      return window.darkStudioDesktop?.isDesktop
+        ? window.darkStudioDesktop.agentWorkspaceWrite(args) : window.darkStudioAgentTools?.writeFile?.(args);
     },
+    patch_workspace_file: async (args) => {
+      const path = String(args?.path || "").trim();
+      if (!window.confirm(`NightCoder deseja alterar um trecho de "${path}" no Workspace.\n\nDeseja permitir esta alteração?`))
+        return { cancelled: true, message: "O usuário não autorizou a alteração." };
+      return window.darkStudioDesktop?.isDesktop
+        ? window.darkStudioDesktop.agentWorkspacePatch(args) : { error: "Edição pontual disponível no aplicativo desktop." };
+    },
+    run_terminal_command: runTerminal,
   };
 
   async function requestNightCoder(messages) {

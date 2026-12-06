@@ -8,6 +8,7 @@ const extract = (archive, options) => import("@electron-internal/extract-zip")
 const { spawn } = require("node:child_process");
 const os = require("node:os");
 const { startMediaSessionMonitor, stopMediaSessionMonitor } = require("./media-session");
+const { registerNightCoderAgentIpc } = require("./nightcoder-agent");
 
 app.setName("DarkStudio");
 if (process.platform === "win32") app.setAppUserModelId("dev.darkstudio.desktop");
@@ -749,6 +750,8 @@ async function resolveWorkspaceFile(senderId, relativePath) {
     return realFile;
   } catch { return null; }
 }
+
+registerNightCoderAgentIpc({ ipcMain, isTrustedEvent: isTrustedTerminalEvent, getWorkspaceRoot: (senderId) => workspaceFolders.get(senderId) });
 
 ipcMain.handle("darkstudio:workspace:open-folder", async (event, options = {}) => {
   if (!isTrustedTerminalEvent(event)) throw new Error("Origem não autorizada para abrir pastas.");

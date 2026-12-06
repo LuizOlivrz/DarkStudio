@@ -32,7 +32,7 @@ const AGENT_TOOLS = [
       description: "Lê o conteúdo de um arquivo de texto existente no Workspace ativo.",
       parameters: {
         type: "object",
-        properties: { path: { type: "string", description: "Caminho relativo do arquivo no Workspace." } },
+        properties: { path: { type: "string", description: "Caminho relativo do arquivo no Workspace." }, startLine: { type: "integer", minimum: 1 }, endLine: { type: "integer", minimum: 1 } },
         required: ["path"],
         additionalProperties: false,
       },
@@ -42,7 +42,7 @@ const AGENT_TOOLS = [
     type: "function",
     function: {
       name: "write_workspace_file",
-      description: "Cria ou altera um arquivo de texto no Workspace. A interface sempre solicitará aprovação explícita ao usuário antes de gravar.",
+      description: "Cria ou altera um arquivo de texto no Workspace. A interface solicita aprovação antes de gravar.",
       parameters: {
         type: "object",
         properties: {
@@ -54,8 +54,23 @@ const AGENT_TOOLS = [
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "patch_workspace_file",
+      description: "Substitui um trecho exato e único de um arquivo, preservando o restante.",
+      parameters: { type: "object", properties: { path: { type: "string" }, find: { type: "string" }, replace: { type: "string" } }, required: ["path", "find", "replace"], additionalProperties: false },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "run_terminal_command",
+      description: "Executa um comando no terminal local do usuário, dentro do Workspace aberto. A interface controla as permissões.",
+      parameters: { type: "object", properties: { command: { type: "string" }, shell: { type: "string", enum: ["CMD", "PowerShell"] } }, required: ["command"], additionalProperties: false },
+    },
+  },
 ];
-
 
 export default async (request) => {
   if (request.method !== "POST") {
