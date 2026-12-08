@@ -5373,9 +5373,9 @@ html:not(.desktop-app) #system-now-playing-option {
   }
 
   #ds-now-playing .ds-now-playing-artwork {
-    flex-basis: 44px;
-    width: 44px;
-    height: 44px;
+    flex-basis: 52px;
+    width: 52px;
+    height: 52px;
   }
 
   #ds-now-playing .ds-now-playing-copy {
