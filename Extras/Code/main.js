@@ -1776,7 +1776,7 @@ if (!blockWeb) {
     // HTML
     // =====================================================
 
-    if (language === "HTML") {
+    if (language === "HTML" || language === "SVG") {
       if (!EXECUTOR_CONFIG.HTML) {
         alert(t("Errorhtmljs"));
         return;

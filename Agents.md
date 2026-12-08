@@ -199,12 +199,6 @@ Formato obrigatório:
 
 ## 14. Pedidos recentes
 
-Abaixo ficaram os pedidos do usuário primeiro realize o pedido principal (caso exista) e em seguida os pedidos abaixo, após realizar todos os pedidos exclua os que concluiu do arquivo Agents.md e mantenha os pedidos incompletos ou que não foram possiveis de concluir e explique ao usuário caso tenha concluido todos os pedidos substitua a lista numerada por "Sem pedidos..."
-
----
-
-### Pedidos:
-
 Sem pedidos...
 
 ## **Regra final**
@@ -226,4 +220,6 @@ explore, experimente e melhore o DarkStudio com iniciativa. O limite não é evi
 | 2026/12/07 21:56 -03:00 | GitHub Copilot [gpt-6-luna] | Atualizou dependências de empacotamento e excluiu o peer Squirrel.Windows não utilizado para deixar a instalação sem vulnerabilidades de auditoria. | Branch `main`; commit/PR a vincular após criação. |
 | 2026/12/08 10:26 -03:00 | GitHub Copilot [modelo não identificado] | Substituiu seletores ativos por uma forma 7-lobed cookie, adicionou contorno suave no hover e arredondamento square aos social media. | Branch `HEAD` desconectado; commit/PR a vincular após criação. |
 | 2026/12/08 10:35 -03:00 | GitHub Copilot [gpt-6-luna] | Validou visualmente o Cookie7Sided do Material 3 no navegador, aplicou sua geometria oficial e corrigiu o contorno de hover. | Branch `HEAD` desconectado; commit/PR a vincular após criação. |
+| 2026/12/08 10:42 -03:00 | ChatGPT [6 - GPT-6] | Substituiu as instruções e a lista de pedidos recentes por “Sem pedidos...”. | Branch `melhoria/icones-svg-depurador` |
+| 2026/12/08 10:51 -03:00 | ChatGPT [6 - GPT-6] | Atualizou os ícones de Configurações, Estação de Arquivos e Depuração; habilitou execução de SVG no depurador HTML. | Branch `melhoria/icones-svg-depurador` |
 | 2026/12/08 10:51 -03:00 | GitHub Copilot [modelo não identificado] | Sincronizou a rotação do cookie Material 3 entre seletores e durante hover, respeitando movimento reduzido. | Branch `Material-Design`; commit/PR a vincular após criação. |
