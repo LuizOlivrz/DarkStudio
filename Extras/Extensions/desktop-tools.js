@@ -127,6 +127,8 @@ function createTool(view) {
   let root = null;
   let cleanup = () => {};
   let activeTab = view;
+  let started = false;
+  let startPromise = null;
   async function ensureRoot() {
     if (!desktop()) throw new Error("Disponível somente no aplicativo desktop.");
     if (!document.getElementById("desktop-terminal")) {
@@ -165,15 +167,40 @@ function createTool(view) {
   const tool = {
     showTerminal: () => activateTab("terminal"),
     start: async () => {
-      cleanup();
-      root = await ensureRoot();
-      root.replaceChildren();
-      if (view === "git") cleanup = await renderGit(root, () => activateTab("git"));
-      if (view === "serial") cleanup = await renderSerial(root, () => activateTab("serial"));
-      if (view === "circuit") cleanup = await renderCircuit(root, () => activateTab("circuit"));
-      activateTab(view);
+      if (started) {
+        activateTab(view);
+        return;
+      }
+      if (startPromise) return startPromise;
+
+      startPromise = (async () => {
+        cleanup();
+        const targetRoot = await ensureRoot();
+        targetRoot.replaceChildren();
+        let dispose = () => {};
+        if (view === "git") dispose = await renderGit(targetRoot, () => activateTab("git"));
+        if (view === "serial") dispose = await renderSerial(targetRoot, () => activateTab("serial"));
+        if (view === "circuit") dispose = await renderCircuit(targetRoot);
+        root = targetRoot;
+        cleanup = dispose;
+        started = true;
+        activateTab(view);
+      })();
+
+      try {
+        await startPromise;
+      } finally {
+        startPromise = null;
+      }
     },
-    stop: () => { cleanup(); cleanup = () => {}; root?.replaceChildren(); activateTab("terminal"); },
+    stop: () => {
+      cleanup();
+      cleanup = () => {};
+      root?.replaceChildren();
+      root = null;
+      started = false;
+      activateTab("terminal");
+    },
   };
   return tool;
 }
