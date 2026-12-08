@@ -719,7 +719,6 @@ async function hasBinaryContent(file) {
       "#Website-Container.desktop-terminal-open #chat { grid-column: 4 !important; grid-row: 1 !important; }",
       "#Website-Container.desktop-terminal-open #workspace-footer { position:fixed !important; left:calc(44px + var(--options-width,120px) + 8px) !important; right:8px !important; bottom:0 !important; z-index:80 !important; }",
       "#Website-Container.desktop-terminal-open.extensions-active #workspace-footer { left:52px !important; }",
-      "#Website-Container.desktop-terminal-open #signature { position:fixed !important; left:50% !important; bottom:4px !important; z-index:81 !important; }",
       "#Website-Container.desktop-terminal-open #desktop-terminal { padding-bottom:64px !important; box-sizing:border-box !important; }",
       "#desktop-terminal { grid-column: 3 !important; grid-row: 2 !important; display:flex; flex-direction:column; min-width:0; min-height:0; width:100%; height:100%; box-sizing:border-box; overflow:hidden; color:#cccccc; background:#0c0c0c; border:1px solid #454545; border-radius:6px; font:14px/1.35 Consolas,'Courier New',monospace; }",
       "#Website-Container.desktop-terminal-open.extensions-active #desktop-terminal { grid-column: 2 !important; }",
@@ -1172,10 +1171,15 @@ async function hasBinaryContent(file) {
     });
   };
 
-  // O terminal só cria DOM, listeners e assinaturas IPC no primeiro uso.
+  // A criação do painel não deve implicar sua abertura. Extensões podem
+  // preparar suas views em segundo plano sem alterar o layout do usuário.
+  window.addEventListener("darkstudio:ensure-terminal", () => {
+    if (!desktopTerminalInitialized) initializeDesktopTerminal();
+  });
+
+  // O atalho e os comandos explícitos continuam alternando a visibilidade.
   window.addEventListener("darkstudio:toggle-terminal", () => {
-    if (desktopTerminalInitialized) return;
-    initializeDesktopTerminal();
+    if (!desktopTerminalInitialized) initializeDesktopTerminal();
     openDesktopTerminal?.();
   });
 
