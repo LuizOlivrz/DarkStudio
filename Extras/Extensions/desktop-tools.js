@@ -129,6 +129,7 @@ function createTool(view) {
   let activeTab = view;
   let started = false;
   let startPromise = null;
+  let lifecycle = 0;
   async function ensureRoot() {
     if (!desktop()) throw new Error("Disponível somente no aplicativo desktop.");
     if (!document.getElementById("desktop-terminal")) {
@@ -173,27 +174,36 @@ function createTool(view) {
       }
       if (startPromise) return startPromise;
 
-      startPromise = (async () => {
+      const token = ++lifecycle;
+      const pending = (async () => {
         cleanup();
         const targetRoot = await ensureRoot();
-        targetRoot.replaceChildren();
+        if (token !== lifecycle) return;
+        root = targetRoot;
+        root.replaceChildren();
         let dispose = () => {};
         if (view === "git") dispose = await renderGit(targetRoot, () => activateTab("git"));
         if (view === "serial") dispose = await renderSerial(targetRoot, () => activateTab("serial"));
         if (view === "circuit") dispose = await renderCircuit(targetRoot);
-        root = targetRoot;
+        if (token !== lifecycle) {
+          dispose();
+          return;
+        }
         cleanup = dispose;
         started = true;
         activateTab(view);
       })();
+      startPromise = pending;
 
       try {
-        await startPromise;
+        await pending;
       } finally {
-        startPromise = null;
+        if (startPromise === pending) startPromise = null;
       }
     },
     stop: () => {
+      lifecycle++;
+      startPromise = null;
       cleanup();
       cleanup = () => {};
       root?.replaceChildren();
