@@ -203,7 +203,9 @@ Abaixo ficaram os pedidos do usuário primeiro realize o pedido principal (caso 
 
 ### **Pedidos**
 
-Sem pedidos...
+1. ao alterar da estação de arquivos e as extensões por algum motivo não aparente  terminal acaba sendo aberto (conserte isso)
+2. ao abrir o terminal por algum motivo o signature vai para o centro da página ele deve permanecer no local que esta
+3. por algum motivo ao interagir com algo do menu do terminal ou.. qualquer coisa como gitlens entre outras opções... tambem começam a lagar o Computador do user... Chegando a utlizar 66% de um intel core I5-3470
 
 ## **Regra final**
 
