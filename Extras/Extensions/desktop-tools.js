@@ -101,7 +101,8 @@ export async function registerDesktopTools({ list, panicButton, customExtensions
     cardNodes.set(definition.id, card);
     const tool = createTool(definition.view);
     tools.set(definition.id, tool);
-    if (state[definition.id] && !panic) await tool.start();
+    // A ativação inicial é centralizada em setPanic(panic), evitando iniciar
+    // cada ferramenta duas vezes durante a montagem do catálogo.
     renderCard(definition.id, card);
   }
   window.darkStudioSyncDesktopExtensionTabs = syncToolTabs;
@@ -128,8 +129,12 @@ function createTool(view) {
   let activeTab = view;
   async function ensureRoot() {
     if (!desktop()) throw new Error("Disponível somente no aplicativo desktop.");
-    if (!document.getElementById("desktop-terminal")) window.dispatchEvent(new Event("darkstudio:toggle-terminal"));
-    for (let tries = 0; tries < 40 && !document.getElementById("desktop-terminal"); tries++) await new Promise((resolve) => setTimeout(resolve, 50));
+    if (!document.getElementById("desktop-terminal")) {
+      window.dispatchEvent(new Event("darkstudio:ensure-terminal"));
+    }
+    for (let tries = 0; tries < 40 && !document.getElementById("desktop-terminal"); tries++) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
     const terminal = document.getElementById("desktop-terminal");
     if (!terminal) throw new Error("Não foi possível abrir o painel inferior.");
     let body = terminal.querySelector(".ds-tools-body");
@@ -205,22 +210,33 @@ async function renderGit(root, openTab) {
       }
     } else if (!result.authenticated && result.detail) status.textContent = result.detail;
   }
+  let updatePromise = null;
   async function update() {
-    const result = await window.darkStudioDesktop.gitStatus();
-    files.replaceChildren();
-    if (!result.ok) {
-      const msg = result.error === "git-missing" ? "Git não instalado. Instale pelo site oficial:" : result.error === "no-folder" ? "Abra a pasta do workspace com Ctrl+K e depois O." : result.error === "not-repository" ? "A pasta aberta não contém um repositório Git. Abra a raiz do repositório com Ctrl+K e depois O." : result.message || "Não foi possível ler o status Git.";
-      status.textContent = msg;
-      if (result.error === "git-missing" && !controls.querySelector("[data-git-install]")) { const link = button("Abrir downloads oficiais do Git", () => window.darkStudioDesktop.gitOpenDownload()); link.dataset.gitInstall = "true"; controls.append(link); }
-      return;
-    }
-    status.textContent = `${result.root} · ${result.branch || "sem branch"} · ${result.ahead} à frente / ${result.behind} atrás`;
-    for (const file of result.files) {
-      const label = el("span", `${file.index}${file.worktree}  ${file.path}`);
-      const actions = el("div", null, "ds-tool-row");
-      const diffButton = button("Diff", async () => { const r = await window.darkStudioDesktop.gitDiff({ path: file.path, staged: file.index !== " " }); diff.textContent = r.diff || r.message || "Sem diferenças"; });
-      const stageButton = button(file.index !== " " && file.index !== "?" ? "Tirar do stage" : "Preparar", async () => { await window.darkStudioDesktop.gitChangeIndex({ path: file.path, action: file.index !== " " && file.index !== "?" ? "unstage" : "stage" }); await update(); });
-      actions.append(diffButton, stageButton); files.append(label, actions);
+    // Cliques rápidos em Atualizar/Stage não devem iniciar varreduras Git
+    // concorrentes sobre a mesma pasta.
+    if (updatePromise) return updatePromise;
+    updatePromise = (async () => {
+      const result = await window.darkStudioDesktop.gitStatus();
+      files.replaceChildren();
+      if (!result.ok) {
+        const msg = result.error === "git-missing" ? "Git não instalado. Instale pelo site oficial:" : result.error === "no-folder" ? "Abra a pasta do workspace com Ctrl+K e depois O." : result.error === "not-repository" ? "A pasta aberta não contém um repositório Git. Abra a raiz do repositório com Ctrl+K e depois O." : result.message || "Não foi possível ler o status Git.";
+        status.textContent = msg;
+        if (result.error === "git-missing" && !controls.querySelector("[data-git-install]")) { const link = button("Abrir downloads oficiais do Git", () => window.darkStudioDesktop.gitOpenDownload()); link.dataset.gitInstall = "true"; controls.append(link); }
+        return;
+      }
+      status.textContent = `${result.root} · ${result.branch || "sem branch"} · ${result.ahead} à frente / ${result.behind} atrás`;
+      for (const file of result.files) {
+        const label = el("span", `${file.index}${file.worktree}  ${file.path}`);
+        const actions = el("div", null, "ds-tool-row");
+        const diffButton = button("Diff", async () => { const r = await window.darkStudioDesktop.gitDiff({ path: file.path, staged: file.index !== " " }); diff.textContent = r.diff || r.message || "Sem diferenças"; });
+        const stageButton = button(file.index !== " " && file.index !== "?" ? "Tirar do stage" : "Preparar", async () => { await window.darkStudioDesktop.gitChangeIndex({ path: file.path, action: file.index !== " " && file.index !== "?" ? "unstage" : "stage" }); await update(); });
+        actions.append(diffButton, stageButton); files.append(label, actions);
+      }
+    })();
+    try {
+      await updatePromise;
+    } finally {
+      updatePromise = null;
     }
   }
   async function showGraph() { openTab(); graph.hidden = false; const r = await window.darkStudioDesktop.gitGraph(); graph.textContent = r.rows?.join("\n") || r.message || (r.error === "no-folder" ? "Abra uma pasta de workspace." : "Sem commits para mostrar."); }
