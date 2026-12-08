@@ -199,12 +199,6 @@ Formato obrigatório:
 
 ## 14. Pedidos recentes
 
-Abaixo ficaram os pedidos do usuário primeiro realize o pedido principal (caso exista) e em seguida os pedidos abaixo, após realizar todos os pedidos exclua os que concluiu do arquivo Agents.md e mantenha os pedidos incompletos ou que não foram possiveis de concluir e explique ao usuário caso tenha concluido todos os pedidos substitua a lista numerada por "Sem pedidos..."
-
----
-
-### Pedidos:
-
 Sem pedidos...
 
 ## **Regra final**
@@ -224,3 +218,4 @@ explore, experimente e melhore o DarkStudio com iniciativa. O limite não é evi
 | 2026/10/19 14:00 | DeepSeek [4.1 - Flash]        | Extrai a lógica de redimensionamento dos painéis para `panel-resizers.js`, recebendo o contêiner por parâmetro.                                                   | PR #10: https://github.com/LuizOlivrz/DarkStudio/pull/10                                          |
 | 2026/12/07 21:44 | GitHub Copilot [6 - GPT Luna] | Traduz estados vazios, instala fontes locais, otimiza idiomas e doações, mescla extensões/README desktop e adiciona salvamento de pasta em tempo real no desktop. | Branch `main`; commit/PR a vincular após criação.                                                 |
 | 2026/12/07 21:56 -03:00 | GitHub Copilot [gpt-6-luna] | Atualizou dependências de empacotamento e excluiu o peer Squirrel.Windows não utilizado para deixar a instalação sem vulnerabilidades de auditoria. | Branch `main`; commit/PR a vincular após criação. |
+| 2026/12/08 10:42 -03:00 | ChatGPT [6 - GPT-6] | Substituiu as instruções e a lista de pedidos recentes por “Sem pedidos...”. | Branch `melhoria/icones-svg-depurador` |
