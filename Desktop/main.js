@@ -854,25 +854,39 @@ ipcMain.handle("darkstudio:git:status", async (event) => {
   if (!isTrustedTerminalEvent(event)) throw new Error("Origem não autorizada para Git.");
   const repo = await getGitRoot(event.sender.id);
   if (repo.error) return { ok: false, ...repo };
-  const [status, branch, remotes, counts] = await Promise.all([
-    runLocalCommand("git", ["-C", repo.root, "status", "--porcelain=v1", "-b"], repo.root),
-    runLocalCommand("git", ["-C", repo.root, "branch", "--show-current"], repo.root, 5000, 20000),
-    runLocalCommand("git", ["-C", repo.root, "remote", "-v"], repo.root, 5000, 20000),
-    runLocalCommand("git", ["-C", repo.root, "rev-list", "--left-right", "--count", "@{upstream}...HEAD"], repo.root, 5000, 20000)
-  ]);
+
+  // Um único git status já informa branch, arquivos alterados e divergência
+  // do upstream; os comandos extras aumentavam a carga ao abrir o GitLens.
+  const status = await runLocalCommand(
+    "git",
+    ["-C", repo.root, "status", "--porcelain=v1", "-b", "--untracked-files=normal", "--ignore-submodules=all"],
+    repo.root,
+    15000,
+    1000000
+  );
   if (status.unavailable) return { ok: false, error: "git-missing" };
-  const files = status.stdout.split(/\r?\n/).filter((line) => line && !line.startsWith("## ")).map((line) => ({
-    index: line.slice(0, 1), worktree: line.slice(1, 2), path: line.slice(3)
-  }));
-  const aheadBehind = counts.ok ? counts.stdout.trim().split(/\s+/).map(Number) : [0, 0];
+
+  const lines = status.stdout.split(/\r?\n/).filter(Boolean);
+  const branchLine = lines.find((line) => line.startsWith("## ")) || "";
+  const branchInfo = branchLine.slice(3);
+  const branch = (branchInfo.split("...")[0].split(" ")[0] || "HEAD").trim();
+  const ahead = Number(branchLine.match(/\bahead (\d+)/)?.[1] || 0);
+  const behind = Number(branchLine.match(/\bbehind (\d+)/)?.[1] || 0);
+  const files = lines
+    .filter((line) => line && !line.startsWith("## "))
+    .map((line) => ({
+      index: line.slice(0, 1),
+      worktree: line.slice(1, 2),
+      path: line.slice(3)
+    }));
+
   return {
     ok: status.ok,
     root: repo.root,
-    branch: branch.stdout.trim(),
+    branch,
     files,
-    remotes: remotes.stdout.trim(),
-    behind: aheadBehind[0] || 0,
-    ahead: aheadBehind[1] || 0,
+    behind,
+    ahead,
     message: status.stderr || ""
   };
 });
