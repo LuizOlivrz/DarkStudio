@@ -203,9 +203,7 @@ Abaixo ficaram os pedidos do usuário primeiro realize o pedido principal (caso 
 
 ### **Pedidos**
 
-1. ao alterar da estação de arquivos e as extensões por algum motivo não aparente  terminal acaba sendo aberto (conserte isso)
-2. ao abrir o terminal por algum motivo o signature vai para o centro da página ele deve permanecer no local que esta
-3. por algum motivo ao interagir com algo do menu do terminal ou.. qualquer coisa como gitlens entre outras opções... tambem começam a lagar o Computador do user... Chegando a utlizar 66% de um intel core I5-3470
+Sem pedidos pendentes: os três problemas registrados foram corrigidos nesta contribuição.
 
 ## **Regra final**
 
@@ -217,6 +215,7 @@ explore, experimente e melhore o DarkStudio com iniciativa. O limite não é evi
 
 | Data e hora             | Modelo                                   | Resumo                                                                                                                                                            | Referência                                                                                        |
 | ----------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 2026/12/08 20:38 -03:00 | ChatGPT [6 - GPT-6] | Corrigiu a inicialização involuntária do terminal, preservou a posição da assinatura e reduziu operações Git redundantes no GitLens. | Branch `correcao/player-rodape-terminal`; alterações registradas nesta branch. |
 | 2026/10/19 10:00        | ChatGPT [6.2 - Astra]                    | Criou este guia inicial de colaboração e rastreabilidade para IAs; alteração limitada a `Agents.md`.                                                              | Branch `docs/ai-contributor-guide`; commit/PR a vincular após criação.                            |
 | 2026/10/19 11:00        | Claude [5.2 - Fable]                     | Padronizou colaboração por branches/PRs, modelo de revisão e verificação automática de sintaxe JavaScript.                                                        | Branch `chore/git-collaboration-workflow`; PR #9: https://github.com/LuizOlivrz/DarkStudio/pull/9 |
 | 2026/10/19 12:00        | Gemini [4 - Carbon]                      | Extrai a detecção de linguagem de `main.js` para `language-detection.js`; validação de sintaxe aprovada pelo GitHub Actions.                                      | PR #10: https://github.com/LuizOlivrz/DarkStudio/pull/10                                          |
