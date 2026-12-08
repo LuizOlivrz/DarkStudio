@@ -903,6 +903,8 @@ function setExtensionsView(open) {
   if (editor) editor.style.display = "flex";
 
   requestAnimationFrame(() => window.editor?.layout());
+  if (!window.darkStudioSettingsTransition)
+    window.darkStudioWorkbenchViewChanged?.(open ? "extensions" : "files");
 }
 
 // A barra lateral pode abrir Extensões e retornar ao editor sem depender do botão em #options.

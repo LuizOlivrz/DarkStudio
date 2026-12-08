@@ -576,15 +576,70 @@ async function hasBinaryContent(file) {
   nowPlaying.id = "ds-now-playing";
   nowPlaying.hidden = true;
   nowPlaying.setAttribute("aria-label", "Mídia em reprodução");
-  nowPlaying.innerHTML = '<img class="ds-now-playing-artwork" alt="" /><div class="ds-now-playing-copy"><span class="ds-now-playing-title"></span><span class="ds-now-playing-artist"></span></div>';
-  document.body.appendChild(nowPlaying);
+  nowPlaying.innerHTML = `
+    <img class="ds-now-playing-artwork" alt="" />
+    <div class="ds-now-playing-copy">
+      <div class="ds-now-playing-line ds-now-playing-title-viewport">
+        <span class="ds-now-playing-title"></span>
+      </div>
+      <div class="ds-now-playing-line ds-now-playing-artist-viewport">
+        <span class="ds-now-playing-artist"></span>
+      </div>
+    </div>
+  `;
+  const workspaceFooter = document.getElementById("workspace-footer");
+  const signature = workspaceFooter?.querySelector("#signature");
+  if (workspaceFooter) workspaceFooter.insertBefore(nowPlaying, signature);
+  else document.body.appendChild(nowPlaying);
 
   const nowPlayingArtwork = nowPlaying.querySelector(".ds-now-playing-artwork");
   const nowPlayingTitle = nowPlaying.querySelector(".ds-now-playing-title");
   const nowPlayingArtist = nowPlaying.querySelector(".ds-now-playing-artist");
+  const nowPlayingMarqueeLines = [
+    {
+      viewport: nowPlaying.querySelector(".ds-now-playing-title-viewport"),
+      content: nowPlayingTitle,
+    },
+    {
+      viewport: nowPlaying.querySelector(".ds-now-playing-artist-viewport"),
+      content: nowPlayingArtist,
+    },
+  ];
+  const syncNowPlayingMarquees = () => {
+    for (const { viewport, content } of nowPlayingMarqueeLines) {
+      const distance = Math.ceil(content.scrollWidth - viewport.clientWidth);
+      if (viewport.clientWidth > 0 && distance > 1) {
+        content.style.setProperty(
+          "--ds-now-playing-scroll-distance",
+          `${distance}px`,
+        );
+        content.style.setProperty(
+          "--ds-now-playing-scroll-duration",
+          `${Math.max(14, distance / 16.72)}s`,
+        );
+        content.classList.add("is-overflowing");
+      } else {
+        content.classList.remove("is-overflowing");
+        content.style.removeProperty("--ds-now-playing-scroll-distance");
+        content.style.removeProperty("--ds-now-playing-scroll-duration");
+      }
+    }
+  };
+  const nowPlayingMarqueeObserver = new ResizeObserver(
+    syncNowPlayingMarquees,
+  );
+  nowPlayingMarqueeLines.forEach(({ viewport, content }) => {
+    nowPlayingMarqueeObserver.observe(viewport);
+    nowPlayingMarqueeObserver.observe(content);
+  });
   const renderNowPlaying = (snapshot) => {
-    const hasTrack = snapshot && typeof snapshot.title === "string" && snapshot.title.trim();
+    const hasTrack = Boolean(
+      snapshot &&
+        typeof snapshot.title === "string" &&
+        snapshot.title.trim(),
+    );
     nowPlaying.hidden = !hasTrack;
+    workspaceFooter?.classList.toggle("has-now-playing", hasTrack);
     if (!hasTrack) {
       nowPlayingArtwork.removeAttribute("src");
       return;
@@ -599,6 +654,7 @@ async function hasBinaryContent(file) {
       nowPlayingArtwork.hidden = true;
     }
     nowPlaying.title = [snapshot.title, snapshot.artist, snapshot.album].filter(Boolean).join(" — ");
+    requestAnimationFrame(syncNowPlayingMarquees);
   };
   const nowPlayingPreference = document.getElementById("system-now-playing-checkbox");
   const NOW_PLAYING_PREFERENCE_KEY = "darkstudio-system-now-playing-enabled";
@@ -620,11 +676,24 @@ async function hasBinaryContent(file) {
   };
 
   if (nowPlayingPreference) {
-    nowPlayingPreference.checked = localStorage.getItem(NOW_PLAYING_PREFERENCE_KEY) === "true";
+    let savedPreference = null;
+    try {
+      savedPreference = localStorage.getItem(NOW_PLAYING_PREFERENCE_KEY);
+      if (savedPreference === null) {
+        savedPreference = "true";
+        localStorage.setItem(NOW_PLAYING_PREFERENCE_KEY, savedPreference);
+      }
+    } catch (error) {
+      console.warn("DarkStudio: não foi possível ler a preferência de mídia.", error);
+    }
+    nowPlayingPreference.checked = savedPreference !== "false";
     nowPlayingPreference.addEventListener("change", syncNowPlayingPreference);
     if (nowPlayingPreference.checked) syncNowPlayingPreference();
   }
-  window.addEventListener("beforeunload", stopNowPlaying, { once: true });
+  window.addEventListener("beforeunload", () => {
+    stopNowPlaying();
+    nowPlayingMarqueeObserver.disconnect();
+  }, { once: true });
 
   let desktopTerminalInitialized = false;
   let openDesktopTerminal = null;

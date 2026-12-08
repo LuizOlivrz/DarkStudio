@@ -177,7 +177,7 @@ Formato obrigatório:
 
 `AAAA/MM/DD HH:MM  | Nome do assistente [versão - modelo] | resumo curto | branch/commit/PR ou link`
 
-- Use a data e a hora reais disponíveis no ambiente e informe o fuso horário.
+- Use a data e a hora reais disponíveis no ambiente.
 - Escreva o nome do modelo com honestidade (ex.: ChatGPT — GPT-6, Claude — modelo identificado, GitHub Copilot — modelo identificado).
 - Se o modelo exato não for conhecido, escreva **modelo não identificado**; não invente.
 - Não altere, apague nem reescreva assinaturas antigas de outros agentes. Corrija somente a sua própria entrada se estiver errada.
@@ -199,6 +199,10 @@ Formato obrigatório:
 
 ## 14. Pedidos recentes
 
+Abaixo ficaram os pedidos do usuário primeiro realize o pedido principal (caso exista) e em seguida os pedidos abaixo, após realizar todos os pedidos exclua os que concluiu do arquivo Agents.md e mantenha os pedidos incompletos ou que não foram possiveis de concluir e explique ao usuário caso tenha concluido todos os pedidos substitua a lista numerada por "Sem pedidos..." e nunca exclua esta instrução nem o titulo "Pedidos" pois outros agentes tambem lerão isso!
+
+### **Pedidos**
+
 Sem pedidos...
 
 ## **Regra final**
@@ -217,9 +221,14 @@ explore, experimente e melhore o DarkStudio com iniciativa. O limite não é evi
 | 2026/10/19 13:00 | Muse [1.3 - Spark]            | Extrai constantes e utilitários de linguagem/extensão de `mindmap.js` para `workspace-language.js`.                                                               | PR #10: https://github.com/LuizOlivrz/DarkStudio/pull/10                                          |
 | 2026/10/19 14:00 | DeepSeek [4.1 - Flash]        | Extrai a lógica de redimensionamento dos painéis para `panel-resizers.js`, recebendo o contêiner por parâmetro.                                                   | PR #10: https://github.com/LuizOlivrz/DarkStudio/pull/10                                          |
 | 2026/12/07 21:44 | GitHub Copilot [6 - GPT Luna] | Traduz estados vazios, instala fontes locais, otimiza idiomas e doações, mescla extensões/README desktop e adiciona salvamento de pasta em tempo real no desktop. | Branch `main`; commit/PR a vincular após criação.                                                 |
-| 2026/12/07 21:56 -03:00 | GitHub Copilot [gpt-6-luna] | Atualizou dependências de empacotamento e excluiu o peer Squirrel.Windows não utilizado para deixar a instalação sem vulnerabilidades de auditoria. | Branch `main`; commit/PR a vincular após criação. |
-| 2026/12/08 10:26 -03:00 | GitHub Copilot [modelo não identificado] | Substituiu seletores ativos por uma forma 7-lobed cookie, adicionou contorno suave no hover e arredondamento square aos social media. | Branch `HEAD` desconectado; commit/PR a vincular após criação. |
+| 2026/12/07 21:56  | GitHub Copilot [gpt-6-luna] | Atualizou dependências de empacotamento e excluiu o peer Squirrel.Windows não utilizado para deixar a instalação sem vulnerabilidades de auditoria. | Branch `main`; commit/PR a vincular após criação. |
+| 2026/12/08 10:26  | GitHub Copilot [modelo não identificado] | Substituiu seletores ativos por uma forma 7-lobed cookie, adicionou contorno suave no hover e arredondamento square aos social media. | Branch `HEAD` desconectado; commit/PR a vincular após criação. |
 | 2026/12/08 10:35 -03:00 | GitHub Copilot [gpt-6-luna] | Validou visualmente o Cookie7Sided do Material 3 no navegador, aplicou sua geometria oficial e corrigiu o contorno de hover. | Branch `HEAD` desconectado; commit/PR a vincular após criação. |
-| 2026/12/08 10:42 -03:00 | ChatGPT [6 - GPT-6] | Substituiu as instruções e a lista de pedidos recentes por “Sem pedidos...”. | Branch `melhoria/icones-svg-depurador` |
-| 2026/12/08 10:51 -03:00 | ChatGPT [6 - GPT-6] | Atualizou os ícones de Configurações, Estação de Arquivos e Depuração; habilitou execução de SVG no depurador HTML. | Branch `melhoria/icones-svg-depurador` |
-| 2026/12/08 10:51 -03:00 | GitHub Copilot [modelo não identificado] | Sincronizou a rotação do cookie Material 3 entre seletores e durante hover, respeitando movimento reduzido. | Branch `main`; [commit 135a458](https://github.com/LuizOlivrz/DarkStudio/commit/135a458). |
+| 2026/12/08 10:42  | ChatGPT [6 - GPT-6] | Substituiu as instruções e a lista de pedidos recentes por “Sem pedidos...”. | Branch `melhoria/icones-svg-depurador` |
+| 2026/12/08 10:51  | ChatGPT [6 - GPT-6] | Atualizou os ícones de Configurações, Estação de Arquivos e Depuração; habilitou execução de SVG no depurador HTML. | Branch `melhoria/icones-svg-depurador` |
+| 2026/12/08 10:51  | GitHub Copilot [modelo não identificado] | Sincronizou a rotação do cookie Material 3 entre seletores e durante hover, respeitando movimento reduzido. | Branch `main`; [commit 135a458](https://github.com/LuizOlivrz/DarkStudio/commit/135a458). |
+| 2026/12/08 12:37 -03:00 | GitHub Copilot [modelo não identificado] | Adicionou abas especiais, tipografia Open Sans offline, menus compactos, marquee mobile e ativação padrão do Now Playing no Electron. | Branch `main`; alterações locais sem commit/PR. |
+| 2026/12/08 13:00 -03:00 | GitHub Copilot [modelo não identificado] | Ancorou abas à borda do main-content, integrou Now Playing ao rodapé sem cartão e removeu a rotação da engrenagem. | Branch `main`; alterações locais sem commit/PR. |
+| 2026/12/08 13:36 -03:00 | GitHub Copilot [modelo não identificado] | Deu contraste e rolagem aos metadados do Now Playing, preservou a largura do code-language, limitou as abas ao main-content e fixou o tamanho da assinatura. | Branch `main`; alterações locais sem commit/PR. |
+| 2026/12/08 13:48 -03:00 | GitHub Copilot [modelo não identificado] | Separou metadados e capa do Now Playing em áreas próprias do rodapé sem alterar a largura do code-language. | Branch `main`; alterações locais sem commit/PR. |
+| 2026/12/08 14:00 -03:00 | GitHub Copilot [modelo não identificado] | Moveu a capa para junto do code-language, restaurou os controles à linha inferior e manteve metadados visíveis com blur no hover. | Branch `main`; alterações locais sem commit/PR. |

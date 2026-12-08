@@ -559,6 +559,8 @@ if (!block) {
         "darkstudio-active-workbench-view",
       );
       if (savedView === "settings") window.config?.();
+      else if (savedView === "extensions")
+        window.darkStudioActivateWorkbenchTab?.("extensions");
     } catch {}
 
     const root = document.documentElement;

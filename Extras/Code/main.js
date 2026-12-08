@@ -2124,6 +2124,9 @@ ${code}
       );
     } catch {}
     window.darkStudioSettingsTransition = false;
+    window.darkStudioWorkbenchViewChanged?.(
+      opening ? "settings" : "settings-closed",
+    );
     // Ao fechar Configurações, respeita o estado vazio do Explorer em vez de exibir Monaco sem arquivos.
     if (editorInput)
       editorInput.hidden = opening || Boolean(emptyState && !emptyState.hidden);
@@ -2564,7 +2567,6 @@ ${code}
       window.innerWidth <= 700
     ) {
       workspaceContainer?.style.removeProperty("--workspace-height");
-      document.getElementById("ds-now-playing")?.style.removeProperty("height");
       return;
     }
     const contentPanel = [
@@ -2606,10 +2608,6 @@ ${code}
       );
     }
 
-    const nowPlaying = document.getElementById("ds-now-playing");
-    if (nowPlaying) {
-      nowPlaying.style.height = `${footer.getBoundingClientRect().height}px`;
-    }
   }
 
   window.addEventListener("load", () => {

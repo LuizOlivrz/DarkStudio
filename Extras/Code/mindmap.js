@@ -16,7 +16,17 @@ import {
 const STORAGE_KEY = "darkstudio_mindmap_v1";
 const MAX_LOCAL_STORAGE_STATE_CHARS = 350_000;
 const OPEN_EDITOR_TABS_KEY = "darkstudio-open-editor-tabs-v1";
+const ACTIVE_EDITOR_TAB_KEY = "darkstudio-active-editor-tab-v1";
+const LAST_ACTIVE_EDITOR_TAB_KEY = "darkstudio-last-active-editor-tab-v1";
+const SETTINGS_EDITOR_TAB_ID = "@darkstudio/settings";
+const EXTENSIONS_EDITOR_TAB_ID = "@darkstudio/extensions";
+const SPECIAL_EDITOR_TAB_IDS = new Set([
+  SETTINGS_EDITOR_TAB_ID,
+  EXTENSIONS_EDITOR_TAB_ID,
+]);
 let openEditorTabIds = [];
+let activeEditorTabId = "";
+let lastActiveEditorTabId = "";
 try {
   const storedTabs = JSON.parse(
     localStorage.getItem(OPEN_EDITOR_TABS_KEY) || "[]",
@@ -25,6 +35,9 @@ try {
     openEditorTabIds = storedTabs
       .filter((id) => typeof id === "string")
       .slice(-30);
+  activeEditorTabId = localStorage.getItem(ACTIVE_EDITOR_TAB_KEY) || "";
+  lastActiveEditorTabId =
+    localStorage.getItem(LAST_ACTIVE_EDITOR_TAB_KEY) || "";
 } catch {}
 let storageQuotaWarningShown = false;
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -105,6 +118,7 @@ function showLanguageContextMenu(node, x, y) {
     background: "#151515",
     color: "#fff",
     boxShadow: "0 12px 32px #0009",
+    fontSize: "12px",
   });
 
   const autoButton = document.createElement("button");
@@ -120,7 +134,7 @@ function showLanguageContextMenu(node, x, y) {
     color: "inherit",
     textAlign: "left",
     font: "inherit",
-    fontSize: "13px",
+    fontSize: "12px",
     cursor: "pointer",
   });
   autoButton.addEventListener("mouseenter", () => {
@@ -306,6 +320,64 @@ function tr(key) {
   return window.darkStudioTranslate?.(key) || key;
 }
 
+function installCodeLanguageMarquee() {
+  const label = document.querySelector("#code-language h4");
+  if (!label || label.dataset.marqueeInitialized === "true") return;
+  label.dataset.marqueeInitialized = "true";
+
+  const update = () => {
+    let text = label.querySelector(".code-language-marquee-text");
+    if (!text) {
+      const content = label.textContent || "";
+      text = document.createElement("span");
+      text.className = "code-language-marquee-text";
+      text.textContent = content;
+      label.replaceChildren(text);
+    }
+
+    const overflow = Math.ceil(text.scrollWidth - label.clientWidth);
+    const shouldScroll = label.clientWidth > 0 && overflow > 2;
+    label.classList.toggle("has-marquee-overflow", shouldScroll);
+    if (shouldScroll) {
+      label.style.setProperty(
+        "--code-language-marquee-offset",
+        `-${overflow}px`,
+      );
+      label.style.setProperty(
+        "--code-language-marquee-duration",
+        `${Math.max(24, (overflow / 8) * 2)}s`,
+      );
+    } else {
+      label.style.removeProperty("--code-language-marquee-offset");
+      label.style.removeProperty("--code-language-marquee-duration");
+    }
+  };
+  const mutationObserver = new MutationObserver(() =>
+    requestAnimationFrame(update),
+  );
+  mutationObserver.observe(label, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+  if (typeof ResizeObserver !== "undefined") {
+    const resizeObserver = new ResizeObserver(update);
+    resizeObserver.observe(label);
+  } else {
+    window.addEventListener("resize", update, { passive: true });
+  }
+  window.addEventListener("darkstudio:languagechange", update);
+  document.fonts?.ready.then(update);
+  update();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", installCodeLanguageMarquee, {
+    once: true,
+  });
+} else installCodeLanguageMarquee();
+window.addEventListener("darkstudio:languagechange", saveAndRenderEditorTabs);
+
 // ============================================================
 // UTILITÁRIOS
 // ============================================================
@@ -318,11 +390,29 @@ function getNode(id) {
   return nodes.find((node) => node.id === id);
 }
 
+function getEditorTabLabel(id) {
+  if (id === SETTINGS_EDITOR_TAB_ID) return tr("settings");
+  if (id === EXTENSIONS_EDITOR_TAB_ID) return tr("extensions");
+  return getNode(id)?.name || "";
+}
+
+function persistEditorTabSelection() {
+  try {
+    localStorage.setItem(ACTIVE_EDITOR_TAB_KEY, activeEditorTabId);
+    if (lastActiveEditorTabId)
+      localStorage.setItem(LAST_ACTIVE_EDITOR_TAB_KEY, lastActiveEditorTabId);
+    else localStorage.removeItem(LAST_ACTIVE_EDITOR_TAB_KEY);
+  } catch (error) {
+    console.warn("DarkStudio: não foi possível salvar a aba ativa.", error);
+  }
+}
+
 function saveAndRenderEditorTabs() {
   const tabs = document.getElementById("editor-tabs");
   if (!tabs) return;
   openEditorTabIds = [...new Set(openEditorTabIds)]
     .filter((id) => {
+      if (SPECIAL_EDITOR_TAB_IDS.has(id)) return true;
       const node = getNode(id);
       return (
         node &&
@@ -332,25 +422,34 @@ function saveAndRenderEditorTabs() {
       );
     })
     .slice(-30);
+  if (!openEditorTabIds.includes(activeEditorTabId)) activeEditorTabId = "";
+  if (!openEditorTabIds.includes(lastActiveEditorTabId))
+    lastActiveEditorTabId = "";
   try {
     localStorage.setItem(
       OPEN_EDITOR_TABS_KEY,
       JSON.stringify(openEditorTabIds),
     );
-  } catch {}
+  } catch (error) {
+    console.warn("DarkStudio: não foi possível salvar as abas abertas.", error);
+  }
+  persistEditorTabSelection();
   const existingTabs = new Map(
     [...tabs.children].map((tab) => [tab.dataset.fileId, tab]),
   );
   const renderedIds = new Set();
   for (const [index, id] of openEditorTabIds.entries()) {
-    const node = getNode(id);
-    if (!node) continue;
+    const isSpecialTab = SPECIAL_EDITOR_TAB_IDS.has(id);
+    const node = isSpecialTab ? null : getNode(id);
+    if (!isSpecialTab && !node) continue;
+    const labelText = isSpecialTab ? getEditorTabLabel(id) : node.name;
     let tab = existingTabs.get(id);
     if (!tab) {
       tab = document.createElement("div");
       tab.className = "editor-file-tab is-opening";
       tab.dataset.fileId = id;
       tab.setAttribute("role", "tab");
+      tab.tabIndex = 0;
       const label = document.createElement("span");
       label.className = "editor-file-tab-label";
       const close = document.createElement("button");
@@ -383,18 +482,25 @@ function saveAndRenderEditorTabs() {
       tab.addEventListener("animationend", (animationEvent) => {
         if (animationEvent.target === tab) tab.classList.remove("is-opening");
       });
-      tab.addEventListener("click", () => {
-        const currentNode = getNode(id);
-        if (currentNode) openNodeInEditor(currentNode);
+      tab.addEventListener("click", (event) => {
+        if (event.target.closest(".editor-file-tab-close")) return;
+        activateEditorTab(id);
+      });
+      tab.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        if (event.target.closest(".editor-file-tab-close")) return;
+        event.preventDefault();
+        activateEditorTab(id);
       });
     }
 
     const label = tab.querySelector(".editor-file-tab-label");
     const close = tab.querySelector(".editor-file-tab-close");
-    if (label) label.textContent = node.name;
-    tab.setAttribute("aria-selected", String(currentEditingNode?.id === id));
-    tab.title = node.filePath || node.name;
-    close?.setAttribute("aria-label", `Fechar ${node.name}`);
+    if (label) label.textContent = labelText;
+    tab.classList.toggle("editor-special-tab", isSpecialTab);
+    tab.setAttribute("aria-selected", String(activeEditorTabId === id));
+    tab.title = node?.filePath || labelText;
+    close?.setAttribute("aria-label", `Fechar ${labelText}`);
     const currentTab = tabs.children[index];
     if (currentTab !== tab) tabs.insertBefore(tab, currentTab || null);
     renderedIds.add(id);
@@ -405,54 +511,191 @@ function saveAndRenderEditorTabs() {
     ?.classList.toggle("has-editor-tabs", tabs.childElementCount > 0);
 }
 
+function getFallbackEditorTab(closedId, closedIndex) {
+  if (
+    lastActiveEditorTabId !== closedId &&
+    openEditorTabIds.includes(lastActiveEditorTabId)
+  )
+    return lastActiveEditorTabId;
+  return (
+    openEditorTabIds[Math.min(closedIndex, openEditorTabIds.length - 1)] ||
+    openEditorTabIds[closedIndex - 1] ||
+    ""
+  );
+}
+
+function showEmptyEditorWorkspace() {
+  const container = document.getElementById("Website-Container");
+  const wasActivatingTab = editorTabTransitionInProgress;
+  editorTabTransitionInProgress = true;
+  try {
+    if (container?.classList.contains("settings-active"))
+      window.config?.();
+    if (container?.classList.contains("extensions-active"))
+      window.darkStudioSetActiveView?.("files");
+    syncCurrentEditorToMap();
+    currentEditingNode = null;
+    window.darkStudioWorkspaceCurrentFile = null;
+    rememberActiveWorkspaceFile(null);
+    window.editor?.setValue?.("");
+    closeImageViewer();
+    showAutomaticWorkspaceEmptyState();
+  } finally {
+    editorTabTransitionInProgress = wasActivatingTab;
+  }
+}
+
+let editorTabTransitionInProgress = false;
+
+function activateEditorTab(id, options = {}) {
+  if (!id) {
+    activeEditorTabId = "";
+    lastActiveEditorTabId = "";
+    showEmptyEditorWorkspace();
+    saveAndRenderEditorTabs();
+    return true;
+  }
+
+  const isSpecialTab = SPECIAL_EDITOR_TAB_IDS.has(id);
+  const node = isSpecialTab ? null : getNode(id);
+  if (
+    !isSpecialTab &&
+    (!node ||
+      node.type === "folder" ||
+      node.type === "image" ||
+      node.type === "binary")
+  )
+    return false;
+
+  const container = document.getElementById("Website-Container");
+  if (
+    id === activeEditorTabId &&
+    ((id === SETTINGS_EDITOR_TAB_ID &&
+      container?.classList.contains("settings-active")) ||
+      (id === EXTENSIONS_EDITOR_TAB_ID &&
+        container?.classList.contains("extensions-active")) ||
+      (node && currentEditingNode?.id === node.id))
+  )
+    return true;
+  if (!openEditorTabIds.includes(id)) openEditorTabIds.push(id);
+  if (!options.keepPreviousTab) lastActiveEditorTabId = activeEditorTabId;
+  if (currentEditingNode) syncCurrentEditorToMap();
+
+  const wasActivatingTab = editorTabTransitionInProgress;
+  editorTabTransitionInProgress = true;
+  try {
+    if (id === SETTINGS_EDITOR_TAB_ID) {
+      if (!container?.classList.contains("settings-active"))
+        window.config?.();
+    } else if (id === EXTENSIONS_EDITOR_TAB_ID) {
+      if (container?.classList.contains("settings-active"))
+        window.config?.();
+      if (window.darkStudioSetActiveView)
+        window.darkStudioSetActiveView("map");
+      else window.darkStudioShowExtensions?.();
+    } else {
+      if (container?.classList.contains("settings-active"))
+        window.config?.();
+      if (container?.classList.contains("extensions-active"))
+        window.darkStudioSetActiveView?.("files");
+      openNodeInEditor(node);
+    }
+  } finally {
+    editorTabTransitionInProgress = wasActivatingTab;
+  }
+  activeEditorTabId = id;
+  saveAndRenderEditorTabs();
+  return true;
+}
+
+function getMostRecentFileEditorTab() {
+  if (
+    currentEditingNode &&
+    openEditorTabIds.includes(currentEditingNode.id)
+  )
+    return currentEditingNode.id;
+  return [...openEditorTabIds]
+    .reverse()
+    .find((id) => !SPECIAL_EDITOR_TAB_IDS.has(id)) || "";
+}
+
+function handleWorkbenchViewChanged(view) {
+  if (editorTabTransitionInProgress) return;
+  if (view === "settings" || view === "extensions") {
+    const id =
+      view === "settings"
+        ? SETTINGS_EDITOR_TAB_ID
+        : EXTENSIONS_EDITOR_TAB_ID;
+    if (currentEditingNode) syncCurrentEditorToMap();
+    if (activeEditorTabId !== id) lastActiveEditorTabId = activeEditorTabId;
+    if (!openEditorTabIds.includes(id)) openEditorTabIds.push(id);
+    activeEditorTabId = id;
+    saveAndRenderEditorTabs();
+    return;
+  }
+
+  if (view === "settings-closed") {
+    const fallback =
+      openEditorTabIds.includes(lastActiveEditorTabId) &&
+      lastActiveEditorTabId !== SETTINGS_EDITOR_TAB_ID
+        ? lastActiveEditorTabId
+        : getMostRecentFileEditorTab();
+    if (fallback) activateEditorTab(fallback, { keepPreviousTab: true });
+    else activateEditorTab("");
+    return;
+  }
+
+  if (view === "files" && activeEditorTabId === EXTENSIONS_EDITOR_TAB_ID) {
+    const fallback = getMostRecentFileEditorTab();
+    if (fallback) activateEditorTab(fallback, { keepPreviousTab: true });
+    else activateEditorTab("");
+  }
+}
+
+window.darkStudioActivateWorkbenchTab = (view) => {
+  if (view === "settings")
+    return activateEditorTab(SETTINGS_EDITOR_TAB_ID);
+  if (view === "extensions")
+    return activateEditorTab(EXTENSIONS_EDITOR_TAB_ID);
+  return false;
+};
+window.darkStudioWorkbenchViewChanged = handleWorkbenchViewChanged;
+
 function closeEditorTab(id) {
   const index = openEditorTabIds.indexOf(id);
   if (index < 0) return;
+  const wasActive = activeEditorTabId === id;
   openEditorTabIds.splice(index, 1);
-  if (currentEditingNode?.id === id) {
-    const nextId =
-      openEditorTabIds[Math.min(index, openEditorTabIds.length - 1)];
-    const nextNode = nextId ? getNode(nextId) : null;
-    if (nextNode) openNodeInEditor(nextNode);
-    else {
-      syncCurrentEditorToMap();
-      currentEditingNode = null;
-      window.darkStudioWorkspaceCurrentFile = null;
-      rememberActiveWorkspaceFile(null);
-      window.editor?.setValue?.("");
-      saveAndRenderEditorTabs();
-    }
+  if (lastActiveEditorTabId === id) lastActiveEditorTabId = "";
+  const fallback = wasActive ? getFallbackEditorTab(id, index) : "";
+  if (wasActive) {
+    activeEditorTabId = "";
+    if (fallback) activateEditorTab(fallback, { keepPreviousTab: true });
+    else activateEditorTab("");
   } else saveAndRenderEditorTabs();
 }
 
 window.darkStudioCloseEditorTabs = (all = false) => {
   if (all) {
     openEditorTabIds = [];
-    if (currentEditingNode) {
-      syncCurrentEditorToMap();
-      currentEditingNode = null;
-      window.darkStudioWorkspaceCurrentFile = null;
-      rememberActiveWorkspaceFile(null);
-      window.editor?.setValue?.("");
-    }
+    activeEditorTabId = "";
+    lastActiveEditorTabId = "";
+    showEmptyEditorWorkspace();
     saveAndRenderEditorTabs();
     return;
   }
-  if (currentEditingNode) closeEditorTab(currentEditingNode.id);
+  if (activeEditorTabId) closeEditorTab(activeEditorTabId);
 };
 
 window.darkStudioCycleEditorTab = (direction = 1) => {
   if (!openEditorTabIds.length) return false;
-  const currentIndex = openEditorTabIds.indexOf(currentEditingNode?.id);
+  const currentIndex = openEditorTabIds.indexOf(activeEditorTabId);
   const nextIndex =
     currentIndex < 0
       ? 0
       : (currentIndex + direction + openEditorTabIds.length) %
         openEditorTabIds.length;
-  const node = getNode(openEditorTabIds[nextIndex]);
-  if (!node) return false;
-  openNodeInEditor(node);
-  return true;
+  return activateEditorTab(openEditorTabIds[nextIndex]);
 };
 
 function activeWorkspaceFileKey(id = workspaceId) {
@@ -3895,15 +4138,15 @@ function createAddMenu(position = null) {
 
   const options = [
     {
-      label: `＋ ${tr("newFile")}`,
+    label: tr("newFile"),
       action: addBlankNode,
     },
     {
-      label: `📁 ${tr("newFolder")}`,
+    label: tr("newFolder"),
       action: addFolder,
     },
     {
-      label: `⇧ ${tr("importFiles")} / ${tr("importFolder")}`,
+    label: `${tr("importFiles")} / ${tr("importFolder")}`,
       action: () => {
         const chooser = document.createElement("div");
         chooser.id = "mindmap-import-choice";
@@ -3967,11 +4210,11 @@ function createAddMenu(position = null) {
       },
     },
     {
-      label: `✎ ${tr("workspaceRename")}`,
+      label: tr("workspaceRename"),
       action: renameWorkspace,
     },
     {
-      label: `↔ ${connectMode ? tr("connectPrompt") : tr("mindMapConnectTitle")}`,
+      label: connectMode ? tr("connectPrompt") : tr("mindMapConnectTitle"),
       action: () => {
         connectMode = !connectMode;
         connectSource = null;
@@ -3981,7 +4224,7 @@ function createAddMenu(position = null) {
       },
     },
     {
-      label: `⌫ ${tr("mindMapClearTitle")}`,
+      label: tr("mindMapClearTitle"),
       action: clearMap,
     },
   ];
@@ -4260,7 +4503,14 @@ function openNodeInEditor(node) {
   // Guarda o arquivo atual antes de trocar.
   syncCurrentEditorToMap();
 
+  if (
+    !editorTabTransitionInProgress &&
+    activeEditorTabId &&
+    activeEditorTabId !== node.id
+  )
+    lastActiveEditorTabId = activeEditorTabId;
   currentEditingNode = node;
+  activeEditorTabId = node.id;
   if (!openEditorTabIds.includes(node.id)) openEditorTabIds.push(node.id);
   saveAndRenderEditorTabs();
   window.darkStudioWorkspaceCurrentFile = node;
@@ -4283,6 +4533,8 @@ function openNodeInEditor(node) {
   closeImageViewer();
   updateSelectedNodeUI();
   showEditor();
+  const emptyState = document.getElementById("workspace-empty-state");
+  if (emptyState) emptyState.hidden = true;
 
   // Se o Monaco ainda não foi necessário (por exemplo, o usuário iniciou em
   // Configurações), solicita sua criação somente depois de revelar o editor.
@@ -4760,6 +5012,7 @@ function showExplorerContextMenu(node, x, y) {
     background: "#151515",
     color: "#fff",
     boxShadow: "0 12px 32px #0009",
+    fontSize: "12px",
   });
 
   const addAction = (label, action) => {
@@ -4797,8 +5050,8 @@ function showExplorerContextMenu(node, x, y) {
   };
 
   const parentFolder = node?.type === "folder" ? node : getParentFolder(node);
-  addAction("＋ " + tr("newFile"), () => createFileInline(parentFolder));
-  addAction("📁 " + tr("newFolder"), async () => {
+  addAction(tr("newFile"), () => createFileInline(parentFolder));
+  addAction(tr("newFolder"), async () => {
     const name = ((await showNameDialog("", tr("createFolder"))) || "").trim();
     if (!name) return;
     if (/[\\/]/.test(name)) {
@@ -4824,7 +5077,7 @@ function showExplorerContextMenu(node, x, y) {
   });
   if (node) {
     addAction(
-      "✎ " + tr(node.type === "folder" ? "renameFolder" : "renameFile"),
+      tr(node.type === "folder" ? "renameFolder" : "renameFile"),
       async () => {
         if (node.type === "folder") {
           const name = (
@@ -4841,17 +5094,17 @@ function showExplorerContextMenu(node, x, y) {
         if (label) beginExplorerFileRename(node, label);
       },
     );
-    addAction("🗑 Apagar", () => {
+    addAction("Apagar", () => {
       const detail = node.type === "folder" ? " e todo o conteúdo dela" : "";
       if (!confirm(`Deseja apagar "${node.name}"${detail}?`)) return;
       deleteNode(node.id);
     });
   } else {
-    addAction("✎ " + tr("workspaceRename"), () => {
+    addAction(tr("workspaceRename"), () => {
       const target = document.querySelector("#explorer-toggle .explorer-label");
       if (target) beginWorkspaceRename(target);
     });
-    addAction("↻ " + tr("workspaceReset"), () => clearMap());
+    addAction(tr("workspaceReset"), () => clearMap());
   }
 
   document.body.appendChild(menu);
