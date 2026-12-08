@@ -3,7 +3,6 @@
 **As melhores coisas acontecem no escuro...**
 
 O **DarkStudio** é um ambiente de desenvolvimento web focado em praticidade, personalização e produtividade. Com um editor baseado no Monaco Editor, ferramentas para execução de código, assistente de IA e um espaço de trabalho visual, o projeto reúne diferentes recursos de programação em uma única interface.
-
 <p align="center">
   <a href="https://darkstudio-code.netlify.app/">
     <strong>Acessar o DarkStudio</strong>
@@ -14,7 +13,6 @@ O **DarkStudio** é um ambiente de desenvolvimento web focado em praticidade, pe
   </a>
 </p>
 
----
 
 ## Sobre o projeto
 
