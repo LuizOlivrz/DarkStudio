@@ -864,6 +864,7 @@ input[type="text"] {
   height: 28px;
   align-items: center;
   justify-content: center;
+  border-radius: 8px;
 }
 
 #social-medias svg,
@@ -4139,14 +4140,12 @@ body {
   inset: 1px;
   opacity: 0;
   pointer-events: none;
-  clip-path: polygon(
-    50% 0%, 59% 5%, 68% 2%, 75% 10%, 85% 12%, 89% 22%,
-    98% 29%, 95% 40%, 100% 50%, 95% 60%, 98% 71%, 89% 78%,
-    85% 88%, 75% 90%, 68% 98%, 59% 95%, 50% 100%, 41% 95%,
-    32% 98%, 25% 90%, 15% 88%, 11% 78%, 2% 71%, 5% 60%,
-    0% 50%, 5% 40%, 2% 29%, 11% 22%, 15% 12%, 25% 10%,
-    32% 2%, 41% 5%
-  );
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5C14.3 1.5 14.8 4.8 17.1 5.7C19.4 6.6 21.8 5.3 22.7 7.7C23.6 10.1 20.7 11.3 20.8 13.8C20.9 16.3 23.2 18 21.3 20.1C19.4 22.2 16.9 20.1 14.4 21.1C11.9 22.1 11.1 24.1 8.8 22.8C6.5 21.5 7.4 18.6 5.5 16.9C3.6 15.2 1.2 15.7 1.3 13.1C1.4 10.5 4.6 9.9 4.8 7.4C5 4.9 7.9 4.3 9.7 3.1C10.8 2.4 11 1.5 12 1.5Z'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5C14.3 1.5 14.8 4.8 17.1 5.7C19.4 6.6 21.8 5.3 22.7 7.7C23.6 10.1 20.7 11.3 20.8 13.8C20.9 16.3 23.2 18 21.3 20.1C19.4 22.2 16.9 20.1 14.4 21.1C11.9 22.1 11.1 24.1 8.8 22.8C6.5 21.5 7.4 18.6 5.5 16.9C3.6 15.2 1.2 15.7 1.3 13.1C1.4 10.5 4.6 9.9 4.8 7.4C5 4.9 7.9 4.3 9.7 3.1C10.8 2.4 11 1.5 12 1.5Z'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
   background: linear-gradient(
     145deg,
     var(--secondary-color, #a855f7),
@@ -4169,8 +4168,36 @@ body {
 #workspace-launcher-rail .workspace-launcher:focus-visible::before,
 #workspace-footer #config-toggle:hover::before,
 #workspace-footer #config-toggle:focus-visible::before {
-  opacity: .42;
+  opacity: 0;
   transform: rotate(0deg) scale(.9);
+}
+
+#workspace-launcher-rail .workspace-launcher::after,
+#workspace-footer #config-toggle::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1.5C14.3 1.5 14.8 4.8 17.1 5.7C19.4 6.6 21.8 5.3 22.7 7.7C23.6 10.1 20.7 11.3 20.8 13.8C20.9 16.3 23.2 18 21.3 20.1C19.4 22.2 16.9 20.1 14.4 21.1C11.9 22.1 11.1 24.1 8.8 22.8C6.5 21.5 7.4 18.6 5.5 16.9C3.6 15.2 1.2 15.7 1.3 13.1C1.4 10.5 4.6 9.9 4.8 7.4C5 4.9 7.9 4.3 9.7 3.1C10.8 2.4 11 1.5 12 1.5ZM12 4C11.3 4 11.8 4.6 11 5.1C9.6 6 7.4 6.4 7.2 8.3C7 10.2 4.6 10.7 4.5 12.7C4.4 14.7 6.2 14.3 7.6 15.6C9 16.9 8.3 19.1 10 20.1C11.7 21.1 12.3 19.6 14.2 18.8C16.1 18 18 19.6 19.4 18C20.8 16.4 19.1 15.1 19 13.2C18.9 11.3 21.1 10.4 20.4 8.6C19.7 6.8 17.8 7.8 16 7.1C14.2 6.4 13.7 4 12 4Z'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1.5C14.3 1.5 14.8 4.8 17.1 5.7C19.4 6.6 21.8 5.3 22.7 7.7C23.6 10.1 20.7 11.3 20.8 13.8C20.9 16.3 23.2 18 21.3 20.1C19.4 22.2 16.9 20.1 14.4 21.1C11.9 22.1 11.1 24.1 8.8 22.8C6.5 21.5 7.4 18.6 5.5 16.9C3.6 15.2 1.2 15.7 1.3 13.1C1.4 10.5 4.6 9.9 4.8 7.4C5 4.9 7.9 4.3 9.7 3.1C10.8 2.4 11 1.5 12 1.5ZM12 4C11.3 4 11.8 4.6 11 5.1C9.6 6 7.4 6.4 7.2 8.3C7 10.2 4.6 10.7 4.5 12.7C4.4 14.7 6.2 14.3 7.6 15.6C9 16.9 8.3 19.1 10 20.1C11.7 21.1 12.3 19.6 14.2 18.8C16.1 18 18 19.6 19.4 18C20.8 16.4 19.1 15.1 19 13.2C18.9 11.3 21.1 10.4 20.4 8.6C19.7 6.8 17.8 7.8 16 7.1C14.2 6.4 13.7 4 12 4Z'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
+  background: var(--secondary-color, #a855f7);
+  filter: drop-shadow(0 2px 5px rgba(var(--secondary-rgb, 93, 0, 255), .18));
+  transform: rotate(0deg) scale(.82);
+  transition: opacity .22s ease, transform .28s ease;
+}
+
+#workspace-launcher-rail .workspace-launcher:hover::after,
+#workspace-launcher-rail .workspace-launcher:focus-visible::after,
+#workspace-footer #config-toggle:hover::after,
+#workspace-footer #config-toggle:focus-visible::after {
+  opacity: 1;
+  transform: rotate(0deg) scale(.94);
 }
 
 #workspace-launcher-rail .workspace-launcher.is-active,
@@ -4186,6 +4213,13 @@ body {
   opacity: 1;
   transform: rotate(0deg) scale(1);
   animation: darkstudio-organic-spin 9s linear infinite;
+}
+
+#workspace-launcher-rail .workspace-launcher.is-active::after,
+#workspace-launcher-rail .workspace-launcher[aria-pressed="true"]::after,
+#Website-Container.settings-active #workspace-footer #config-toggle::after {
+  opacity: 0;
+  animation: none;
 }
 
 #Website-Container.settings-active #workspace-footer #config-toggle {
@@ -4327,8 +4361,7 @@ body {
   overflow: hidden !important;
 }
 
-/* A forma gira no sentido horário somente quando o seletor está ativo.
-   O SVG permanece em uma camada independente e não recebe rotação. */
+/* A rotação compartilhada afeta somente a forma, não o SVG do ícone. */
 #workspace-launcher-rail .workspace-launcher::before,
 #workspace-footer #config-toggle::before {
   transform-origin: center;
@@ -4434,7 +4467,7 @@ body {
   box-shadow: none !important;
 }
 
-/* Material You: somente a forma orgânica preenchida, com giro contínuo quando ativa. */
+/* Material You: a forma preenchida mantém o giro compartilhado contínuo. */
 @media (hover: hover) and (pointer: fine) {
   #workspace-launcher-rail .workspace-launcher::after,
   #workspace-footer #config-toggle::after {
@@ -5077,8 +5110,6 @@ html:not(.desktop-app) #system-now-playing-option {
   max-width: 100%;
   max-height: none;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  clip-path: circle(50% at 50% 50%);
   translate: -50% -50%;
 }
 
@@ -5088,7 +5119,104 @@ html:not(.desktop-app) #system-now-playing-option {
   width: min(48px, 100%);
   height: auto;
   aspect-ratio: 1 / 1;
-  border-radius: 50%;
-  clip-path: circle(50% at 50% 50%);
   translate: -50% -50%;
+}
+
+:root {
+  --ds-cookie7-fill: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cpath%20d='M50%202.182C54.88%202.182%2059.759%204.04%2063.487%207.755C66.537%2010.794%2070.524%2012.715%2074.802%2013.204C85.261%2014.401%2092.781%2023.831%2091.621%2034.294C91.146%2038.573%2092.131%2042.888%2094.415%2046.537C100%2055.46%2097.316%2067.22%2088.413%2072.836C84.771%2075.133%2082.012%2078.593%2080.583%2082.654C77.088%2092.584%2066.221%2097.818%2056.279%2094.358C52.213%2092.943%2047.787%2092.943%2043.721%2094.358C33.779%2097.818%2022.912%2092.584%2019.417%2082.654C17.988%2078.593%2015.229%2075.133%2011.587%2072.836C2.684%2067.22%200%2055.46%205.585%2046.537C7.869%2042.888%208.854%2038.573%208.379%2034.294C7.219%2023.831%2014.739%2014.401%2025.198%2013.204C29.476%2012.715%2033.463%2010.794%2036.513%207.755C40.241%204.04%2045.12%202.182%2050%202.182Z'/%3E%3C/svg%3E");
+  --ds-cookie7-outline: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cpath%20d='M50%202.182C54.88%202.182%2059.759%204.04%2063.487%207.755C66.537%2010.794%2070.524%2012.715%2074.802%2013.204C85.261%2014.401%2092.781%2023.831%2091.621%2034.294C91.146%2038.573%2092.131%2042.888%2094.415%2046.537C100%2055.46%2097.316%2067.22%2088.413%2072.836C84.771%2075.133%2082.012%2078.593%2080.583%2082.654C77.088%2092.584%2066.221%2097.818%2056.279%2094.358C52.213%2092.943%2047.787%2092.943%2043.721%2094.358C33.779%2097.818%2022.912%2092.584%2019.417%2082.654C17.988%2078.593%2015.229%2075.133%2011.587%2072.836C2.684%2067.22%200%2055.46%205.585%2046.537C7.869%2042.888%208.854%2038.573%208.379%2034.294C7.219%2023.831%2014.739%2014.401%2025.198%2013.204C29.476%2012.715%2033.463%2010.794%2036.513%207.755C40.241%204.04%2045.12%202.182%2050%202.182Z'%20fill='none'%20stroke='white'%20stroke-width='4'%20stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+#workspace-launcher-rail .workspace-launcher::before,
+#workspace-footer #config-toggle::before,
+#workspace-launcher-rail .workspace-launcher::after,
+#workspace-footer #config-toggle::after {
+  clip-path: none !important;
+  border-radius: 0 !important;
+}
+
+#workspace-launcher-rail .workspace-launcher::before,
+#workspace-footer #config-toggle::before {
+  -webkit-mask: var(--ds-cookie7-fill) center / 100% 100% no-repeat !important;
+  mask: var(--ds-cookie7-fill) center / 100% 100% no-repeat !important;
+}
+
+#workspace-launcher-rail .workspace-launcher::after,
+#workspace-footer #config-toggle::after {
+  z-index: -1 !important;
+  -webkit-mask: var(--ds-cookie7-outline) center / 100% 100% no-repeat !important;
+  mask: var(--ds-cookie7-outline) center / 100% 100% no-repeat !important;
+  background: var(--secondary-color, #a855f7) !important;
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+#workspace-launcher-rail .workspace-launcher:not(.is-active):not([aria-pressed="true"]):hover::before,
+#workspace-launcher-rail .workspace-launcher:not(.is-active):not([aria-pressed="true"]):focus-visible::before,
+#Website-Container:not(.settings-active) #workspace-footer #config-toggle:hover::before,
+#Website-Container:not(.settings-active) #workspace-footer #config-toggle:focus-visible::before {
+  opacity: 0 !important;
+}
+
+#workspace-launcher-rail .workspace-launcher:not(.is-active):not([aria-pressed="true"]):hover::after,
+#workspace-launcher-rail .workspace-launcher:not(.is-active):not([aria-pressed="true"]):focus-visible::after,
+#Website-Container:not(.settings-active) #workspace-footer #config-toggle:hover::after,
+#Website-Container:not(.settings-active) #workspace-footer #config-toggle:focus-visible::after {
+  opacity: 1 !important;
+}
+
+#workspace-launcher-rail .workspace-launcher.is-active::before,
+#workspace-launcher-rail .workspace-launcher[aria-pressed="true"]::before,
+#Website-Container.settings-active #workspace-footer #config-toggle::before {
+  opacity: 1 !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #workspace-launcher-rail .workspace-launcher:not(.is-active):not([aria-pressed="true"]):hover::before,
+  #workspace-launcher-rail .workspace-launcher:not(.is-active):not([aria-pressed="true"]):focus-visible::before,
+  #Website-Container:not(.settings-active) #workspace-footer #config-toggle:hover::before,
+  #Website-Container:not(.settings-active) #workspace-footer #config-toggle:focus-visible::before {
+    -webkit-mask: var(--ds-cookie7-outline) center / 100% 100% no-repeat !important;
+    mask: var(--ds-cookie7-outline) center / 100% 100% no-repeat !important;
+    opacity: 1 !important;
+    transform: scale(.94) !important;
+  }
+
+  #workspace-launcher-rail .workspace-launcher::after,
+  #workspace-footer #config-toggle::after {
+    content: none !important;
+    display: none !important;
+  }
+}
+
+/* A shared inherited clock keeps every selector in phase, including on hover. */
+@property --ds-cookie7-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@keyframes darkstudio-cookie7-clock {
+  from {
+    --ds-cookie7-angle: 0deg;
+  }
+  to {
+    --ds-cookie7-angle: 360deg;
+  }
+}
+
+#Website-Container {
+  animation: darkstudio-cookie7-clock 18s linear infinite !important;
+}
+
+#workspace-launcher-rail .workspace-launcher::before,
+#workspace-footer #config-toggle::before {
+  rotate: var(--ds-cookie7-angle) !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #Website-Container {
+    animation: none !important;
+  }
 }

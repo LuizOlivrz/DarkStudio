@@ -214,7 +214,7 @@
   place-items: center;
   overflow: hidden;
   border: 1px solid var(--settings-outline);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--settings-surface);
 }
 #config #social-medias img,
