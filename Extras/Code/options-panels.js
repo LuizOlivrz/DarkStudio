@@ -269,7 +269,7 @@ debuggerRunButton?.addEventListener("click", () => {
     return;
   }
 
-  if (language !== "HTML" && language !== "JavaScript") {
+  if (language !== "HTML" && language !== "SVG" && language !== "JavaScript") {
     if (unsupportedOverlay) unsupportedOverlay.hidden = false;
     container?.classList.add("debugger-unsupported");
     return;
