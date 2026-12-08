@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="en-US" translate="no">
+
 <head>
   <script src="Extras/Code/bootstrap.js"></script>
   <script src="Extras/Code/language-init.js"></script>
+
   <!-- ====== BASIC META / METADADOS BÁSICOS ====== -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -26,14 +28,12 @@
   <!-- ====== APPEARANCE & ICONS / APARÊNCIA E ÍCONES ====== -->
   <link id="favicon" rel="icon" href="Extras/Assets/White%20Favicon.png" type="image/png" />
   <meta id="theme-color" name="theme-color" content="#111" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Zen+Dots&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&display=swap" rel="stylesheet" />
+  <link href="Extras/Fonts/fonts.css" rel="stylesheet" />
 </head>
 
 <body>
   <div id="Website-Container" class="no-chat">
+
     <!-- Full-page background element (controlled from Settings) -->
     <div id="page-bg" aria-hidden="true">
       <img data-action="hide-all" id="page-bg-img" src="" alt="Background image" data-i18n-alt="backgroundAlt" />
@@ -150,8 +150,10 @@
           <label for="signature-input" data-i18n="signatureLabel">Your signature (max 22 chars):</label>
           <input type="text" id="signature-input" value="LUIZzz" maxlength="22" />
           <label for="signature-font-url" data-i18n="signatureFontUrlLabel">Google Fonts URL or link snippet:</label>
-          <input type="text" id="signature-font-url" autocomplete="off" aria-describedby="signature-font-hint signature-font-status" />
-          <p id="signature-font-hint" data-i18n="signatureFontUrlHint">Paste a Google Fonts CSS URL or its link snippet. Leave blank to use the default font.</p>
+          <input type="text" id="signature-font-url" autocomplete="off"
+            aria-describedby="signature-font-hint signature-font-status" />
+          <p id="signature-font-hint" data-i18n="signatureFontUrlHint">Paste a Google Fonts CSS URL or its link snippet.
+            Leave blank to use the default font.</p>
           <p id="signature-font-status" role="status" aria-live="polite" hidden></p>
           <button type="button" id="reset-signature" data-i18n="reset">Reset</button>
         </details>
@@ -191,6 +193,7 @@
               </svg>
             </a>
           </div>
+
           <hr class="donation-separator" aria-hidden="true" />
           <button id="creator-donation-button" type="button">Doações para o criador (LuizOlivrz)</button>
           <dialog id="creator-donation-dialog" aria-labelledby="creator-donation-title">
@@ -271,8 +274,9 @@
             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </button>
-      <button id="debugger-launcher" class="workspace-launcher" type="button" draggable="true" aria-label="Depuração" hidden
-        data-i18n-aria-label="debuggerHeading" aria-pressed="false" title="Depuração" data-i18n-title="debuggerHeading">
+      <button id="debugger-launcher" class="workspace-launcher" type="button" draggable="true" aria-label="Depuração"
+        hidden data-i18n-aria-label="debuggerHeading" aria-pressed="false" title="Depuração"
+        data-i18n-title="debuggerHeading">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" focusable="false" aria-hidden="true">
           <circle cx="14" cy="14" r="10" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round" />
@@ -392,7 +396,6 @@
     <script src="Extras/Code/mindmap.js" type="module"></script>
     <script src="Extras/Code/html-events.js" type="module"></script>
     <script src="Extras/Code/options-panels.js" type="module"></script>
-    <script src="Extras/Code/donations.js" type="module"></script>
   </div>
 </body>
 

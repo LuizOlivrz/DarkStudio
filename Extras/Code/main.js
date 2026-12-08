@@ -271,6 +271,13 @@ if (!blockWeb) {
 
     languageTimer = setTimeout(() => {
       if (!window.editor) return;
+      const container = document.getElementById("Website-Container");
+      const editorInput = document.getElementById("Editor-Input");
+      if (
+        container?.classList.contains("settings-active") ||
+        container?.classList.contains("extensions-active") ||
+        editorInput?.hidden
+      ) return;
 
       const code = window.editor.getValue().trim();
       const language = detectLanguage(code);
@@ -2073,6 +2080,11 @@ ${code}
 
   function config() {
     const opening = !WebsiteContainer.classList.contains("settings-active");
+    if (opening) {
+      void import("./donations.js").catch((error) => {
+        console.error("DarkStudio: não foi possível carregar as doações.", error);
+      });
+    }
     const wasExtensionsActive =
       WebsiteContainer.classList.contains("extensions-active");
     const extensionsPanel = document.getElementById("extensions-panel");
@@ -2396,6 +2408,8 @@ ${code}
 
   const SIGNATURE_FONT_STORAGE_KEY = "signatureGoogleFont";
   let signatureFontRequest = 0;
+  let signatureFontStyle = null;
+  const signatureFontObjectUrls = new Set();
 
   function parseGoogleFontInput(value) {
     let href = value.trim();
@@ -2444,14 +2458,15 @@ ${code}
     signatureFontStatus.hidden = !messageKey;
   }
 
-  function applySignatureFont(value) {
+  async function applySignatureFont(value) {
     const request = ++signatureFontRequest;
     const rawValue = value.trim();
     signatureFontInput?.setCustomValidity("");
     if (!rawValue) {
-      document
-        .querySelectorAll('link[data-signature-google-font]')
-        .forEach((link) => link.remove());
+      signatureFontStyle?.remove();
+      signatureFontStyle = null;
+      signatureFontObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+      signatureFontObjectUrls.clear();
       document.documentElement.style.removeProperty("--signature-font-family");
       localStorage.removeItem(SIGNATURE_FONT_STORAGE_KEY);
       setSignatureFontStatus("");
@@ -2467,36 +2482,51 @@ ${code}
     }
 
     setSignatureFontStatus("");
-    document
-      .querySelectorAll('link[data-signature-google-font="pending"]')
-      .forEach((link) => link.remove());
+    signatureFontStyle?.remove();
+    signatureFontObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+    signatureFontObjectUrls.clear();
 
-    const stylesheet = document.createElement("link");
-    stylesheet.rel = "stylesheet";
-    stylesheet.href = font.href;
-    stylesheet.dataset.signatureGoogleFont = "pending";
-    stylesheet.onload = () => {
-      if (request !== signatureFontRequest) {
-        stylesheet.remove();
-        return;
+    try {
+      let cache = null;
+      if ("caches" in window) cache = await caches.open("darkstudio-signature-fonts-v1");
+      const fetchWithCache = async (url, options = {}) => {
+        const cached = await cache?.match(url);
+        if (cached) return cached;
+        const response = await fetch(url, options);
+        if (!response.ok) throw new Error(`Font request failed: ${response.status}`);
+        if (cache) await cache.put(url, response.clone());
+        return response;
+      };
+
+      const stylesheetResponse = await fetchWithCache(font.href, { cache: "force-cache" });
+      let css = await stylesheetResponse.text();
+      const fontUrls = [...css.matchAll(/url\((['"]?)(https:\/\/[^)'"]+)\1\)/g)].map(
+        (match) => match[2],
+      );
+
+      for (const fontUrl of fontUrls) {
+        const fontResponse = await fetchWithCache(fontUrl, { cache: "force-cache" });
+        const blob = await fontResponse.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        signatureFontObjectUrls.add(objectUrl);
+        css = css.split(fontUrl).join(objectUrl);
       }
-      document
-        .querySelectorAll('link[data-signature-google-font="active"]')
-        .forEach((link) => link.remove());
-      stylesheet.dataset.signatureGoogleFont = "active";
+
+      if (request !== signatureFontRequest) return;
+      signatureFontStyle = document.createElement("style");
+      signatureFontStyle.dataset.signatureGoogleFont = "active";
+      signatureFontStyle.textContent = css;
+      document.head.appendChild(signatureFontStyle);
       document.documentElement.style.setProperty(
         "--signature-font-family",
         JSON.stringify(font.family),
       );
       localStorage.setItem(SIGNATURE_FONT_STORAGE_KEY, font.href);
-    };
-    stylesheet.onerror = () => {
-      stylesheet.remove();
+    } catch (error) {
       if (request !== signatureFontRequest) return;
       setSignatureFontStatus("signatureFontUrlLoadError");
-      console.error("DarkStudio: could not load Google Font stylesheet.", font.href);
-    };
-    document.head.appendChild(stylesheet);
+      console.error("DarkStudio: could not load Google Font stylesheet.", error);
+    }
   }
 
   if (signatureFontInput) {

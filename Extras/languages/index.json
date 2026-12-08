@@ -1,12 +1,12 @@
 {
   "languages": [
-    "en-US",
-    "pt-BR",
-    "ru",
-    "ja",
-    "ko",
-    "zh-CN",
-    "de",
-    "es"
+    { "code": "en-US", "name": "English" },
+    { "code": "pt-BR", "name": "Português (Brasil)" },
+    { "code": "ru", "name": "Русский" },
+    { "code": "ja", "name": "日本語" },
+    { "code": "ko", "name": "한국어" },
+    { "code": "zh-CN", "name": "中文 (简体)" },
+    { "code": "de", "name": "Deutsch" },
+    { "code": "es", "name": "Español" }
   ]
 }

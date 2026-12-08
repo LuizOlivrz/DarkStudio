@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "electron": "^45.3.2",
-    "electron-builder": "^26.18.0"
+    "electron-builder": "26.18.1"
   },
   "build": {
     "appId": "dev.darkstudio.desktop",
@@ -116,12 +116,15 @@
     },
     "app-builder-lib": {
       "minimatch": "^11.0.1"
-    }
+    },
+    "@electron/asar": "4.3.4",
+    "tar": "8.1.5",
+    "electron-winstaller": "5.4.4"
   },
   "optionalDependencies": {
     "windows-media-sessions": "^1.0.3"
   },
   "allowScripts": {
-    "electron-winstaller@5.4.0": true
+    "electron-winstaller@5.4.4": true
   }
 }

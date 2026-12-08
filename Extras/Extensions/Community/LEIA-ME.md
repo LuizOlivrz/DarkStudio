@@ -6,7 +6,7 @@ Esta pasta organiza propostas de extensões. **Cada extensão deve ter sua próp
 
 ```text
 Extras/
-└── Extensões/
+└── Extensions/Community/
     ├── Catalogo.json
     ├── LEIA-ME.md
     ├── API.md

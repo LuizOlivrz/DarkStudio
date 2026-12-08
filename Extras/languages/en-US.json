@@ -216,7 +216,7 @@
   "systemNowPlaying": "Monitor system media playback",
   "explorerEmpty": "No project files",
   "editorDropTextOnly": "Drop a text or code file into the editor.",
-  "workspaceEmptyState": "Workspace is empty",
+  "workspaceEmptyState": "Open a file to view it here",
   "fileStation": "File Station",
   "debuggerHeading": "Debugging",
   "installExtensionFolder": "Install extension folder",

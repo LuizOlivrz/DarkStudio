@@ -681,7 +681,7 @@ async function renderBundledCatalog() {
   panel.appendChild(section);
 
   try {
-    const catalogURL = new URL("../Extensões/Catalogo.json", import.meta.url);
+    const catalogURL = new URL("../Extensions/Community/Catalogo.json", import.meta.url);
     const response = await fetch(catalogURL, { cache: "no-cache" });
     if (!response.ok) throw new Error("Não foi possível carregar o índice de contribuições.");
     const entries = await response.json();
@@ -705,7 +705,7 @@ async function renderBundledCatalog() {
       detail.textContent = entry.description;
       const filename = document.createElement("p");
       filename.textContent = folderPath
-        ? `Pasta da extensão: Extras/Extensões/${folderPath}/`
+        ? `Pasta da extensão: Extras/Extensions/Community/${folderPath}/`
         : `Arquivo legado: ${legacyFile}`;
       const status = document.createElement("p");
       status.textContent = "Status: aguardando revisão do mantenedor";
@@ -716,7 +716,7 @@ async function renderBundledCatalog() {
     }
     if (!catalogList.childElementCount) {
       const empty = document.createElement("p");
-      empty.textContent = "Nenhuma contribuição publicada nesta lista. Consulte Extras/Extensões/LEIA-ME.md para enviar uma proposta.";
+      empty.textContent = "Nenhuma contribuição publicada nesta lista. Consulte Extras/Extensions/Community/LEIA-ME.md para enviar uma proposta.";
       catalogList.appendChild(empty);
     }
   } catch (error) {

@@ -214,7 +214,7 @@
   "systemNowPlaying": "Отслеживать воспроизведение системных медиа",
   "explorerEmpty": "В проекте нет файлов",
   "editorDropTextOnly": "Перетащите текстовый файл или файл кода в редактор.",
-  "workspaceEmptyState": "Рабочая область пуста",
+  "workspaceEmptyState": "Откройте файл, чтобы просмотреть его здесь",
   "fileStation": "Файловая станция",
   "debuggerHeading": "Отладка",
   "installExtensionFolder": "Установить папку расширения",

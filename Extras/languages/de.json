@@ -216,7 +216,7 @@
   "enableMiniPlayers": "Medien-Mini-Player aktivieren",
   "explorerEmpty": "Keine Projektdateien",
   "editorDropTextOnly": "Ziehe eine Text- oder Codedatei in den Editor.",
-  "workspaceEmptyState": "Der Arbeitsbereich ist leer",
+  "workspaceEmptyState": "Öffnen Sie eine Datei, um sie hier anzuzeigen",
   "fileStation": "Dateistation",
   "debuggerHeading": "Debugging",
   "installExtensionFolder": "Erweiterungsordner installieren",

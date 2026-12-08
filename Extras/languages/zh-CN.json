@@ -216,7 +216,7 @@
   "enableMiniPlayers": "启用媒体迷你播放器",
   "explorerEmpty": "项目中没有文件",
   "editorDropTextOnly": "将文本或代码文件拖放到编辑器中。",
-  "workspaceEmptyState": "工作区为空",
+  "workspaceEmptyState": "打开一个文件以在此查看",
   "fileStation": "文件工作区",
   "debuggerHeading": "调试",
   "installExtensionFolder": "安装扩展文件夹",

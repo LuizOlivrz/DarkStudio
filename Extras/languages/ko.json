@@ -216,7 +216,7 @@
   "enableMiniPlayers": "미디어 미니 플레이어 활성화",
   "explorerEmpty": "프로젝트 파일이 없습니다",
   "editorDropTextOnly": "텍스트 또는 코드 파일을 편집기로 끌어다 놓으세요.",
-  "workspaceEmptyState": "워크스페이스가 비어 있습니다",
+  "workspaceEmptyState": "여기에 표시할 파일을 여세요",
   "fileStation": "파일 스테이션",
   "debuggerHeading": "디버깅",
   "installExtensionFolder": "확장 프로그램 폴더 설치",

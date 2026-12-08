@@ -203,49 +203,39 @@ export function getCurrentLanguage() {
 }
 
 export async function getAvailableLanguages() {
-  let languageCodes = ["en-US", "pt-BR", "ru"];
+  let languageEntries = [
+    { code: "en-US", name: "English" },
+    { code: "pt-BR", name: "Português (Brasil)" },
+    { code: "ru", name: "Русский" },
+  ];
   try {
     const response = await fetch("Extras/languages/index.json", {
-      cache: "no-store",
+      cache: "force-cache",
     });
     if (response.ok) {
       const manifest = await response.json();
       if (Array.isArray(manifest.languages)) {
-        languageCodes = manifest.languages
-          .map((entry) => (typeof entry === "string" ? entry : entry?.code))
+        languageEntries = manifest.languages
+          .map((entry) =>
+            typeof entry === "string"
+              ? { code: entry, name: entry }
+              : {
+                  code: entry?.code,
+                  name:
+                    typeof entry?.name === "string" ? entry.name.trim() : entry?.code,
+                },
+          )
           .filter(
-            (code) =>
+            ({ code }) =>
               typeof code === "string" &&
               /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/.test(code),
           );
       }
     }
   } catch {
-    // Fall back to known candidates; individual JSON checks below still filter missing files.
+    // Fall back to known candidates without loading their catalogs.
   }
-
-  const catalogs = await Promise.all(
-    languageCodes.map(async (code) => {
-      try {
-        const response = await fetch(`Extras/languages/${code}.json`, {
-          cache: "no-store",
-        });
-        if (!response.ok) return null;
-        const catalog = await response.json();
-        if (!catalog || typeof catalog !== "object" || Array.isArray(catalog))
-          return null;
-        const languageName =
-          typeof catalog.languageName === "string"
-            ? catalog.languageName.trim()
-            : "";
-        return languageName ? { code, name: languageName } : null;
-      } catch {
-        return null;
-      }
-    }),
-  );
-
-  return catalogs.filter(Boolean);
+  return languageEntries;
 }
 
 async function populateLanguageSelector(languages) {

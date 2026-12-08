@@ -216,7 +216,7 @@
   "enableMiniPlayers": "メディアのミニプレーヤーを有効にする",
   "explorerEmpty": "プロジェクトにファイルがありません",
   "editorDropTextOnly": "テキストまたはコードファイルをエディターにドロップしてください。",
-  "workspaceEmptyState": "ワークスペースは空です",
+  "workspaceEmptyState": "ここに表示するファイルを開いてください",
   "fileStation": "ファイルステーション",
   "debuggerHeading": "デバッグ",
   "installExtensionFolder": "拡張機能フォルダーをインストール",

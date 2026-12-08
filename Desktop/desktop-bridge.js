@@ -219,6 +219,7 @@ async function hasBinaryContent(file) {
   let currentWorkspaceFolder = null;
   const expandedWorkspaceFolders = new Map();
   let draftPersistTimer = null;
+  let workspaceFolderSaveTimer = null;
   let workspaceRefreshTimer = null;
 
   const setExternalFile = (file, dispatchExternalEvent = true) => {
@@ -478,6 +479,14 @@ async function hasBinaryContent(file) {
       if (!window.editor?.setValue) return;
       await restoreExternalFileIfNeeded();
       window.editor.onDidChangeModelContent?.(persistExternalDraft);
+      window.editor.onDidChangeModelContent?.(() => {
+        if (!currentWorkspaceFolderPath) return;
+        clearTimeout(workspaceFolderSaveTimer);
+        workspaceFolderSaveTimer = setTimeout(() => {
+          if (!currentWorkspaceFolderPath) return;
+          void saveWorkspaceFolderFile();
+        }, 180);
+      });
       await restoreDesktopFolder();
     }));
   };

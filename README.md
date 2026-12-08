@@ -1,6 +1,6 @@
 # DarkStudio
 
-**As melhores coisas acontecem no escuro.**
+**As melhores coisas acontecem no escuro...**
 
 O **DarkStudio** é um ambiente de desenvolvimento web focado em praticidade, personalização e produtividade. Com um editor baseado no Monaco Editor, ferramentas para execução de código, assistente de IA e um espaço de trabalho visual, o projeto reúne diferentes recursos de programação em uma única interface.
 
@@ -99,6 +99,7 @@ A interface inclui suporte a:
 - Português do Brasil (`pt-BR`)
 - Inglês (`en-US`)
 - Russo (`ru`)
+- entre outras linguagens...
 
 O idioma pode ser escolhido nas configurações, e o projeto também considera o idioma do navegador na seleção inicial.
 
@@ -116,16 +117,15 @@ O editor reconhece links e permite consultar conteúdo público por meio do Leit
 
 ## Tecnologias utilizadas
 
-| Tecnologia | Utilização |
-|---|---|
-| HTML5 | Estrutura da aplicação |
-| CSS3 | Estilização, temas e responsividade |
-| JavaScript | Lógica do editor e funcionalidades interativas |
-| Monaco Editor | Edição e realce de sintaxe |
-| LocalStorage | Persistência de preferências e dados locais |
-| Iframes | Execução isolada de código e extensões |
-| API externa de IA | Funcionamento do NightCoder |
-| Open-Meteo | Consulta de informações meteorológicas |
+| Tecnologia        | Utilização                                     |
+| ----------------- | ---------------------------------------------- |
+| HTML5             | Estrutura da aplicação                         |
+| CSS3              | Estilização, temas e responsividade            |
+| JavaScript        | Lógica do editor e funcionalidades interativas |
+| Monaco Editor     | Edição e realce de sintaxe                     |
+| LocalStorage      | Persistência de preferências e dados locais    |
+| Iframes           | Execução isolada de código e extensões         |
+| API externa de IA | Funcionamento do NightCoder                    |
 
 A aplicação é organizada como um projeto web estático, com arquivos HTML, CSS, JavaScript, recursos visuais e catálogos de idiomas.
 
@@ -141,36 +141,60 @@ Não é necessário instalar um aplicativo para utilizar a versão hospedada. Al
 
 ### Executar localmente
 
-O WebSite está disponivel em:
-`https://darkstudio-code.netlify.app/`
+O download do app esta disponivel no site oficial.
 
-**Importante:** o projeto possui uma verificação de origem em `Extras/Code/config.js`. Por padrão, acessos por origens não autorizadas podem ser bloqueados. Para desenvolvimento local, revise essa configuração antes de testar a aplicação. Evite desabilitar os controles de produção indiscriminadamente.
+### Aplicativo desktop
 
-## Estrutura do projeto
+O DarkStudio Desktop usa Electron e reutiliza a interface web da raiz do projeto.
+
+Requisitos:
+
+- Node.js 22.12.0 ou mais recente
+- Windows, Linux ou macOS dependendo do pacote desejado
+
+Na raiz do repositório:
+
+```powershell
+npm install
+npm start
+```
+
+O `.npmrc` omite dependências instaladas automaticamente apenas como peers: o projeto não oferece o alvo Squirrel.Windows. Os alvos NSIS, MSI, portátil, Linux e macOS permanecem configurados.
+
+Compilação:
+
+| Comando | Resultado |
+|---|---|
+| `npm run dist:msi` | Instalador Windows `.msi` x64 |
+| `npm run dist:win` | Instaladores NSIS, MSI e versão portátil |
+| `npm run dist:linux` | Pacotes Linux |
+| `npm run dist:mac` | Pacotes macOS |
+
+Os arquivos gerados ficam em `dist/`.
+
+No desktop, `Ctrl+K` seguido de `O` abre o seletor de pasta. A pasta selecionada fica conectada ao Workspace em tempo real: alterações feitas no editor são gravadas automaticamente no arquivo correspondente após uma breve espera.
+
+## Estrutura do app
 
 ```text
 DarkStudio/
-├── index.html
-├── README.md
+├── index.html (html principal)
 ├── help/
-│   └── index.html
+│   └── Página de ajuda do app
 └── Extras/
     ├── Assets/
     ├── Code/
-    │   ├── AI.js
-    │   ├── config.js
-    │   ├── dark.css
-    │   ├── extensions.js
-    │   ├── main.js
-    │   ├── mindmap.js
-    │   ├── mobile.css
-    │   └── monaco.js
+    │   └── Código principal do app
     ├── Extensions/
-    │   ├── API.md
-    │   └── hello-world.dsx.json
+    │   ├── API e ferramentas compartilhadas
+    │   └── Community/
+    │       └── propostas da comunidade
     ├── Monaco/
+    │   └── Monaco Offline
     ├── Themes/
+    │   └── Temas do monaco e do website
     └── languages/
+        └── Folhas de idiomas
 ```
 
 ### Principais arquivos
@@ -202,18 +226,7 @@ O DarkStudio combina funcionalidades locais com integrações externas.
 
 Não utilize o assistente ou extensões com informações sensíveis sem antes avaliar como os dados são processados e transmitidos.
 
-## Desenvolvedor
-
-Desenvolvido por **Luiz.Olivrz**.
-
-- **Website:** https://darkstudio-code.netlify.app/
-- **GitHub:** https://github.com/LuizOlivrz
-
 ---
-
-<p align="center">
-  <em>DarkStudio — As melhores coisas acontecem no escuro...</em>
-</p>
 
 ### Now Playing — mídia do sistema
 
@@ -224,3 +237,10 @@ No aplicativo desktop Electron, o DarkStudio pode exibir no canto inferior esque
 - **macOS:** consulta Spotify e Música por AppleScript; o suporte inicial recupera título/artista/álbum, mas não obtém a capa do álbum.
 
 A funcionalidade fica restrita ao aplicativo desktop. Aplicativos que não publicam metadados na interface de mídia do sistema não podem ser detectados por esse recurso.
+
+## Desenvolvedor
+
+Desenvolvido por **Luiz.Olivrz**.
+
+- **Website:** https://darkstudio-code.netlify.app/
+- **GitHub:** https://github.com/LuizOlivrz

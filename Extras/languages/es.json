@@ -216,7 +216,7 @@
   "enableMiniPlayers": "Activar minirreproductores multimedia",
   "explorerEmpty": "No hay archivos en el proyecto",
   "editorDropTextOnly": "Arrastra un archivo de texto o código al editor.",
-  "workspaceEmptyState": "El espacio de trabajo está vacío",
+  "workspaceEmptyState": "Abre un archivo para verlo aquí",
   "fileStation": "Estación de archivos",
   "debuggerHeading": "Depuración",
   "installExtensionFolder": "Instalar carpeta de extensión",
