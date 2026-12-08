@@ -5319,7 +5319,7 @@ html:not(.desktop-app) #system-now-playing-option {
   }
 
   #workspace-footer.has-now-playing {
-    grid-template-columns: minmax(0, 1fr) 44px minmax(0, clamp(140px, 22vw, 260px)) max-content 58px;
+    grid-template-columns: 52px minmax(120px, clamp(140px, 18vw, 220px)) minmax(0, 1fr) max-content 58px;
     grid-template-rows: 58px;
     column-gap: 12px;
     row-gap: 0;
@@ -5330,7 +5330,7 @@ html:not(.desktop-app) #system-now-playing-option {
   }
 
   #workspace-footer.has-now-playing #code-language {
-    grid-column: 1;
+    grid-column: 3;
     grid-row: 1;
   }
 
@@ -5345,7 +5345,7 @@ html:not(.desktop-app) #system-now-playing-option {
   }
 
   #workspace-footer.has-now-playing .ds-now-playing-copy {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 1;
     width: 100%;
     height: 58px;
@@ -5353,7 +5353,7 @@ html:not(.desktop-app) #system-now-playing-option {
   }
 
   #workspace-footer.has-now-playing .ds-now-playing-artwork {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 1;
     flex: none;
     width: 44px;
@@ -5434,7 +5434,7 @@ html:not(.desktop-app) #system-now-playing-option {
 @media (max-width: 700px) {
   #workspace-footer.has-now-playing {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 44px minmax(72px, 22vw) max-content 58px;
+    grid-template-columns: 44px minmax(72px, 22vw) minmax(0, 1fr) max-content 52px;
     grid-template-rows: 58px;
     align-items: center;
     column-gap: 6px;
@@ -5445,12 +5445,12 @@ html:not(.desktop-app) #system-now-playing-option {
   }
 
   #workspace-footer.has-now-playing #code-language {
-    grid-column: 1;
+    grid-column: 3;
     grid-row: 1;
   }
 
   #workspace-footer.has-now-playing .ds-now-playing-artwork {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 1;
     width: 44px;
     height: 44px;
@@ -5460,7 +5460,7 @@ html:not(.desktop-app) #system-now-playing-option {
   }
 
   #workspace-footer.has-now-playing .ds-now-playing-copy {
-    grid-column: 3;
+    grid-column: 2;
     grid-row: 1;
     width: 100%;
     height: 58px;
