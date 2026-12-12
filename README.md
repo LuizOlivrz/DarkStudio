@@ -167,6 +167,7 @@ Compilação:
 | `npm run dist:win` | Instaladores NSIS, MSI e versão portátil |
 | `npm run dist:linux` | Pacotes Linux |
 | `npm run dist:mac` | Pacotes macOS |
+| `npm run version:sync` | Sincroniza os metadados exigidos pelo Electron a partir de `assets/version.json` |
 
 Os arquivos gerados ficam em `dist/`.
 
@@ -177,6 +178,8 @@ No desktop, `Ctrl+K` seguido de `O` abre o seletor de pasta. A pasta selecionada
 ```text
 DarkStudio/
 ├── index.html (html principal)
+├── assets/
+│   └── version.json (versão oficial do app/site)
 ├── help/
 │   └── Página de ajuda do app
 └── Extras/
@@ -198,6 +201,7 @@ DarkStudio/
 ### Principais arquivos
 
 - `index.html`: estrutura principal da interface.
+- `assets/version.json`: fonte única da versão oficial do app/site; a versão numérica do Electron é derivada automaticamente durante a inicialização e os builds.
 - `Extras/Code/config.js`: inicialização, idiomas, configuração e verificação de origem.
 - `Extras/Code/main.js`: funcionalidades centrais do editor.
 - `Extras/Code/monaco.js`: integração com o Monaco Editor e personalização dos temas.
