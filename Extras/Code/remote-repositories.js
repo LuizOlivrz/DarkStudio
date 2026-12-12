@@ -9,6 +9,7 @@ if (root) {
   const branchSelect = $("#remote-branch");
   const tree = $("#remote-tree");
   const editor = $("#remote-editor");
+  const diffView = $("#remote-diff");
   const pathLabel = $("#remote-file-path");
   const commitMessage = $("#remote-commit-message");
   const commitButton = $("#remote-commit");
@@ -75,7 +76,7 @@ if (root) {
     try {
       const data = await api(query({ action: "contents", repo: state.repo, path, ref: state.branch }));
       state.file = data.file; state.path = path; state.original = data.file.content; state.dirty = false;
-      editor.value = state.original; editor.disabled = false; commitButton.disabled = true;
+      editor.value = state.original; editor.disabled = false; commitButton.disabled = true; diffView.textContent = "Nenhuma alteração pendente.";
       pathLabel.textContent = path;
       message("Arquivo carregado.", "success");
     } catch (error) { message(error.message, "error"); }
@@ -163,7 +164,7 @@ if (root) {
       branchSelect.value = state.branch; return;
     }
     state.branch = branchSelect.value; state.file = null; state.original = ""; state.dirty = false;
-    editor.value = ""; editor.disabled = true; commitButton.disabled = true;
+    editor.value = ""; editor.disabled = true; commitButton.disabled = true; diffView.textContent = "Abra um arquivo para comparar alterações.";
     pathLabel.textContent = "Nenhum arquivo aberto";
     await loadDirectory("");
   });

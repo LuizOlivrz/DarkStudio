@@ -29,6 +29,7 @@
   <link id="favicon" rel="icon" href="Extras/Assets/White%20Favicon.png" type="image/png" />
   <meta id="theme-color" name="theme-color" content="#111" />
   <link href="Extras/Fonts/fonts.css" rel="stylesheet" />
+  <link href="Extras/Code/remote-repositories.css" rel="stylesheet" />
   <script type="importmap">
     {"imports":{"@material/web/":"https://esm.run/@material/web@2.5.0/"}}
   </script>
@@ -249,6 +250,7 @@
             <div id="remote-editor-wrap">
               <label id="remote-file-path" for="remote-editor">Nenhum arquivo aberto</label>
               <textarea id="remote-editor" spellcheck="false" disabled aria-label="Conteúdo do arquivo"></textarea>
+              <pre id="remote-diff" aria-label="Resumo das alterações">As diferenças aparecerão aqui quando você editar um arquivo.</pre>
             </div>
           </div>
           <div id="remote-commit-row">
@@ -256,7 +258,6 @@
             <button id="remote-commit" type="button" disabled>Commit e enviar</button>
           </div>
         </section>
-        <link rel="stylesheet" href="Extras/Code/remote-repositories.css" />
       </section>
     </div>
 
