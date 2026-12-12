@@ -3778,6 +3778,12 @@ body {
   width: 30px;
   height: 30px;
 }
+/* Ícones Unicode temporários aguardando os SVGs oficiais. */
+.workspace-launcher-icon {
+  display: block;
+  font-size: 23px;
+  line-height: 1;
+}
 .workspace-launcher {
   cursor: grab;
 }
