@@ -29,6 +29,9 @@
   <link id="favicon" rel="icon" href="Extras/Assets/White%20Favicon.png" type="image/png" />
   <meta id="theme-color" name="theme-color" content="#111" />
   <link href="Extras/Fonts/fonts.css" rel="stylesheet" />
+  <script type="importmap">
+    {"imports":{"@material/web/":"https://esm.run/@material/web@2.5.0/"}}
+  </script>
 </head>
 
 <body>
@@ -222,6 +225,7 @@
         <button id="extensions-import-folder-button" type="button" data-i18n="installExtensionFolder">Install extension
           folder</button>
         <button id="extensions-panic-button" type="button" aria-pressed="false">Desativar todas as extensões</button>
+        <button id="extensions-restart-all-button" type="button">Reiniciar todas</button>
         <input id="extensions-file-input" type="file" accept=".dsx.json,application/json,.json" hidden />
         <input id="extensions-folder-input" type="file" webkitdirectory directory multiple hidden
           aria-label="Select extension folder" />
