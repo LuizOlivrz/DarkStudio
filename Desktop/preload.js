@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("darkStudioDesktop", Object.freeze({
   isDesktop: true,
   platform: process.platform,
-  version: "1.0.0",
+  version: process.env.DARKSTUDIO_VERSION || "0.0.0",
   openFile: () => ipcRenderer.invoke("darkstudio:open-file"),
   saveFile: (options) => ipcRenderer.invoke("darkstudio:save-file", options),
   restoreLastFile: () => ipcRenderer.invoke("darkstudio:restore-last-file"),
