@@ -78,7 +78,7 @@ if (root) {
     try {
       const data = await api(query({ action: "contents", repo: state.repo, path, ref: state.branch }));
       state.file = data.file; state.path = path; state.original = data.file.content; state.dirty = false;
-      editor.value = state.original; editor.disabled = false; commitButton.disabled = true; diffView.textContent = "Nenhuma alteração pendente."; diffView.textContent = "Nenhuma alteração pendente.";
+      editor.value = state.original; editor.disabled = false; commitButton.disabled = true; diffView.textContent = "Nenhuma alteração pendente.";
       pathLabel.textContent = path;
       message("Arquivo carregado.", "success");
     } catch (error) { message(error.message, "error"); }
