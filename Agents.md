@@ -203,7 +203,7 @@ Abaixo ficaram os pedidos do usuário primeiro realize o pedido principal (caso 
 
 ### **Pedidos**
 
-Quero condensar a versão do app/site no arquivo version.json pois encontrei multiplas versões espalhadas pelo código do app/site e quero que version.json fique dentro de assets.
+Sem pedidos...
 
 ## **Regra final**
 
@@ -215,6 +215,7 @@ explore, experimente e melhore o DarkStudio com iniciativa. O limite não é evi
 
 | Data e hora             | Modelo                                   | Resumo                                                                                                                                                            | Referência                                                                                        |
 | ----------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| 2026/12/11 22:27 -03:00 | ChatGPT [6 - GPT-6] | Centralizou a versão do app/site em `assets/version.json` e conectou web, desktop e builds ao manifesto. | Branch `melhoria/centralizar-versao-assets` |
 | 2026/12/08 20:38 -03:00 | ChatGPT [6 - GPT-6] | Corrigiu a inicialização involuntária do terminal, preservou a posição da assinatura e reduziu operações Git redundantes no GitLens. | [PR #69](https://github.com/LuizOlivrz/DarkStudio/pull/69), branch `correcao/player-rodape-terminal`. |
 | 2026/10/19 10:00        | ChatGPT [6.2 - Astra]                    | Criou este guia inicial de colaboração e rastreabilidade para IAs; alteração limitada a `Agents.md`.                                                              | Branch `docs/ai-contributor-guide`; commit/PR a vincular após criação.                            |
 | 2026/10/19 11:00        | Claude [5.2 - Fable]                     | Padronizou colaboração por branches/PRs, modelo de revisão e verificação automática de sintaxe JavaScript.                                                        | Branch `chore/git-collaboration-workflow`; PR #9: https://github.com/LuizOlivrz/DarkStudio/pull/9 |
