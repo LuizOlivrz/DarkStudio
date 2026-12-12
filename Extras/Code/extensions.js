@@ -566,7 +566,7 @@ function renderExtensions() {
       const restart = document.createElement("button");
       restart.type = "button";
       restart.className = "ds-extension-restart";
-      restart.textContent = "Reiniciar";
+      restart.textContent = t("extensionRestart");
       restart.addEventListener("click", () => {
         if (restartExtension(extension)) renderExtensions();
       });
@@ -586,9 +586,9 @@ function renderExtensions() {
       ? `${t("extensionBroken")}: ${extension.manifest.error || "faltam arquivos obrigatórios"}`
       : demoMetadata.description || extension.manifest.description || "";
     extension.card.status.textContent = extension.manifest.broken
-      ? "Pacote com falha · desativado"
-      : panic && extension.enabled ? "Pausada globalmente"
-        : extension.enabled ? "Ativa" : "Desativada";
+      ? t("extensionStatusBroken")
+      : panic && extension.enabled ? t("extensionStatusPaused")
+        : extension.enabled ? t("extensionStatusEnabled") : t("extensionStatusDisabled");
     extension.card.status.dataset.state = extension.manifest.broken ? "broken"
       : panic && extension.enabled ? "paused" : extension.enabled ? "enabled" : "disabled";
     extension.card.author.replaceChildren();
@@ -605,7 +605,7 @@ function renderExtensions() {
     }
     extension.card.toggle.selected = extension.enabled;
     extension.card.toggle.disabled = Boolean(extension.manifest.broken) || panic;
-    extension.card.toggle.setAttribute("aria-label", `${extension.enabled ? "Desativar" : "Ativar"} extensão ${extension.manifest.name}`);
+    extension.card.toggle.setAttribute("aria-label", `${t(extension.enabled ? "extensionDisable" : "extensionEnable")} extensão ${extension.manifest.name}`);
     extension.card.restart.disabled = !extension.enabled || Boolean(extension.manifest.broken) || panic;
   }
 }
@@ -673,7 +673,7 @@ async function initializeExtensions() {
   const panicButton = document.getElementById("extensions-panic-button");
   if (panicButton) {
     const panic = localStorage.getItem(PANIC_KEY) === "1";
-    panicButton.textContent = panic ? "Reativar extensões habilitadas" : "Desativar todas as extensões";
+    panicButton.textContent = panic ? t("extensionsReenableAll") : t("extensionsDisableAll");
     panicButton.setAttribute("aria-pressed", String(panic));
     panicButton.classList.toggle("is-panic-active", panic);
     panicButton.addEventListener("click", () => {
@@ -691,7 +691,7 @@ async function initializeExtensions() {
           document.querySelectorAll(`[data-ds-extension-host="${CSS.escape(extension.manifest.id)}"]`).forEach((host) => { host.hidden = true; });
         } else if (extension.enabled && !extension.manifest.broken) createRuntime(extension);
       }
-      panicButton.textContent = next ? "Reativar extensões habilitadas" : "Desativar todas as extensões";
+      panicButton.textContent = next ? t("extensionsReenableAll") : t("extensionsDisableAll");
       panicButton.setAttribute("aria-pressed", String(next));
       panicButton.classList.toggle("is-panic-active", next);
       renderExtensions();
@@ -930,7 +930,7 @@ document.getElementById("extensions-restart-all-button")?.addEventListener("clic
     if (restartExtension(extension)) restarted += 1;
   }
   renderExtensions();
-  if (!restarted) alert("Não há extensões ativas para reiniciar.");
+  if (!restarted) alert(t("extensionsNoActiveRestart"));
 });
 
 function setExtensionsView(open) {
