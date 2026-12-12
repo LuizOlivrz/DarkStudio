@@ -31,7 +31,7 @@ if (root) {
   }
   function clearWorkspace() {
     state.repo = null; state.branch = ""; state.path = ""; state.file = null; state.original = ""; state.dirty = false;
-    tree.replaceChildren(); editor.value = ""; editor.disabled = true; commitButton.disabled = true;
+    tree.replaceChildren(); editor.value = ""; editor.disabled = true; commitButton.disabled = true; diffView.textContent = "Abra um arquivo para comparar alterações.";
     pathLabel.textContent = "Nenhum arquivo aberto";
   }
   function renderRepos() {
@@ -62,6 +62,7 @@ if (root) {
   }
   async function loadDirectory(path = "") {
     if (!state.repo) return;
+    if (state.dirty && !confirm("Descartar as alterações não enviadas?")) return;
     message("Carregando arquivos…");
     try {
       const data = await api(query({ action: "contents", repo: state.repo, path, ref: state.branch }));
@@ -72,11 +73,12 @@ if (root) {
     } catch (error) { message(error.message, "error"); }
   }
   async function loadFile(path) {
+    if (state.dirty && !confirm("Descartar as alterações não enviadas?")) return;
     message("Abrindo arquivo…");
     try {
       const data = await api(query({ action: "contents", repo: state.repo, path, ref: state.branch }));
       state.file = data.file; state.path = path; state.original = data.file.content; state.dirty = false;
-      editor.value = state.original; editor.disabled = false; commitButton.disabled = true; diffView.textContent = "Nenhuma alteração pendente.";
+      editor.value = state.original; editor.disabled = false; commitButton.disabled = true; diffView.textContent = "Nenhuma alteração pendente."; diffView.textContent = "Nenhuma alteração pendente.";
       pathLabel.textContent = path;
       message("Arquivo carregado.", "success");
     } catch (error) { message(error.message, "error"); }
@@ -104,6 +106,7 @@ if (root) {
     } catch (error) { message(error.message, "error"); }
   }
   async function selectRepo(name) {
+    if (state.dirty && !confirm("Descartar as alterações não enviadas?")) { repoSelect.value = state.repo || ""; return; }
     clearWorkspace();
     state.repo = name;
     if (!name) return;
@@ -112,6 +115,16 @@ if (root) {
   }
   function updateDirty() {
     state.dirty = Boolean(state.file && editor.value !== state.original);
+    const oldLines = state.original.split("\n");
+    const newLines = editor.value.split("\n");
+    let prefix = 0;
+    while (prefix < oldLines.length && prefix < newLines.length && oldLines[prefix] === newLines[prefix]) prefix += 1;
+    let oldEnd = oldLines.length - 1, newEnd = newLines.length - 1;
+    while (oldEnd >= prefix && newEnd >= prefix && oldLines[oldEnd] === newLines[newEnd]) { oldEnd -= 1; newEnd -= 1; }
+    diffView.textContent = state.dirty
+      ? ["--- original", "+++ alterações", ...oldLines.slice(prefix, oldEnd + 1).map((line) => `- ${line}`), ...newLines.slice(prefix, newEnd + 1).map((line) => `+ ${line}`)].join("\n")
+      : "Nenhuma alteração pendente.";
+
     commitButton.disabled = !state.dirty || !commitMessage.value.trim();
     pathLabel.textContent = state.file ? `${state.file.path}${state.dirty ? " • Alterado" : ""}` : "Nenhum arquivo aberto";
   }
