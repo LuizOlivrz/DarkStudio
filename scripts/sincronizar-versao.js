@@ -10,7 +10,7 @@ if (manifest.product !== "DarkStudio" || typeof manifest.version !== "string") {
   throw new Error("assets/version.json não contém os metadados válidos do DarkStudio.");
 }
 
-const match = manifest.version.match(/^(\\d{2})\\.(\\d{2})\\.(\\d{2})$/);
+const match = manifest.version.match(/^(\d{2})\.(\d{2})\.(\d{2})$/);
 if (!match) {
   throw new Error("A versão em assets/version.json deve usar o formato DD.MM.YY.");
 }
@@ -32,7 +32,7 @@ if (
 // Electron Builder requires a numeric three-part version; derive it from the manifest.
 const packageJson = JSON.parse(fs.readFileSync(packagePath, "utf8"));
 packageJson.version = yearText + "." + monthText + "." + dayText;
-fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + "\\n", "utf8");
+fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + "\n", "utf8");
 
 console.log("Versão do instalador sincronizada: " + packageJson.version +
   " (versão do app: " + manifest.version + ").");
