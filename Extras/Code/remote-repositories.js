@@ -275,7 +275,7 @@ if (root) {
     });
   }
 
-  async function loadFile(path, options = {}) {
+  async function loadFile(path) {
     if (!state.repo || !state.branch) return;
     if (state.dirty && !discardPendingChanges()) return;
     await runBusy("Abrindo arquivo no editor…", async () => {
@@ -492,7 +492,7 @@ if (root) {
   });
   pullButton.addEventListener("click", () => {
     if (state.busy || !state.repo || !state.file || !state.active) return;
-    void loadFile(state.file.path, { force: true });
+    void loadFile(state.file.path);
   });
 
   document.addEventListener("keydown", (event) => {
