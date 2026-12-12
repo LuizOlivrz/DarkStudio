@@ -326,6 +326,9 @@
           </button>
           <div id="explorer-files" role="list" aria-label="Workspace files"
             data-i18n-aria-label="explorerFilesAriaLabel"></div>
+          <div id="remote-explorer-files" class="remote-explorer-files" hidden>
+            <div class="remote-explorer-heading">Workspace remoto</div>
+          </div>
           <div id="desktop-folder-tree" role="tree" aria-label="Arquivos locais" hidden></div>
           <button id="explorer-graph-button" type="button" title="Toggle graphical workspace" data-i18n="graphView"
             data-i18n-title="graphViewTitle">Graph view</button>
@@ -342,6 +345,8 @@
             <select id="remote-branch" aria-label="Branch" disabled></select>
             <button id="remote-refresh" type="button">Fetch / Atualizar lista</button>
             <button id="remote-pull" type="button" disabled>Pull do arquivo aberto</button>
+            <button id="remote-use-workspace" type="button" hidden>Usar como workspace</button>
+            <button id="remote-return-local" type="button" hidden>Voltar ao workspace local</button>
           </div>
           <p id="remote-status" role="status" aria-live="polite">Verificando conexão…</p>
           <div id="remote-workspace">
@@ -349,7 +354,7 @@
             <div id="remote-editor-wrap">
               <label id="remote-file-path" for="remote-editor">Nenhum arquivo aberto</label>
               <nav id="remote-open-files" aria-label="Arquivos abertos" class="remote-open-files"></nav>
-              <textarea id="remote-editor" spellcheck="false" disabled aria-label="Conteúdo do arquivo"></textarea>
+              <p id="remote-editor-hint">Os arquivos selecionados serão abertos no Monaco Editor.</p>
               <pre id="remote-diff" aria-label="Resumo das alterações">As diferenças aparecerão aqui quando você editar um arquivo.</pre>
             </div>
           </div>
