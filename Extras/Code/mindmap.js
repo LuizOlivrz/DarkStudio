@@ -718,6 +718,7 @@ function rememberActiveWorkspaceFile(node) {
 }
 
 function restoreActiveWorkspaceFile() {
+  if (window.darkStudioRemoteWorkspaceActive) return false;
   try {
     if (["external-file", "workspace-folder"].includes(
       localStorage.getItem("darkstudio-editor-session-mode")
