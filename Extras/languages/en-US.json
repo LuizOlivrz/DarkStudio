@@ -235,5 +235,6 @@
   "extensionStatusPaused": "Paused globally",
   "extensionStatusEnabled": "Active",
   "extensionStatusDisabled": "Disabled",
-  "extensionsNoActiveRestart": "There are no active extensions to restart."
+  "extensionsNoActiveRestart": "There are no active extensions to restart.",
+  "remoteWorkspaceConfirm": "Replace the current Explorer with repository {repo}?\\n\\nYour local files will be preserved. You can return to the local workspace at any time."
 }
