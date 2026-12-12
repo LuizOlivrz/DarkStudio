@@ -4945,3 +4945,87 @@ html:not(.desktop-app) #system-now-playing-option {
   .ds-extension-card { grid-template-columns: minmax(0, 1fr); }
   .ds-extension-controls { justify-content: space-between; }
 }
+
+
+/* Ajustes de navegação e composição mobile. */
+@media (max-width: 700px) {
+  /* Abas de arquivos existem somente na experiência desktop. */
+  #editor-tabs,
+  #Website-Container.settings-active #editor-tabs,
+  #Website-Container.extensions-active #editor-tabs {
+    display: none !important;
+    flex-basis: 0 !important;
+    height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+
+  #Website-Container #main-content.has-editor-tabs,
+  #Website-Container.mobile-options-open #main-content.has-editor-tabs {
+    top: auto !important;
+    height: 100% !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* A borda do painel Options acompanha os 2px do main-content. */
+  #options {
+    border: 2px solid var(--primary-color) !important;
+  }
+
+  /* Rótulos reais abaixo dos SVGs. */
+  #workspace-launcher-rail .workspace-launcher {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    height: 100%;
+    padding: 3px 2px !important;
+  }
+
+  #workspace-launcher-rail .workspace-launcher::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  #workspace-launcher-rail .workspace-launcher-label {
+    display: block;
+    position: relative;
+    z-index: 2;
+    max-width: 100%;
+    overflow: hidden;
+    color: currentColor;
+    font: 500 10px/1.1 Arial, sans-serif;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* O chat é montado por JS como filho do main-content em telas compactas. */
+  #main-content > #chat.mobile-mounted {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 30 !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    box-sizing: border-box !important;
+    border: 2px solid var(--primary-color) !important;
+    border-radius: 10px !important;
+    background: rgba(9, 9, 11, 0.99) !important;
+    box-shadow: none !important;
+  }
+
+  #main-content > #chat.mobile-mounted #messages,
+  #main-content > #chat.mobile-mounted #input-area {
+    min-width: 0;
+  }
+}
