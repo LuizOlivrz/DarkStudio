@@ -243,13 +243,13 @@
             <button id="remote-logout" type="button" hidden>Desconectar</button>
             <select id="remote-repo" aria-label="Repositório" disabled><option value="">Conecte o GitHub</option></select>
             <select id="remote-branch" aria-label="Branch" disabled></select>
-            <button id="remote-refresh" type="button">Atualizar arquivos</button>
+            <button id="remote-refresh" type="button">Fetch / Atualizar lista</button>\n            <button id="remote-pull" type="button" disabled>Pull do arquivo aberto</button>
           </div>
           <p id="remote-status" role="status" aria-live="polite">Verificando conexão…</p>
           <div id="remote-workspace">
             <nav id="remote-tree" aria-label="Arquivos do repositório"></nav>
             <div id="remote-editor-wrap">
-              <label id="remote-file-path" for="remote-editor">Nenhum arquivo aberto</label>
+              <label id="remote-file-path" for="remote-editor">Nenhum arquivo aberto</label>\n              <nav id="remote-open-files" aria-label="Arquivos abertos" class="remote-open-files"></nav>
               <textarea id="remote-editor" spellcheck="false" disabled aria-label="Conteúdo do arquivo"></textarea>
               <pre id="remote-diff" aria-label="Resumo das alterações">As diferenças aparecerão aqui quando você editar um arquivo.</pre>
             </div>

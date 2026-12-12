@@ -29,10 +29,10 @@ if (root) {
   function query(params) {
     return `${API}?${new URLSearchParams(params)}`;
   }
-  function clearWorkspace() {
+  function hasDirtyFiles() { return [...state.files.values()].some((file) => file.content !== file.original) || state.dirty; }\n  function clearWorkspace() {
     state.repo = null; state.branch = ""; state.path = ""; state.file = null; state.original = ""; state.dirty = false;
     tree.replaceChildren(); editor.value = ""; editor.disabled = true; commitButton.disabled = true; diffView.textContent = "Abra um arquivo para comparar alterações.";
-    pathLabel.textContent = "Nenhum arquivo aberto";
+    pathLabel.textContent = "Nenhum arquivo aberto";\n    $("#remote-pull").disabled = true;
   }
   function renderRepos() {
     repoSelect.replaceChildren(new Option("Selecione um repositório", ""));
@@ -62,7 +62,7 @@ if (root) {
   }
   async function loadDirectory(path = "") {
     if (!state.repo) return;
-    if (state.dirty && !confirm("Descartar as alterações não enviadas?")) return;
+    if (hasDirtyFiles() && !confirm("Descartar as alterações não enviadas?")) return;
     message("Carregando arquivos…");
     try {
       const data = await api(query({ action: "contents", repo: state.repo, path, ref: state.branch }));
@@ -106,7 +106,7 @@ if (root) {
     } catch (error) { message(error.message, "error"); }
   }
   async function selectRepo(name) {
-    if (state.dirty && !confirm("Descartar as alterações não enviadas?")) { repoSelect.value = state.repo || ""; return; }
+    if (hasDirtyFiles() && !confirm("Descartar as alterações não enviadas?")) { repoSelect.value = state.repo || ""; return; }
     clearWorkspace();
     state.repo = name;
     if (!name) return;
@@ -173,7 +173,7 @@ if (root) {
   });
   repoSelect.addEventListener("change", () => void selectRepo(repoSelect.value));
   branchSelect.addEventListener("change", async () => {
-    if (state.dirty && !confirm("Descartar as alterações não enviadas e trocar de branch?")) {
+    if (hasDirtyFiles() && !confirm("Descartar as alterações não enviadas e trocar de branch?")) {
       branchSelect.value = state.branch; return;
     }
     state.branch = branchSelect.value; state.file = null; state.original = ""; state.dirty = false;

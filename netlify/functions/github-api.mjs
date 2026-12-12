@@ -41,7 +41,7 @@ export default async (request) => {
         })) }, 200, cookieHeaders);
       }
       const repo = repoName(url.searchParams.get("repo"));
-      if (action === "branches") {
+      if (action === "branch-status") {\n        const branch = String(url.searchParams.get("branch") || "");\n        if (!/^[A-Za-z0-9._/-]{1,250}$/.test(branch) || branch.split("/").some((part) => !part || part === "..")) return json({ error: "Invalid branch." }, 400, cookieHeaders);\n        const refData = await githubRequest(`/repos/${apiRepo(repo)}/git/ref/heads/${apiPath(branch)}`, session.accessToken);\n        return json({ branch, sha: refData.object?.sha || "" }, 200, cookieHeaders);\n      }\n      if (action === "branches") {
         const branches = await githubRequest(`/repos/${apiRepo(repo)}/branches?per_page=100`, session.accessToken);
         return json({ branches: branches.map((branch) => ({ name: branch.name, sha: branch.commit?.sha || "" })) }, 200, cookieHeaders);
       }
