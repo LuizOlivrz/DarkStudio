@@ -370,8 +370,11 @@ if (root) {
     if (!name) return;
     const loaded = await loadBranches();
     if (loaded) {
-      const activated = await activateRemoteWorkspace();
-      if (activated) message("Workspace remoto ativo: " + state.repo + ".", "success");
+      const activated = state.active || await activateRemoteWorkspace();
+      if (activated) {
+        showRemoteExplorer();
+        message("Workspace remoto ativo: " + state.repo + ".", "success");
+      }
     }
   }
 
