@@ -199,12 +199,16 @@ if (root) {
     }
   }
 
-  function showRemoteExplorer() {
-    if (!state.active) return;
+  function showLocalExplorer() {
     const fileLauncher = document.getElementById("file-gutter-icon");
     if (fileLauncher?.getAttribute("aria-pressed") !== "true") {
       window.darkStudioSetActiveView?.("files");
     }
+  }
+
+  function showRemoteExplorer() {
+    if (!state.active) return;
+    showLocalExplorer();
   }
 
   function setActiveExplorer(active) {
@@ -251,6 +255,7 @@ if (root) {
       : fallback);
     if (!confirmed) {
       message("Workspace local mantido. Você pode ativar o repositório quando quiser.");
+      showLocalExplorer();
       return false;
     }
     setActiveExplorer(true);
@@ -278,6 +283,7 @@ if (root) {
     if (state.dirty && !window.confirm("Há alterações remotas não enviadas. Voltar ao workspace local e mantê-las pendentes?")) return;
     if (state.active && state.file) state.file.content = editorValue();
     setActiveExplorer(false);
+    showLocalExplorer();
     try {
       localStorage.setItem("darkstudio-editor-session-mode", "workspace");
     } catch {}
