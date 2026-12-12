@@ -352,7 +352,7 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 
 | Data e hora | Modelo | Resumo | Referência |
 | --- | --- | --- | --- |
-| 2026/12/12 09:00 -03:00 | GPT [6 - GPT-6] | Integra os repositórios remotos ao Explorer e ao Monaco Editor, com confirmação para alternar o workspace e commits pelo editor. | Branch `Repositórios-Remotos` |
+| 2026/12/12 10:47 -03:00 | GPT [6 - GPT-6] | Integra os repositórios remotos ao Explorer e ao Monaco Editor, com confirmação para alternar o workspace e commits pelo editor. | Branch `Repositórios-Remotos` |
 | 2026/12/12 10:12 -03:00 | Big Pickle [opencode - big-pickle] | Corrigiu sintaxe da API GitHub, callback OAuth por origem permitida, pull/trava de concorrência nos repositórios remotos e pequenos ajustes de UI. | Branch `main` |
 | 2026/12/12 09:18 -03:00 | GPT [6 - GPT-6] | Moveu os controles de repositórios remotos para Options, adicionou launcher com ícone temporário e corrigiu a inicialização do módulo remoto. | Branch `melhoria/centralizar-versao-assets`; PR #70 |
 | 2026/12/12 06:33 -03:00 | GPT [6 - GPT-6] | Corrigiu navegação mobile da Estação de Arquivos, rótulos da barra, abas e montagem do NightCoder. | Branch `melhoria/centralizar-versao-assets` |
