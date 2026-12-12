@@ -1,7 +1,16 @@
 import { randomBytes } from "node:crypto";
 import { STATE_COOKIE, clearCookie, cookie, json, parseCookies, signState, verifyState, sessionCookie } from "./github-session.mjs";
 
-const CALLBACK_URL = "https://darkstudio-code.netlify.app/.netlify/functions/github-auth";
+function callbackUrl(request) {
+  const url = new URL(request.url);
+  const origin = `${url.protocol}//${url.host}`;
+  const allowed = url.protocol === "http:"
+    ? ["localhost", "127.0.0.1"].includes(url.hostname)
+    : ["darkstudio-code.netlify.app", "darkstudio-code.com", "dscode.dev"].includes(url.hostname)
+      || (/^[a-z0-9-]+--darkstudio-code\.netlify\.app$/.test(url.hostname) && url.hostname.endsWith("--darkstudio-code.netlify.app"));
+  if (!allowed) throw new Error("Origin not allowed.");
+  return `${origin}/.netlify/functions/github-auth`;
+}
 
 export default async (request) => {
   if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { Allow: "GET" });
@@ -17,7 +26,7 @@ export default async (request) => {
     const nonce = randomBytes(32).toString("base64url");
     const authorize = new URL("https://github.com/login/oauth/authorize");
     authorize.searchParams.set("client_id", process.env.GITHUB_CLIENT_ID);
-    authorize.searchParams.set("redirect_uri", CALLBACK_URL);
+    authorize.searchParams.set("redirect_uri", callbackUrl(request));
     authorize.searchParams.set("state", nonce);
     authorize.searchParams.set("allow_signup", "true");
     const headers = new Headers({ Location: authorize.toString(), "Cache-Control": "no-store" });
@@ -44,7 +53,7 @@ export default async (request) => {
       client_id: process.env.GITHUB_CLIENT_ID,
       client_secret: process.env.GITHUB_CLIENT_SECRET,
       code,
-      redirect_uri: CALLBACK_URL,
+      redirect_uri: callbackUrl(request),
     }),
   });
   const tokenData = await tokenResponse.json().catch(() => ({}));

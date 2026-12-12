@@ -203,7 +203,10 @@ if (!blockWeb) {
     }
 
     // Mostra texto do usuário
-    messages.innerHTML += `<div class='user'>${escapeHTML(content)}</div>`;
+    const userMessage = document.createElement("div");
+    userMessage.className = "user";
+    userMessage.textContent = content;
+    messages.appendChild(userMessage);
     chatHistory.push({ role: "user", content });
     input.value = "";
 
