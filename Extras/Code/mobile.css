@@ -5003,6 +5003,11 @@ html:not(.desktop-app) #system-now-playing-option {
     pointer-events: none;
   }
 
+  /* Como o chat passa a ser filho do editor, não reservar a antiga terceira coluna. */
+  #Website-Container.with-chat {
+    grid-template-columns: var(--options-width, 88px) minmax(0, 1fr) !important;
+  }
+
   /* O chat é montado por JS como filho do main-content em telas compactas. */
   #main-content > #chat.mobile-mounted {
     position: absolute !important;
