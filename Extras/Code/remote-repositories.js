@@ -218,7 +218,7 @@ if (root) {
   commitMessage.addEventListener("input", updateDirty);
   commitButton.addEventListener("click", () => void commit());
   refreshButton.addEventListener("click", () => { if (!state.busy && state.repo) void loadDirectory(state.path); });
-  pullButton.addEventListener("click", () => {
+  pullButton.addEventListener("click", async () => {
     if (state.busy || !state.repo || !state.file) return;
     const path = state.file.path;
     if (state.dirty && !await window.darkStudioNotify.confirm("Descartar as alterações não enviadas e recarregar o arquivo do GitHub?")) return;

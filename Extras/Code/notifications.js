@@ -7,6 +7,21 @@
   let messageElement = null;
   let actionsElement = null;
 
+  // No mobile o main-content é posicionado de forma absoluta, então o painel
+  // reserva espaço via CSS var medida aqui (o grid não empurra o editor).
+  function syncPanelHeight() {
+    const workspace = document.getElementById("Website-Container");
+    if (!workspace) return;
+    if (!panel || panel.hidden) {
+      workspace.style.removeProperty("--ds-notification-height");
+      return;
+    }
+    workspace.style.setProperty(
+      "--ds-notification-height",
+      Math.ceil(panel.getBoundingClientRect().height) + "px"
+    );
+  }
+
   const translate = (key, fallback) => {
     const value = window.darkStudioTranslate?.(key);
     return !value || value === key ? fallback : value;
@@ -36,6 +51,14 @@
     messageElement = panel.querySelector(".ds-notification-message");
     actionsElement = panel.querySelector(".ds-notification-actions");
     mainContent.insertAdjacentElement("afterend", panel);
+    panel.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !active) return;
+      event.preventDefault();
+      finish(active.kind === "confirm" ? false : true);
+    });
+    if (window.ResizeObserver) {
+      new ResizeObserver(syncPanelHeight).observe(panel);
+    }
     return panel;
   }
 
@@ -46,6 +69,7 @@
     panel.hidden = true;
     panel.removeAttribute("role");
     panel.removeAttribute("aria-modal");
+    syncPanelHeight();
     if (completed.resolve) completed.resolve(value);
     if (!queue.length) {
       document.getElementById("Website-Container")?.classList.remove("ds-notifications-open");
@@ -65,6 +89,7 @@
     const workspace = document.getElementById("Website-Container");
     workspace?.classList.add("ds-notifications-open");
 
+    panel.hidden = false;
     panel.dataset.kind = active.kind;
     panel.setAttribute("role", isConfirm ? "alertdialog" : "status");
     if (isConfirm) panel.setAttribute("aria-modal", "false");
@@ -89,6 +114,8 @@
       const dismissButton = addAction(translate("notificationDismiss", "Entendi"), true, "is-primary");
       dismissButton.focus({ preventScroll: true });
     }
+
+    syncPanelHeight();
   }
 
   function notify(message) {
