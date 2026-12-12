@@ -4528,19 +4528,6 @@ body {
 }
 
 /* The desktop terminal shares the main workbench column when options are hidden. */
-#Website-Container.desktop-terminal-open.extensions-active,
-#Website-Container.with-chat.desktop-terminal-open.extensions-active {
-  grid-template-columns: 44px minmax(0, 1fr) !important;
-  grid-template-rows: minmax(0, 1fr) minmax(160px, 32vh) !important;
-}
-#Website-Container.desktop-terminal-open.extensions-active #main-content,
-#Website-Container.desktop-terminal-open.extensions-active #desktop-terminal {
-  grid-column: 2 !important;
-}
-#Website-Container.desktop-terminal-open.extensions-active #main-content { grid-row: 1 !important; }
-#Website-Container.desktop-terminal-open.extensions-active #desktop-terminal { grid-row: 2 !important; }
-#Website-Container.desktop-terminal-open.extensions-active #workspace-footer { left: 52px !important; }
-#Website-Container.with-chat.desktop-terminal-open.extensions-active #chat { display: none !important; }
 
 
 /* Now Playing metadata and artwork occupy separate footer grid cells. */
