@@ -29,7 +29,7 @@ const PROJECT_ROOT = path.resolve(__dirname, "..");
 const VERSION_MANIFEST_PATH = path.join(PROJECT_ROOT, "assets", "version.json");
 
 async function readVersionManifest(root = PROJECT_ROOT) {
-  const manifestPath = path.join(root, "assets", "version.json");
+  const manifestPath = root === PROJECT_ROOT ? VERSION_MANIFEST_PATH : path.join(root, "assets", "version.json");
   const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
   if (
     manifest?.product !== "DarkStudio" ||
@@ -145,8 +145,9 @@ async function readActiveUpdate() {
     ) return null;
     const indexPath = path.join(UPDATE_ROOT(), data.directory, "index.html");
     const configPath = path.join(UPDATE_ROOT(), data.directory, "Extras", "Code", "config.js");
-    const manifestPath = path.join(UPDATE_ROOT(), data.directory, "assets", "version.json");
-    await Promise.all([fs.access(indexPath), fs.access(configPath), fs.access(manifestPath)]);
+    await Promise.all([fs.access(indexPath), fs.access(configPath)]);
+    const activeManifest = await readVersionManifest(path.join(UPDATE_ROOT(), data.directory));
+    if (activeManifest.version !== data.version) return null;
 
     // An MSI upgrade installs a newer bundled version but preserves userData.
     // Do not let an older ZIP overlay shadow the newly installed application.
