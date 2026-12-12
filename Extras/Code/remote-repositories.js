@@ -22,6 +22,7 @@ if (root) {
 
   const $ = (selector) => root.querySelector(selector);
   const status = $("#remote-status");
+  const explorerStatus = document.getElementById("remote-explorer-status");
   const repoSelect = $("#remote-repo");
   const branchSelect = $("#remote-branch");
   const tree = document.getElementById("remote-tree");
@@ -41,6 +42,10 @@ if (root) {
   function message(text, kind = "") {
     status.textContent = text;
     status.dataset.state = kind;
+    if (explorerStatus) {
+      explorerStatus.textContent = text;
+      explorerStatus.dataset.state = kind;
+    }
   }
 
   async function api(url, options) {
@@ -195,6 +200,7 @@ if (root) {
   }
 
   function showRemoteExplorer() {
+    if (!state.active) return;
     const fileLauncher = document.getElementById("file-gutter-icon");
     if (fileLauncher?.getAttribute("aria-pressed") !== "true") {
       window.darkStudioSetActiveView?.("files");
@@ -535,7 +541,7 @@ if (root) {
 
   tree?.remove();
   remoteExplorer?.appendChild(tree);
-  for (const element of [status, pathLabel, diffView, $("#remote-commit-row"), returnLocalButton]) {
+  for (const element of [pathLabel, diffView, $("#remote-commit-row"), returnLocalButton]) {
     if (element) remoteExplorer?.appendChild(element);
   }
   $("#remote-workspace")?.remove();
