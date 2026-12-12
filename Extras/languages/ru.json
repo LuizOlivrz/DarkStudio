@@ -233,5 +233,6 @@
   "extensionStatusPaused": "Приостановлено глобально",
   "extensionStatusEnabled": "Активно",
   "extensionStatusDisabled": "Отключено",
-  "extensionsNoActiveRestart": "Нет активных расширений для перезапуска."
+  "extensionsNoActiveRestart": "Нет активных расширений для перезапуска.",
+  "remoteWorkspaceConfirm": "Заменить текущий Explorer репозиторием {repo}?\\n\\nЛокальные файлы будут сохранены. Вы сможете вернуться к локальному рабочему пространству в любое время."
 }
