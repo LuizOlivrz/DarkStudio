@@ -20,7 +20,23 @@ const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 const faviconLight = "Extras/Assets/White Favicon.png";
 const faviconDark = "Extras/Assets/Black Favicon.png";
 export let language = "en-US";
-export const version = "11.12.26"; // Current version / versão atual
+let appVersion = "0.0.0";
+try {
+  const response = await fetch("assets/version.json", { cache: "no-store" });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const metadata = await response.json();
+  if (
+    metadata?.product !== "DarkStudio" ||
+    typeof metadata.version !== "string" ||
+    !/^\\d{2}\\.\\d{2}\\.\\d{2}$/.test(metadata.version)
+  ) {
+    throw new Error("Invalid application version manifest");
+  }
+  appVersion = metadata.version;
+} catch (error) {
+  console.error("DarkStudio: não foi possível carregar assets/version.json.", error);
+}
+export const version = appVersion;
 
 const versionLabel = document.getElementById("app-version");
 if (versionLabel) versionLabel.textContent = `v${version}`;
