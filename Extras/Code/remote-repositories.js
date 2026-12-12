@@ -197,6 +197,7 @@ if (root) {
   function setActiveExplorer(active) {
     state.active = active;
     window.darkStudioRemoteWorkspaceActive = active;
+    if (active && state.localExplorerHidden === null) state.localExplorerHidden = localExplorer?.hidden ?? false;
     if (localExplorer) localExplorer.hidden = active;
     if (remoteExplorer) remoteExplorer.hidden = !active;
     const editorTabs = document.getElementById("editor-tabs");
@@ -206,7 +207,6 @@ if (root) {
     if (active) {
       if (state.desktopTreeHidden === null) state.desktopTreeHidden = desktopTree?.hidden ?? true;
       if (state.graphButtonHidden === null) state.graphButtonHidden = graphButton?.hidden ?? false;
-      if (state.localExplorerHidden === null) state.localExplorerHidden = localExplorer?.hidden ?? false;
       if (desktopTree) desktopTree.hidden = true;
       if (graphButton) graphButton.hidden = true;
       window.darkStudioRefreshWorkspaceExplorer?.();
