@@ -460,6 +460,7 @@ async function hasBinaryContent(file) {
     const editorContent = window.editor?.getValue?.();
     remoteWorkspacePreviousSession = {
       folderPath: currentWorkspaceFolderPath,
+      hasWorkspaceFolder: Boolean(currentWorkspaceFolder),
       folderContent: currentWorkspaceFileContent,
       externalFile: currentExternalFile ? { ...currentExternalFile } : null,
       editorContent: typeof editorContent === "string" ? editorContent : null,
@@ -484,9 +485,9 @@ async function hasBinaryContent(file) {
     currentWorkspaceFileContent = previous.folderContent;
     currentExternalFile = previous.externalFile;
     try {
-      if (currentWorkspaceFolderPath) {
+      if (previous.hasWorkspaceFolder || currentWorkspaceFolderPath) {
         localStorage.setItem(EDITOR_SESSION_MODE_KEY, "workspace-folder");
-        localStorage.setItem(WORKSPACE_FOLDER_FILE_KEY, currentWorkspaceFolderPath);
+        if (currentWorkspaceFolderPath) localStorage.setItem(WORKSPACE_FOLDER_FILE_KEY, currentWorkspaceFolderPath);
       } else if (currentExternalFile) {
         localStorage.setItem(EDITOR_SESSION_MODE_KEY, "external-file");
         localStorage.setItem("darkstudio-last-open-file-info", JSON.stringify(currentExternalFile));
