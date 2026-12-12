@@ -28,7 +28,7 @@ try {
   if (
     metadata?.product !== "DarkStudio" ||
     typeof metadata.version !== "string" ||
-    !/^\\d{2}\\.\\d{2}\\.\\d{2}$/.test(metadata.version)
+    !/^\d{2}\.\d{2}\.\d{2}$/.test(metadata.version)
   ) {
     throw new Error("Invalid application version manifest");
   }
