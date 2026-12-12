@@ -352,6 +352,7 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 
 | Data e hora | Modelo | Resumo | Referência |
 | --- | --- | --- | --- |
+| 2026/12/12 09:18 -03:00 | GPT [6 - GPT-6] | Moveu os controles de repositórios remotos para Options, adicionou launcher com ícone temporário e corrigiu a inicialização do módulo remoto. | Branch `melhoria/centralizar-versao-assets`; PR #70 |
 | 2026/12/12 06:33 -03:00 | GPT [6 - GPT-6] | Corrigiu navegação mobile da Estação de Arquivos, rótulos da barra, abas e montagem do NightCoder. | Branch `melhoria/centralizar-versao-assets` |
 | 2026/12/11 23:40 -03:00 | GPT [6 - GPT-6] | Aprimorou o manual operacional de agentes, incluindo autonomia, plataformas, segurança, NightCoder, extensões, Git e validação. | Branch `melhoria/centralizar-versao-assets`; commit nesta branch |
 | 2026/12/11 23:00 -03:00 | ChatGPT [6 - GPT-6] | Iniciou a extensão universal de repositórios remotos com OAuth seguro, navegação de arquivos e commits GitHub via backend Netlify. | Branch `melhoria/centralizar-versao-assets`; PR #70 |
