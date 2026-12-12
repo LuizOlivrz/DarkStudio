@@ -719,10 +719,9 @@ function rememberActiveWorkspaceFile(node) {
 
 function restoreActiveWorkspaceFile() {
   try {
-    if (
-      localStorage.getItem("darkstudio-editor-session-mode") === "external-file"
-    )
-      return false;
+    if (["external-file", "workspace-folder"].includes(
+      localStorage.getItem("darkstudio-editor-session-mode")
+    )) return false;
   } catch {}
   let savedId = "";
   try {
@@ -4825,6 +4824,12 @@ function installWorkspaceAutosave() {
 window.addEventListener("darkstudio:external-file-opened", () => {
   // O conteúdo do Workspace já foi salvo pelo autosave; não associe o arquivo
   // físico aberto à entrada virtual anterior.
+  syncCurrentEditorToMap();
+  currentEditingNode = null;
+  window.darkStudioWorkspaceCurrentFile = null;
+});
+
+window.addEventListener("darkstudio:remote-workspace-opened", () => {
   syncCurrentEditorToMap();
   currentEditingNode = null;
   window.darkStudioWorkspaceCurrentFile = null;
