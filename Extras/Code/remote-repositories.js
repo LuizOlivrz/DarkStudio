@@ -510,6 +510,7 @@ if (root) {
   for (const element of [status, pathLabel, diffView, $("#remote-commit-row"), returnLocalButton]) {
     if (element) remoteExplorer?.appendChild(element);
   }
+  $("#remote-workspace")?.remove();
   window.addEventListener("darkstudio:editor-ready", bindEditor);
   bindEditor();
   syncControls();
