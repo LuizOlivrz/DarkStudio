@@ -15,6 +15,8 @@ if (root) {
     authenticated: false,
     active: false,
     loadingEditor: false,
+    desktopTreeHidden: null,
+    graphButtonHidden: null,
   };
 
   const $ = (selector) => root.querySelector(selector);
@@ -197,14 +199,24 @@ if (root) {
     if (localExplorer) localExplorer.hidden = active;
     if (remoteExplorer) remoteExplorer.hidden = !active;
     const editorTabs = document.getElementById("editor-tabs");
+    const desktopTree = document.getElementById("desktop-folder-tree");
+    const graphButton = document.getElementById("explorer-graph-button");
     if (editorTabs) editorTabs.hidden = active;
     if (active) {
+      if (state.desktopTreeHidden === null) state.desktopTreeHidden = desktopTree?.hidden ?? true;
+      if (state.graphButtonHidden === null) state.graphButtonHidden = graphButton?.hidden ?? false;
+      if (desktopTree) desktopTree.hidden = true;
+      if (graphButton) graphButton.hidden = true;
       window.darkStudioRefreshWorkspaceExplorer?.();
-      window.dispatchEvent(new CustomEvent("darkstudio:external-file-opened", {
+      window.dispatchEvent(new CustomEvent("darkstudio:remote-workspace-opened", {
         detail: { remoteRepository: state.repo, branch: state.branch },
       }));
       window.darkStudioShowWorkspaceEditor?.();
     } else {
+      if (desktopTree && state.desktopTreeHidden !== null) desktopTree.hidden = state.desktopTreeHidden;
+      if (graphButton && state.graphButtonHidden !== null) graphButton.hidden = state.graphButtonHidden;
+      state.desktopTreeHidden = null;
+      state.graphButtonHidden = null;
       window.darkStudioRefreshWorkspaceExplorer?.();
     }
     syncControls();
@@ -255,6 +267,7 @@ if (root) {
     } catch {}
     window.darkStudioShowWorkspaceEditor?.();
     window.editor?.setValue("");
+    window.dispatchEvent(new Event("darkstudio:remote-workspace-closed"));
     window.darkStudioRestoreActiveWorkspaceFile?.();
     message("Workspace local restaurado. As alterações remotas pendentes foram preservadas.", "success");
   }
