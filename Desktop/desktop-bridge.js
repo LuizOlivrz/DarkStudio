@@ -41,6 +41,7 @@ async function hasBinaryContent(file) {
       let webFileName = "";
       let webDraftTimer = null;
       let webEditorListenerInstalled = false;
+      let remoteWorkspacePreviousFile = null;
 
       const openWebFileDB = () => new Promise((resolve, reject) => {
         const request = indexedDB.open(WEB_FILE_DB, 1);
@@ -203,6 +204,36 @@ async function hasBinaryContent(file) {
         webFileName = "";
         try { localStorage.setItem(WEB_MODE_KEY, "workspace"); } catch {}
       });
+      window.addEventListener("darkstudio:remote-workspace-opened", () => {
+        if (webFileHandle && typeof window.editor?.getValue === "function") {
+          remoteWorkspacePreviousFile = {
+            handle: webFileHandle,
+            name: webFileName,
+            content: window.editor.getValue(),
+          };
+          void writeWebFileSession({ handle: webFileHandle, fileName: webFileName, content: remoteWorkspacePreviousFile.content, savedAt: Date.now() });
+        } else {
+          remoteWorkspacePreviousFile = null;
+        }
+        webFileHandle = null;
+        webFileName = "";
+        try { localStorage.setItem(WEB_MODE_KEY, "workspace"); } catch {}
+      });
+      window.addEventListener("darkstudio:remote-workspace-closed", () => {
+        const previous = remoteWorkspacePreviousFile;
+        remoteWorkspacePreviousFile = null;
+        if (previous) {
+          webFileHandle = previous.handle;
+          webFileName = previous.name;
+          try { localStorage.setItem(WEB_MODE_KEY, "external-file"); } catch {}
+          if (window.editor?.setValue) {
+            window.editor.setValue(previous.content);
+            window.darkStudioRefreshEditorUI?.();
+          }
+        } else {
+          try { localStorage.setItem(WEB_MODE_KEY, "workspace"); } catch {}
+        }
+      });
       if (window.editor?.setValue) initializeWebEditorFeatures();
       else window.addEventListener("darkstudio:editor-ready", initializeWebEditorFeatures, { once: true });
     }
@@ -217,6 +248,7 @@ async function hasBinaryContent(file) {
   let currentWorkspaceFolderPath = "";
   let currentWorkspaceFileContent = null;
   let currentWorkspaceFolder = null;
+  let remoteWorkspacePreviousSession = null;
   const expandedWorkspaceFolders = new Map();
   let draftPersistTimer = null;
   let workspaceFolderSaveTimer = null;
@@ -239,13 +271,13 @@ async function hasBinaryContent(file) {
     if (!tree) return;
     currentWorkspaceFolder = folder;
     const scrollTop = tree.scrollTop;
-    tree.hidden = false;
+    tree.hidden = window.darkStudioRemoteWorkspaceActive === true;
     tree.replaceChildren();
     const includeGhostFiles = document.getElementById("show-ghost-files-checkbox")?.checked ?? localStorage.getItem(SHOW_GHOST_FILES_KEY) === "1";
     const workspaceFiles = document.getElementById("explorer-files");
     const graphButton = document.getElementById("explorer-graph-button");
-    if (workspaceFiles) workspaceFiles.hidden = !includeGhostFiles;
-    if (graphButton) graphButton.hidden = !includeGhostFiles;
+    if (workspaceFiles) workspaceFiles.hidden = !includeGhostFiles || window.darkStudioRemoteWorkspaceActive === true;
+    if (graphButton) graphButton.hidden = !includeGhostFiles || window.darkStudioRemoteWorkspaceActive === true;
     const root = document.createElement("button");
     root.type = "button";
     root.setAttribute("role", "treeitem");
@@ -422,6 +454,49 @@ async function hasBinaryContent(file) {
     if (!event.detail?.workspaceFolderPath) {
       currentWorkspaceFolderPath = "";
       currentWorkspaceFileContent = null;
+    }
+  });
+  window.addEventListener("darkstudio:remote-workspace-opened", () => {
+    const editorContent = window.editor?.getValue?.();
+    remoteWorkspacePreviousSession = {
+      folderPath: currentWorkspaceFolderPath,
+      folderContent: currentWorkspaceFileContent,
+      externalFile: currentExternalFile ? { ...currentExternalFile } : null,
+      editorContent: typeof editorContent === "string" ? editorContent : null,
+    };
+    if (currentWorkspaceFolderPath && typeof editorContent === "string") {
+      void window.darkStudioDesktop.writeWorkspaceFile({ path: currentWorkspaceFolderPath, content: editorContent });
+    }
+    if (currentExternalFile && typeof editorContent === "string") {
+      try { localStorage.setItem(EXTERNAL_FILE_DRAFT_KEY, JSON.stringify({ filePath: currentExternalFile.filePath, content: editorContent, savedAt: Date.now() })); } catch {}
+    }
+    clearTimeout(workspaceFolderSaveTimer);
+    currentWorkspaceFolderPath = "";
+    currentWorkspaceFileContent = null;
+    currentExternalFile = null;
+    try { localStorage.setItem(EDITOR_SESSION_MODE_KEY, "workspace"); } catch {}
+  });
+  window.addEventListener("darkstudio:remote-workspace-closed", () => {
+    const previous = remoteWorkspacePreviousSession;
+    remoteWorkspacePreviousSession = null;
+    if (!previous) return;
+    currentWorkspaceFolderPath = previous.folderPath || "";
+    currentWorkspaceFileContent = previous.folderContent;
+    currentExternalFile = previous.externalFile;
+    try {
+      if (currentWorkspaceFolderPath) {
+        localStorage.setItem(EDITOR_SESSION_MODE_KEY, "workspace-folder");
+        localStorage.setItem(WORKSPACE_FOLDER_FILE_KEY, currentWorkspaceFolderPath);
+      } else if (currentExternalFile) {
+        localStorage.setItem(EDITOR_SESSION_MODE_KEY, "external-file");
+        localStorage.setItem("darkstudio-last-open-file-info", JSON.stringify(currentExternalFile));
+      } else {
+        localStorage.setItem(EDITOR_SESSION_MODE_KEY, "workspace");
+      }
+    } catch {}
+    if (typeof previous.editorContent === "string" && window.editor?.setValue) {
+      window.editor.setValue(previous.editorContent);
+      window.darkStudioRefreshEditorUI?.();
     }
   });
   document.addEventListener("keydown", (event) => {
