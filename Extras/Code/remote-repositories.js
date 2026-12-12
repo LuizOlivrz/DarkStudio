@@ -85,7 +85,7 @@ if (root) {
   }
   async function loadDirectory(path = "") {
     if (!state.repo) return;
-    if (hasDirtyFiles() && !confirm("Descartar as alterações não enviadas?")) return;
+    if (hasDirtyFiles() && !await window.darkStudioNotify.confirm("Descartar as alterações não enviadas?")) return;
     await runBusy("Carregando arquivos…", async () => {
       try {
         const data = await api(query({ action: "contents", repo: state.repo, path, ref: state.branch }));
@@ -98,7 +98,7 @@ if (root) {
   }
   async function loadFile(path, options = {}) {
     const force = options.force === true;
-    if (state.dirty && !force && !confirm("Descartar as alterações não enviadas?")) return;
+    if (state.dirty && !force && !await window.darkStudioNotify.confirm("Descartar as alterações não enviadas?")) return;
     await runBusy("Abrindo arquivo…", async () => {
       try {
         const data = await api(query({ action: "contents", repo: state.repo, path, ref: state.branch }));
@@ -137,7 +137,7 @@ if (root) {
     }
   }
   async function selectRepo(name) {
-    if (hasDirtyFiles() && !confirm("Descartar as alterações não enviadas?")) { repoSelect.value = state.repo || ""; return; }
+    if (hasDirtyFiles() && !await window.darkStudioNotify.confirm("Descartar as alterações não enviadas?")) { repoSelect.value = state.repo || ""; return; }
     clearWorkspace();
     state.repo = name;
     if (!name) { syncControls(); return; }
@@ -160,7 +160,7 @@ if (root) {
     if (state.busy || !state.file || !state.dirty || !state.repo || !state.branch) return;
     const messageText = commitMessage.value.trim();
     if (!messageText) return message("Informe uma mensagem para o commit.", "error");
-    if (!confirm(`Enviar as alterações de "${state.file.path}" para ${state.repo} (${state.branch})?`)) return;
+    if (!await window.darkStudioNotify.confirm(`Enviar as alterações de "${state.file.path}" para ${state.repo} (${state.branch})?`)) return;
     await runBusy("Criando commit e enviando para o GitHub…", async () => {
       try {
         const data = await api(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
@@ -206,7 +206,7 @@ if (root) {
   repoSelect.addEventListener("change", () => { if (!state.busy) void selectRepo(repoSelect.value); });
   branchSelect.addEventListener("change", async () => {
     if (state.busy) return;
-    if (hasDirtyFiles() && !confirm("Descartar as alterações não enviadas e trocar de branch?")) {
+    if (hasDirtyFiles() && !await window.darkStudioNotify.confirm("Descartar as alterações não enviadas e trocar de branch?")) {
       branchSelect.value = state.branch; return;
     }
     state.branch = branchSelect.value; state.file = null; state.original = ""; state.dirty = false;
@@ -221,7 +221,7 @@ if (root) {
   pullButton.addEventListener("click", () => {
     if (state.busy || !state.repo || !state.file) return;
     const path = state.file.path;
-    if (state.dirty && !confirm("Descartar as alterações não enviadas e recarregar o arquivo do GitHub?")) return;
+    if (state.dirty && !await window.darkStudioNotify.confirm("Descartar as alterações não enviadas e recarregar o arquivo do GitHub?")) return;
     void loadFile(path, { force: true });
   });
   syncControls();
