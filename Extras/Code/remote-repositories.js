@@ -29,10 +29,12 @@ if (root) {
   function query(params) {
     return `${API}?${new URLSearchParams(params)}`;
   }
-  function hasDirtyFiles() { return [...state.files.values()].some((file) => file.content !== file.original) || state.dirty; }\n  function clearWorkspace() {
+  function hasDirtyFiles() { return state.dirty; }
+  function clearWorkspace() {
     state.repo = null; state.branch = ""; state.path = ""; state.file = null; state.original = ""; state.dirty = false;
     tree.replaceChildren(); editor.value = ""; editor.disabled = true; commitButton.disabled = true; diffView.textContent = "Abra um arquivo para comparar alterações.";
-    pathLabel.textContent = "Nenhum arquivo aberto";\n    $("#remote-pull").disabled = true;
+    pathLabel.textContent = "Nenhum arquivo aberto";
+    $("#remote-pull").disabled = true;
   }
   function renderRepos() {
     repoSelect.replaceChildren(new Option("Selecione um repositório", ""));
