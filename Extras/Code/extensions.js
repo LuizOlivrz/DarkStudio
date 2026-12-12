@@ -542,6 +542,8 @@ function renderExtensions() {
   emptyState.hidden = records.size > 0;
   const panic = localStorage.getItem(PANIC_KEY) === "1";
   const restartAllButton = document.getElementById("extensions-restart-all-button");
+  const panicButton = document.getElementById("extensions-panic-button");
+  if (panicButton) panicButton.textContent = panic ? t("extensionsReenableAll") : t("extensionsDisableAll");
   const enabledCount = [...records.values()].filter((extension) => extension.enabled && !extension.manifest.broken).length;
   if (restartAllButton) restartAllButton.disabled = panic || enabledCount === 0;
 
@@ -603,6 +605,7 @@ function renderExtensions() {
         extension.card.author.append(authorLink, document.createTextNode(` · ${email}`));
       } else extension.card.author.textContent = extension.manifest.author;
     }
+    extension.card.restart.textContent = t("extensionRestart");
     extension.card.toggle.selected = extension.enabled;
     extension.card.toggle.disabled = Boolean(extension.manifest.broken) || panic;
     extension.card.toggle.setAttribute("aria-label", `${t(extension.enabled ? "extensionDisable" : "extensionEnable")} extensão ${extension.manifest.name}`);
