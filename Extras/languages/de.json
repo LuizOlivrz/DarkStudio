@@ -225,5 +225,5 @@
   "runDebugCurrentFile": "Ausführen/Debuggen (Aktuelle Datei)",
   "debuggerUnsupportedLanguage": "Für diese Sprache gibt es noch keinen Debugger",
   "debuggerToggleTitle": "Aktuelle Datei ein- oder ausklappen",
-  "remoteWorkspaceConfirm": "Den aktuellen Explorer durch das Repository {repo} ersetzen?\\n\\nIhre lokalen Dateien bleiben erhalten. Sie können jederzeit zum lokalen Workspace zurückkehren."
+  "remoteWorkspaceConfirm": "Den aktuellen Explorer durch das Repository {repo} ersetzen?\n\nIhre lokalen Dateien bleiben erhalten. Sie können jederzeit zum lokalen Workspace zurückkehren."
 }
