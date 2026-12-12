@@ -5523,3 +5523,7 @@ html:not(.desktop-app) #system-now-playing-option {
   .ds-extension-card { grid-template-columns: minmax(0, 1fr); }
   .ds-extension-controls { justify-content: space-between; }
 }
+
+
+/* Os rótulos textuais da barra são exibidos apenas no layout mobile. */
+.workspace-launcher-label { display: none; }
