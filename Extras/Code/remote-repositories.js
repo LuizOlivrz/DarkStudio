@@ -196,6 +196,8 @@ if (root) {
     window.darkStudioRemoteWorkspaceActive = active;
     if (localExplorer) localExplorer.hidden = active;
     if (remoteExplorer) remoteExplorer.hidden = !active;
+    const editorTabs = document.getElementById("editor-tabs");
+    if (editorTabs) editorTabs.hidden = active;
     if (active) {
       window.darkStudioRefreshWorkspaceExplorer?.();
       window.dispatchEvent(new CustomEvent("darkstudio:external-file-opened", {
@@ -274,7 +276,6 @@ if (root) {
   }
 
   async function loadFile(path, options = {}) {
-    const force = options.force === true;
     if (!state.repo || !state.branch) return;
     if (state.dirty && !discardPendingChanges()) return;
     await runBusy("Abrindo arquivo no editor…", async () => {
