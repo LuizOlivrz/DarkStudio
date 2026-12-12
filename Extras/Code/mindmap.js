@@ -739,6 +739,7 @@ function restoreActiveWorkspaceFile() {
   openNodeInEditor(node);
   return true;
 }
+window.darkStudioRestoreActiveWorkspaceFile = restoreActiveWorkspaceFile;
 
 function getNodeElement(id) {
   return (
@@ -2557,6 +2558,15 @@ function renderNodes() {
 function refreshExplorerList() {
   const list = document.getElementById("explorer-files");
   if (!list) return;
+  if (window.darkStudioRemoteWorkspaceActive) {
+    list.hidden = true;
+    const editorInput = document.getElementById("Editor-Input");
+    const emptyState = document.getElementById("workspace-empty-state");
+    if (editorInput) editorInput.hidden = false;
+    if (emptyState) emptyState.hidden = true;
+    return;
+  }
+  list.hidden = false;
   list.replaceChildren();
 
   // Pastas não contam como arquivos para o estado vazio do editor.
@@ -2701,6 +2711,7 @@ function refreshExplorerList() {
 
   renderBranch(null, list);
 }
+window.darkStudioRefreshWorkspaceExplorer = refreshExplorerList;
 
 // ============================================================
 // PASTAS ANINHADAS
