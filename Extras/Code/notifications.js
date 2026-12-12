@@ -7,8 +7,10 @@
   let messageElement = null;
   let actionsElement = null;
 
-  const translate = (key, fallback) =>
-    window.darkStudioTranslate?.(key) || fallback;
+  const translate = (key, fallback) => {
+    const value = window.darkStudioTranslate?.(key);
+    return !value || value === key ? fallback : value;
+  };
 
   function ensurePanel() {
     if (panel?.isConnected) return panel;
