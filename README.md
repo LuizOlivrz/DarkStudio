@@ -36,11 +36,16 @@ Entre as linguagens reconhecidas estão HTML, JavaScript, Python, Java, C, C++, 
 
 - Carregamento de arquivos locais compatíveis.
 - Download do código com extensão apropriada.
+- Integração com repositórios GitHub: navegação por arquivos e branches, abertura no Monaco Editor e envio de commits.
 - Limpeza do conteúdo do editor.
 - Execução de HTML e JavaScript em um ambiente isolado.
 - Visualização de projetos HTML em um `iframe`.
 
 O suporte à execução varia conforme a linguagem: o reconhecimento e o realce de sintaxe não significam que todas as linguagens possam ser compiladas ou executadas pelo DarkStudio.
+
+### Workspace com repositórios remotos
+
+Na área de Repositórios remotos, conecte sua conta GitHub e selecione um repositório e uma branch. Ao confirmar, o Explorer passa a exibir os arquivos remotos, que são abertos no Monaco Editor. As alterações podem ser enviadas em commits pelo painel do Explorer ou com `Ctrl+S`. O workspace local não é apagado e pode ser restaurado pelo controle **Voltar ao workspace local**.
 
 ### NightCoder — assistente de IA
 
