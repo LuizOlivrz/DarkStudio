@@ -20,13 +20,26 @@ protocol.registerSchemesAsPrivileged([{
 
 // Public update manifest; the desktop client never accesses the private source repository.
 const UPDATE_MANIFEST_URLS = [
-  "https://raw.githubusercontent.com/LuizOlivrz/DarkStudio/main/Extras/Publico/version.json",
-  "https://cdn.jsdelivr.net/gh/LuizOlivrz/DarkStudio@main/Extras/Publico/version.json",
+  "https://raw.githubusercontent.com/LuizOlivrz/DarkStudio/main/assets/version.json",
+  "https://cdn.jsdelivr.net/gh/LuizOlivrz/DarkStudio@main/assets/version.json",
 ];
 const UPDATE_ROOT = () => path.join(app.getPath("userData"), "official-updates");
 const ACTIVE_VERSION_FILE = () => path.join(UPDATE_ROOT(), "active.json");
 const PROJECT_ROOT = path.resolve(__dirname, "..");
-const VERSION_PATTERN = /export\s+const\s+version\s*=\s*["']([^"']+)["']/;
+const VERSION_MANIFEST_PATH = path.join(PROJECT_ROOT, "assets", "version.json");
+
+async function readVersionManifest(root = PROJECT_ROOT) {
+  const manifestPath = path.join(root, "assets", "version.json");
+  const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
+  if (
+    manifest?.product !== "DarkStudio" ||
+    typeof manifest.version !== "string" ||
+    parseOfficialVersion(manifest.version) === null
+  ) {
+    throw new Error("Manifesto de versão do DarkStudio inválido.");
+  }
+  return manifest;
+}
 
 const LAST_OPEN_FILE_FILE = () => path.join(app.getPath("userData"), "last-open-file.json");
 
@@ -132,13 +145,12 @@ async function readActiveUpdate() {
     ) return null;
     const indexPath = path.join(UPDATE_ROOT(), data.directory, "index.html");
     const configPath = path.join(UPDATE_ROOT(), data.directory, "Extras", "Code", "config.js");
-    await Promise.all([fs.access(indexPath), fs.access(configPath)]);
+    const manifestPath = path.join(UPDATE_ROOT(), data.directory, "assets", "version.json");
+    await Promise.all([fs.access(indexPath), fs.access(configPath), fs.access(manifestPath)]);
 
     // An MSI upgrade installs a newer bundled version but preserves userData.
     // Do not let an older ZIP overlay shadow the newly installed application.
-    const bundledConfigPath = path.join(PROJECT_ROOT, "Extras", "Code", "config.js");
-    const bundledConfig = await fs.readFile(bundledConfigPath, "utf8");
-    const bundledVersion = bundledConfig.match(VERSION_PATTERN)?.[1];
+    const bundledVersion = (await readVersionManifest(PROJECT_ROOT)).version;
     const activeVersionNumber = parseOfficialVersion(data.version);
     const bundledVersionNumber = parseOfficialVersion(bundledVersion);
     if (
@@ -160,8 +172,7 @@ async function getLocalVersion() {
   const active = await readActiveUpdate();
   if (active) return active.version;
   try {
-    const source = await fs.readFile(path.join(PROJECT_ROOT, "Extras", "Code", "config.js"), "utf8");
-    return source.match(VERSION_PATTERN)?.[1] || "0.0.0";
+    return (await readVersionManifest(PROJECT_ROOT)).version;
   } catch {
     return "0.0.0";
   }
@@ -364,12 +375,12 @@ async function checkForUpdates(options = {}) {
     const sourceRoot = roots.find((entry) => entry.isDirectory() && /^[^/]+$/.test(entry.name));
     if (!sourceRoot) throw new Error("O pacote de atualização não contém uma pasta válida.");
     const officialRoot = path.join(extractedDir, sourceRoot.name);
-    const officialConfigPath = path.join(officialRoot, "Extras", "Code", "config.js");
-    let configSource = await fs.readFile(officialConfigPath, "utf8");
-    const downloadedVersion = configSource.match(VERSION_PATTERN)?.[1];
-    if (!downloadedVersion || downloadedVersion !== officialVersion) {
+    const downloadedVersion = (await readVersionManifest(officialRoot)).version;
+    if (downloadedVersion !== officialVersion) {
       throw new Error("A versão do pacote baixado não corresponde à versão anunciada.");
     }
+    const officialConfigPath = path.join(officialRoot, "Extras", "Code", "config.js");
+    let configSource = await fs.readFile(officialConfigPath, "utf8");
 
     // Keep the desktop-specific origin exception when applying web assets.
     if (!configSource.includes("window.darkStudioDesktop?.isDesktop")) {
@@ -634,6 +645,13 @@ function createWindow() {
 }
 
 app.whenReady().then(async () => {
+  try {
+    process.env.DARKSTUDIO_VERSION = (await readVersionManifest()).version;
+  } catch (error) {
+    process.env.DARKSTUDIO_VERSION = "0.0.0";
+    console.error("DarkStudio: não foi possível carregar assets/version.json.", error);
+  }
+
   await protocol.handle("app", async (request) => {
     const requestUrl = new URL(request.url);
     const requestedPath = decodeURIComponent(requestUrl.pathname || "/index.html");
