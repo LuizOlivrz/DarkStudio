@@ -142,12 +142,15 @@ function setActiveView(view) {
     if (optionsPanel) optionsPanel.hidden = true;
     if (fileView) fileView.hidden = true;
     if (debuggerView) debuggerView.hidden = true;
+    if (remoteView) remoteView.hidden = true;
     fileLauncher?.classList.remove("is-active");
     fileLauncher?.setAttribute("aria-pressed", "false");
     mapLauncher?.classList.remove("is-active");
     mapLauncher?.setAttribute("aria-pressed", "false");
     debuggerLauncher?.classList.remove("is-active");
     debuggerLauncher?.setAttribute("aria-pressed", "false");
+    remoteLauncher?.classList.remove("is-active");
+    remoteLauncher?.setAttribute("aria-pressed", "false");
     clearUnsupportedState();
     syncMobileOptionsSpace();
     return;
