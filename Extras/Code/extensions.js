@@ -587,8 +587,10 @@ function renderExtensions() {
       : demoMetadata.description || extension.manifest.description || "";
     extension.card.status.textContent = extension.manifest.broken
       ? "Pacote com falha · desativado"
-      : extension.enabled ? "Ativa" : "Desativada";
-    extension.card.status.dataset.state = extension.manifest.broken ? "broken" : extension.enabled ? "enabled" : "disabled";
+      : panic && extension.enabled ? "Pausada globalmente"
+        : extension.enabled ? "Ativa" : "Desativada";
+    extension.card.status.dataset.state = extension.manifest.broken ? "broken"
+      : panic && extension.enabled ? "paused" : extension.enabled ? "enabled" : "disabled";
     extension.card.author.replaceChildren();
     if (extension.manifest.author) {
       if (extension.manifest.verified === true) extension.card.author.append(document.createTextNode("✓ "));
