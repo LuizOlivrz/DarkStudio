@@ -6,9 +6,11 @@ const debuggerLauncher = document.getElementById("debugger-launcher");
 const chatLauncher = document.getElementById("nightcoder-launcher");
 const isCompactLayout = window.matchMedia("(max-width: 700px)");
 const mapLauncher = document.getElementById("workspace-map-launcher");
+const remoteLauncher = document.getElementById("remote-repositories-launcher");
 const optionsPanel = document.getElementById("options");
 const fileView = document.getElementById("file-manager-view");
 const debuggerView = document.getElementById("debugger-view");
+const remoteView = document.getElementById("remote-repositories");
 const debuggerSection = document.getElementById("debugger-section");
 const debuggerToggle = document.getElementById("debugger-toggle");
 const debuggerRunButton = document.getElementById("debugger-run-button");
@@ -153,11 +155,13 @@ function setActiveView(view) {
 
   const showMap = view === "map";
   const showDebugger = view === "debugger";
+  const showRemote = view === "remote";
 
   // Extensões controla a própria área de conteúdo; não aciona o recolhimento de Options.
   if (optionsPanel) optionsPanel.hidden = false;
   if (fileView) fileView.hidden = view !== "files";
   if (debuggerView) debuggerView.hidden = !showDebugger;
+  if (remoteView) remoteView.hidden = !showRemote;
 
   fileLauncher?.classList.toggle("is-active", view === "files");
   fileLauncher?.setAttribute("aria-pressed", String(view === "files"));
@@ -165,6 +169,8 @@ function setActiveView(view) {
   mapLauncher?.setAttribute("aria-pressed", String(showMap));
   debuggerLauncher?.classList.toggle("is-active", showDebugger);
   debuggerLauncher?.setAttribute("aria-pressed", String(showDebugger));
+  remoteLauncher?.classList.toggle("is-active", showRemote);
+  remoteLauncher?.setAttribute("aria-pressed", String(showRemote));
 
   if (showMap) {
     // O host e os runtimes das extensões só são carregados quando a tela é solicitada.
@@ -183,8 +189,8 @@ function setActiveView(view) {
   }
 
   activeView = view;
-  persistActiveWorkbenchView(showMap ? "extensions" : showDebugger ? "debugger" : "files");
-  if (!showMap && !window.darkStudioSettingsTransition &&
+  persistActiveWorkbenchView(showMap ? "extensions" : showDebugger ? "debugger" : showRemote ? "remote" : "files");
+  if (!showMap && !showRemote && !window.darkStudioSettingsTransition &&
       !container?.classList.contains("settings-active") &&
       !container?.classList.contains("extensions-active")) {
     window.dispatchEvent(new Event("darkstudio:editor-requested"));
@@ -226,6 +232,14 @@ mapLauncher?.addEventListener("click", () => {
   container?.classList.remove("mobile-options-open");
   syncMobileOptionsSpace();
 });
+remoteLauncher?.addEventListener("click", () => {
+  const wasActive = activeView === "remote";
+  setActiveView("remote");
+  if (isCompactLayout.matches) {
+    container?.classList.toggle("mobile-options-open", !wasActive);
+  }
+  syncMobileOptionsSpace();
+});
 debuggerLauncher?.addEventListener("click", () => {
   const wasActive = activeView === "debugger";
   setActiveView("debugger");
@@ -262,7 +276,7 @@ container?.addEventListener("pointerdown", (event) => {
   if (!isCompactLayout.matches || !container.classList.contains("mobile-options-open")) return;
   const target = event.target;
   if (!(target instanceof Element)) return;
-  if (optionsPanel?.contains(target) || fileLauncher?.contains(target) || debuggerLauncher?.contains(target)) return;
+  if (optionsPanel?.contains(target) || fileLauncher?.contains(target) || debuggerLauncher?.contains(target) || remoteLauncher?.contains(target)) return;
   container.classList.remove("mobile-options-open");
   syncMobileOptionsSpace();
 });
@@ -328,7 +342,7 @@ window.darkStudioSetActiveView = setActiveView;
 let startupView = "files";
 try {
   const savedView = localStorage.getItem(ACTIVE_WORKBENCH_VIEW_KEY);
-  if (["files", "debugger", "extensions", "settings"].includes(savedView)) startupView = savedView;
+  if (["files", "debugger", "extensions", "settings", "remote"].includes(savedView)) startupView = savedView;
 } catch {}
 if (startupView === "settings") activeView = null;
 else setActiveView(startupView === "extensions" ? "map" : startupView);
