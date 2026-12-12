@@ -535,6 +535,12 @@ if (root) {
     void loadFile(state.file.path);
   });
 
+  window.addEventListener("beforeunload", (event) => {
+    if (!state.active || !state.dirty) return;
+    event.preventDefault();
+    event.returnValue = "";
+  });
+
   document.addEventListener("keydown", (event) => {
     if (!state.active || !state.file || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "s") return;
     event.preventDefault();
