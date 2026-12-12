@@ -64,6 +64,18 @@ if (!blockWeb) {
   const debuggerLauncher = document.getElementById("debugger-launcher");
   const WebsiteContainer = document.getElementById("Website-Container");
   const inlineChat = document.getElementById("inline-chat");
+  const chatMountQuery = window.matchMedia("(max-width: 700px)");
+
+  // Desktop: chat como painel irmão. Mobile: chat dentro do main-content.
+  function syncNightCoderMount() {
+    if (!chat) return;
+    const mount = chatMountQuery.matches ? editor : WebsiteContainer;
+    if (mount && chat.parentElement !== mount) mount.appendChild(chat);
+    chat.classList.toggle("mobile-mounted", chatMountQuery.matches);
+  }
+
+  syncNightCoderMount();
+  chatMountQuery.addEventListener?.("change", syncNightCoderMount);
 
   function syncNightCoderLauncher(isOpen) {
     const launcher = document.getElementById("nightcoder-launcher");
