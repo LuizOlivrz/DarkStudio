@@ -224,5 +224,8 @@
   "currentFile": "当前文件",
   "runDebugCurrentFile": "运行/调试（当前文件）",
   "debuggerUnsupportedLanguage": "此语言暂不支持调试器",
-  "debuggerToggleTitle": "展开或折叠当前文件"
+  "debuggerToggleTitle": "展开或折叠当前文件",
+  "notificationConfirm": "确认",
+  "notificationCancel": "取消",
+  "notificationDismiss": "知道了"
 }
