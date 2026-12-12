@@ -224,5 +224,14 @@
   "debuggerUnsupportedLanguage": "Для этого языка пока нет отладчика",
   "debuggerToggleTitle": "Развернуть или свернуть текущий файл",
   "backgroundSettings": "Фон",
-  "settingsDescription": "Настройте внешний вид, поведение и инструменты DarkStudio."
+  "settingsDescription": "Настройте внешний вид, поведение и инструменты DarkStudio.",
+  "extensionRestart": "Перезапустить",
+  "extensionsRestartAll": "Перезапустить все",
+  "extensionsDisableAll": "Отключить все расширения",
+  "extensionsReenableAll": "Повторно включить активные расширения",
+  "extensionStatusBroken": "Ошибка пакета · отключено",
+  "extensionStatusPaused": "Приостановлено глобально",
+  "extensionStatusEnabled": "Активно",
+  "extensionStatusDisabled": "Отключено",
+  "extensionsNoActiveRestart": "Нет активных расширений для перезапуска."
 }
