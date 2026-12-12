@@ -224,5 +224,6 @@
   "currentFile": "当前文件",
   "runDebugCurrentFile": "运行/调试（当前文件）",
   "debuggerUnsupportedLanguage": "此语言暂不支持调试器",
-  "debuggerToggleTitle": "展开或折叠当前文件"
+  "debuggerToggleTitle": "展开或折叠当前文件",
+  "remoteWorkspaceConfirm": "要用仓库 {repo} 替换当前 Explorer 吗？\\n\\n本地文件会保留，你可以随时切回本地工作区。"
 }
