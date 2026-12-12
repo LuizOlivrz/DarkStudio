@@ -3,14 +3,16 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const packagePath = path.join(root, "package.json");
-const configPath = path.join(root, "Extras", "Code", "config.js");
+const versionPath = path.join(root, "assets", "version.json");
 
-const packageJson = JSON.parse(fs.readFileSync(packagePath, "utf8"));
-const configSource = fs.readFileSync(configPath, "utf8");
-const match = configSource.match(/export\s+const\s+version\s*=\s*["'](\d{2})\.(\d{2})\.(\d{2})["']/);
+const manifest = JSON.parse(fs.readFileSync(versionPath, "utf8"));
+if (manifest.product !== "DarkStudio" || typeof manifest.version !== "string") {
+  throw new Error("assets/version.json não contém os metadados válidos do DarkStudio.");
+}
 
+const match = manifest.version.match(/^(\\d{2})\\.(\\d{2})\\.(\\d{2})$/);
 if (!match) {
-  throw new Error("Não foi possível identificar a versão DD.MM.YY em Extras/Code/config.js.");
+  throw new Error("A versão em assets/version.json deve usar o formato DD.MM.YY.");
 }
 
 const [, dayText, monthText, yearText] = match;
@@ -24,13 +26,13 @@ if (
   date.getUTCMonth() !== month - 1 ||
   date.getUTCDate() !== day
 ) {
-  throw new Error("A versão em Extras/Code/config.js contém uma data inválida.");
+  throw new Error("assets/version.json contém uma data inválida.");
 }
 
-// MSI uses a numeric three-part product version. YY.MM.DD preserves chronological
-// upgrade ordering while the application keeps displaying DD.MM.YY.
+// Electron Builder requires a numeric three-part version; derive it from the manifest.
+const packageJson = JSON.parse(fs.readFileSync(packagePath, "utf8"));
 packageJson.version = yearText + "." + monthText + "." + dayText;
-fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + "\n", "utf8");
+fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + "\\n", "utf8");
 
 console.log("Versão do instalador sincronizada: " + packageJson.version +
-  " (versão do app: " + dayText + "." + monthText + "." + yearText + ").");
+  " (versão do app: " + manifest.version + ").");
