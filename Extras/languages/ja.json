@@ -224,5 +224,6 @@
   "currentFile": "現在のファイル",
   "runDebugCurrentFile": "実行/デバッグ（現在のファイル）",
   "debuggerUnsupportedLanguage": "この言語のデバッガーはまだありません",
-  "debuggerToggleTitle": "現在のファイルを展開または折りたたむ"
+  "debuggerToggleTitle": "現在のファイルを展開または折りたたむ",
+  "remoteWorkspaceConfirm": "現在の Explorer をリポジトリ {repo} に置き換えますか？\\n\\nローカルファイルは保持され、いつでもローカルのワークスペースに戻せます。"
 }
