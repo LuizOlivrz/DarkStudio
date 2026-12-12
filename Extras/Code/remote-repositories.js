@@ -70,6 +70,21 @@ if (root) {
     });
   }
 
+  function discardPendingChanges() {
+    if (!state.dirty) return true;
+    if (!window.confirm("Descartar as alterações remotas não enviadas?")) return false;
+    if (state.active && window.editor?.setValue) {
+      state.loadingEditor = true;
+      window.editor.setValue(state.original);
+      state.loadingEditor = false;
+    }
+    if (state.file) state.file.content = state.original;
+    state.dirty = false;
+    updateDiff();
+    syncControls();
+    return true;
+  }
+
   function updateDiff() {
     if (!state.file || !state.active) {
       diffView.textContent = "Abra um arquivo remoto para comparar alterações.";
@@ -214,7 +229,12 @@ if (root) {
     const launcher = document.getElementById("remote-repositories-launcher");
     if (launcher?.getAttribute("aria-pressed") === "true") launcher.click();
     await ensureEditor();
-    if (!state.file) {
+    if (state.file && state.dirty) {
+      state.loadingEditor = true;
+      window.editor?.setValue(state.file.content || "");
+      state.loadingEditor = false;
+      updateDiff();
+    } else if (!state.file) {
       window.editor?.setValue("");
       document.getElementById("workspace-empty-state")?.setAttribute("hidden", "");
       const editorInput = document.getElementById("Editor-Input");
@@ -226,6 +246,7 @@ if (root) {
 
   function returnToLocalWorkspace() {
     if (state.dirty && !window.confirm("Há alterações remotas não enviadas. Voltar ao workspace local e mantê-las pendentes?")) return;
+    if (state.active && state.file) state.file.content = editorValue();
     setActiveExplorer(false);
     try {
       localStorage.setItem("darkstudio-editor-session-mode", "workspace");
@@ -238,7 +259,7 @@ if (root) {
 
   async function loadDirectory(path = "") {
     if (!state.repo) return;
-    if (state.dirty && !window.confirm("Descartar as alterações remotas não enviadas?")) return;
+    if (!discardPendingChanges()) return;
     await runBusy("Carregando arquivos…", async () => {
       try {
         const data = await api(query({ action: "contents", repo: state.repo, path, ref: state.branch }));
@@ -255,7 +276,7 @@ if (root) {
   async function loadFile(path, options = {}) {
     const force = options.force === true;
     if (!state.repo || !state.branch) return;
-    if (state.dirty && !force && !window.confirm("Descartar as alterações não enviadas deste arquivo?")) return;
+    if (state.dirty && !discardPendingChanges()) return;
     await runBusy("Abrindo arquivo no editor…", async () => {
       try {
         const data = await api(query({ action: "contents", repo: state.repo, path, ref: state.branch }));
@@ -417,6 +438,12 @@ if (root) {
   });
   logoutButton.addEventListener("click", async () => {
     if (state.busy) return;
+    if (state.dirty && !window.confirm("Desconectar descartará as alterações remotas que ainda não foram enviadas. Continuar?")) return;
+    if (state.active) {
+      state.dirty = false;
+      state.file = null;
+      returnToLocalWorkspace();
+    }
     await runBusy("Desconectando conta…", async () => {
       try {
         await api(API, {
