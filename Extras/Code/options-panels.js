@@ -193,6 +193,27 @@ function setActiveView(view) {
 }
 
 fileLauncher?.addEventListener("click", () => {
+  // Durante a abertura das Configurações, seleciona a view sem exibir a gaveta.
+  if (window.darkStudioSettingsTransition) {
+    setActiveView("files");
+    container?.classList.remove("mobile-options-open");
+    syncMobileOptionsSpace();
+    return;
+  }
+
+  // O primeiro toque nas Configurações apenas retorna ao editor.
+  if (container?.classList.contains("settings-active")) {
+    activeView = null;
+    fileLauncher.classList.remove("is-active");
+    fileLauncher.setAttribute("aria-pressed", "false");
+    if (optionsPanel) optionsPanel.hidden = true;
+    if (fileView) fileView.hidden = true;
+    window.config?.();
+    container.classList.remove("mobile-options-open");
+    syncMobileOptionsSpace();
+    return;
+  }
+
   const wasActive = activeView === "files";
   setActiveView("files");
   if (!isCompactLayout.matches) return;
