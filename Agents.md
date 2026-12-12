@@ -203,7 +203,7 @@ Abaixo ficaram os pedidos do usuário primeiro realize o pedido principal (caso 
 
 ### **Pedidos**
 
-Quero a versão do app se resuma tudo em version.json (sem precisar alterar ele e config.js e outros arquivos)
+Quero a versão do app se resuma tudo em version.json (sem precisar alterar ele e config.js e outros arquivos) e quero que version.json fique dentro de assets.
 
 ## **Regra final**
 
