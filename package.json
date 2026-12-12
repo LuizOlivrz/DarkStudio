@@ -84,6 +84,7 @@
       "robots.txt",
       "help/**/*",
       "Extras/**/*",
+      "assets/**/*",
       "Desktop/**/*",
       "package.json",
       "node_modules/monaco-editor/**/*",
