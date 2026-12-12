@@ -17,6 +17,7 @@ if (root) {
     loadingEditor: false,
     desktopTreeHidden: null,
     graphButtonHidden: null,
+    localExplorerHidden: null,
   };
 
   const $ = (selector) => root.querySelector(selector);
@@ -205,6 +206,7 @@ if (root) {
     if (active) {
       if (state.desktopTreeHidden === null) state.desktopTreeHidden = desktopTree?.hidden ?? true;
       if (state.graphButtonHidden === null) state.graphButtonHidden = graphButton?.hidden ?? false;
+      if (state.localExplorerHidden === null) state.localExplorerHidden = localExplorer?.hidden ?? false;
       if (desktopTree) desktopTree.hidden = true;
       if (graphButton) graphButton.hidden = true;
       window.darkStudioRefreshWorkspaceExplorer?.();
@@ -218,6 +220,8 @@ if (root) {
       state.desktopTreeHidden = null;
       state.graphButtonHidden = null;
       window.darkStudioRefreshWorkspaceExplorer?.();
+      if (localExplorer && state.localExplorerHidden !== null) localExplorer.hidden = state.localExplorerHidden;
+      state.localExplorerHidden = null;
     }
     syncControls();
   }
