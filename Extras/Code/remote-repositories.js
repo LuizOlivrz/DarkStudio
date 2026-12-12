@@ -194,6 +194,13 @@ if (root) {
     }
   }
 
+  function showRemoteExplorer() {
+    const fileLauncher = document.getElementById("file-gutter-icon");
+    if (fileLauncher?.getAttribute("aria-pressed") !== "true") {
+      window.darkStudioSetActiveView?.("files");
+    }
+  }
+
   function setActiveExplorer(active) {
     state.active = active;
     window.darkStudioRemoteWorkspaceActive = active;
@@ -244,8 +251,7 @@ if (root) {
     try {
       localStorage.setItem("darkstudio-editor-session-mode", "workspace");
     } catch {}
-    const launcher = document.getElementById("remote-repositories-launcher");
-    if (launcher?.getAttribute("aria-pressed") === "true") launcher.click();
+    showRemoteExplorer();
     await ensureEditor();
     if (state.file && state.dirty) {
       state.loadingEditor = true;
@@ -311,8 +317,7 @@ if (root) {
         window.darkStudioRefreshEditorUI?.();
         monaco.focus?.();
         window.darkStudioShowWorkspaceEditor?.();
-        const launcher = document.getElementById("remote-repositories-launcher");
-        if (launcher?.getAttribute("aria-pressed") === "true") launcher.click();
+        showRemoteExplorer();
         updateDiff();
         message("Arquivo remoto aberto no Monaco Editor.", "success");
       } catch (error) {
@@ -499,13 +504,16 @@ if (root) {
     window.editor?.setValue("");
     syncControls();
     await loadDirectory("");
+    showRemoteExplorer();
   });
   commitMessage.addEventListener("input", syncControls);
   commitButton.addEventListener("click", () => void commit());
   useWorkspaceButton.addEventListener("click", () => void activateRemoteWorkspace());
   returnLocalButton.addEventListener("click", returnToLocalWorkspace);
   refreshButton.addEventListener("click", () => {
-    if (!state.busy && state.repo) void loadDirectory(state.path);
+    if (!state.busy && state.repo) {
+      void loadDirectory(state.path).then(showRemoteExplorer);
+    }
   });
   pullButton.addEventListener("click", () => {
     if (state.busy || !state.repo || !state.file || !state.active) return;
