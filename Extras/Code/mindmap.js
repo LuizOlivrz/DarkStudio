@@ -1200,9 +1200,9 @@ function renderWorkspaceManager() {
       const deleteButton = document.createElement("button");
       deleteButton.type = "button";
       deleteButton.textContent = tr("workspaceDelete");
-      deleteButton.addEventListener("click", () => {
+      deleteButton.addEventListener("click", async () => {
         if (
-          !confirm(
+          !await window.darkStudioNotify.confirm(
             tr("workspaceDeleteConfirm").replace("{name}", item.name || ""),
           )
         )
@@ -4890,8 +4890,8 @@ function deleteNode(nodeId) {
   renderNodes();
 }
 
-function clearMap() {
-  if (!confirm(tr("workspaceCleared"))) {
+async function clearMap() {
+  if (!await window.darkStudioNotify.confirm(tr("workspaceCleared"))) {
     return;
   }
 
@@ -5094,9 +5094,9 @@ function showExplorerContextMenu(node, x, y) {
         if (label) beginExplorerFileRename(node, label);
       },
     );
-    addAction("Apagar", () => {
+    addAction("Apagar", async () => {
       const detail = node.type === "folder" ? " e todo o conteúdo dela" : "";
-      if (!confirm(`Deseja apagar "${node.name}"${detail}?`)) return;
+      if (!await window.darkStudioNotify.confirm(`Deseja apagar "${node.name}"${detail}?`)) return;
       deleteNode(node.id);
     });
   } else {
@@ -5182,7 +5182,7 @@ function wireUI() {
         beginExplorerFileRename(actionNode, label);
       } else if (actionButton.dataset.explorerAction === "delete") {
         if (
-          !confirm(
+          !await window.darkStudioNotify.confirm(
             tr("deleteFileConfirm").replace("{name}", actionNode.name || ""),
           )
         )
