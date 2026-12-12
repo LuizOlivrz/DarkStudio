@@ -2560,6 +2560,8 @@ function refreshExplorerList() {
   if (!list) return;
   if (window.darkStudioRemoteWorkspaceActive) {
     list.hidden = true;
+    const editorTabs = document.getElementById("editor-tabs");
+    if (editorTabs) editorTabs.hidden = true;
     const editorInput = document.getElementById("Editor-Input");
     const emptyState = document.getElementById("workspace-empty-state");
     if (editorInput) editorInput.hidden = false;
