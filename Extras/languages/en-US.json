@@ -226,5 +226,14 @@
   "debuggerUnsupportedLanguage": "We don’t have a debugger for this language yet",
   "debuggerToggleTitle": "Expand or collapse the current file",
   "backgroundSettings": "Background",
-  "settingsDescription": "Customize DarkStudio’s appearance, behavior, and tools."
+  "settingsDescription": "Customize DarkStudio’s appearance, behavior, and tools.",
+  "extensionRestart": "Restart",
+  "extensionsRestartAll": "Restart all",
+  "extensionsDisableAll": "Disable all extensions",
+  "extensionsReenableAll": "Re-enable enabled extensions",
+  "extensionStatusBroken": "Package error · disabled",
+  "extensionStatusPaused": "Paused globally",
+  "extensionStatusEnabled": "Active",
+  "extensionStatusDisabled": "Disabled",
+  "extensionsNoActiveRestart": "There are no active extensions to restart."
 }
