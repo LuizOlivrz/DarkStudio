@@ -225,5 +225,5 @@
   "runDebugCurrentFile": "Ejecutar/Depurar (archivo actual)",
   "debuggerUnsupportedLanguage": "Todavía no hay un depurador para este lenguaje",
   "debuggerToggleTitle": "Expandir o contraer el archivo actual",
-  "remoteWorkspaceConfirm": "¿Reemplazar el Explorer actual por el repositorio {repo}?\\n\\nTus archivos locales se conservarán. Puedes volver al espacio de trabajo local cuando quieras."
+  "remoteWorkspaceConfirm": "¿Reemplazar el Explorer actual por el repositorio {repo}?\n\nTus archivos locales se conservarán. Puedes volver al espacio de trabajo local cuando quieras."
 }
