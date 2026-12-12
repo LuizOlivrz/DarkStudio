@@ -233,6 +233,30 @@
         <div id="extensions-list" aria-live="polite"></div>
         <a href="Extras/Extensions/API.md" target="_blank" rel="noopener" data-i18n="extensionsDocs">Extension API and
           commands</a>
+        <section id="remote-repositories" aria-labelledby="remote-repositories-heading">
+          <h2 id="remote-repositories-heading">Repositórios remotos</h2>
+          <p>Acesse, edite e envie alterações aos repositórios GitHub aos quais sua conta tem acesso.</p>
+          <div class="remote-toolbar">
+            <button id="remote-connect" type="button">Conectar GitHub</button>
+            <button id="remote-logout" type="button" hidden>Desconectar</button>
+            <select id="remote-repo" aria-label="Repositório" disabled><option value="">Conecte o GitHub</option></select>
+            <select id="remote-branch" aria-label="Branch" disabled></select>
+            <button id="remote-refresh" type="button">Atualizar arquivos</button>
+          </div>
+          <p id="remote-status" role="status" aria-live="polite">Verificando conexão…</p>
+          <div id="remote-workspace">
+            <nav id="remote-tree" aria-label="Arquivos do repositório"></nav>
+            <div id="remote-editor-wrap">
+              <label id="remote-file-path" for="remote-editor">Nenhum arquivo aberto</label>
+              <textarea id="remote-editor" spellcheck="false" disabled aria-label="Conteúdo do arquivo"></textarea>
+            </div>
+          </div>
+          <div id="remote-commit-row">
+            <input id="remote-commit-message" type="text" maxlength="200" placeholder="Mensagem do commit" aria-label="Mensagem do commit" />
+            <button id="remote-commit" type="button" disabled>Commit e enviar</button>
+          </div>
+        </section>
+        <link rel="stylesheet" href="Extras/Code/remote-repositories.css" />
       </section>
     </div>
 
@@ -381,6 +405,7 @@
     <script src="Extras/Code/mindmap.js" type="module"></script>
     <script src="Extras/Code/html-events.js" type="module"></script>
     <script src="Extras/Code/options-panels.js" type="module"></script>
+    <script src="Extras/Code/remote-repositories.js" type="module"></script>
   </div>
 </body>
 
