@@ -1,5 +1,6 @@
 // DarkStudio extension host. Extension code executes in an opaque-origin sandbox.
 import { registerDesktopTools } from "../Extensions/desktop-tools.js";
+import "@material/web/switch/switch.js";
 const STORAGE_KEY = "darkstudio.extensions.v1";
 const PANIC_KEY = "darkstudio.extensions.panic.v1";
 const CHANNEL = "darkstudio-extension";
@@ -435,6 +436,29 @@ function sandboxDocument() {
   <\/script>`;
 }
 
+function destroyRuntime(extension) {
+  extension.frame?.remove();
+  extension.frame = null;
+  extension.style?.remove();
+  extension.style = null;
+  extension.elementStyle?.remove();
+  extension.elementStyle = null;
+  for (const subscription of extension.subscriptions?.values?.() || []) {
+    document.removeEventListener(subscription.eventName, subscription.listener, true);
+  }
+  extension.subscriptions?.clear();
+  document.querySelectorAll(`[data-ds-extension-host="${CSS.escape(extension.manifest.id)}"]`)
+    .forEach((host) => host.remove());
+  extension.token = null;
+}
+
+function restartExtension(extension) {
+  if (!extension || !extension.enabled || extension.manifest.broken || localStorage.getItem(PANIC_KEY) === "1") return false;
+  destroyRuntime(extension);
+  createRuntime(extension);
+  return true;
+}
+
 function createRuntime(extension) {
   if (extension.frame || extension.manifest.broken || !extension.manifest.code || extension.manifest.packageFormat !== "folder" || !hasRequiredDemoAssets(extension.manifest.assets)) return;
   extension.token = crypto.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -490,64 +514,97 @@ function getDemoMetadata(asset) {
   }
 }
 
+async function setExtensionEnabled(extension, enabled) {
+  if (!extension || extension.manifest.broken || localStorage.getItem(PANIC_KEY) === "1") return;
+  const previous = extension.enabled;
+  extension.enabled = Boolean(enabled);
+  if (extension.enabled && !extension.frame) createRuntime(extension);
+  if (extension.style) extension.style.disabled = !extension.enabled;
+  if (extension.elementStyle) extension.elementStyle.disabled = !extension.enabled;
+  document.querySelectorAll(`[data-ds-extension-host="${CSS.escape(extension.manifest.id)}"]`)
+    .forEach((host) => { host.hidden = !extension.enabled; });
+  renderExtensions();
+  try {
+    await persistExtensions();
+  } catch (error) {
+    extension.enabled = previous;
+    if (extension.style) extension.style.disabled = !previous;
+    if (extension.elementStyle) extension.elementStyle.disabled = !previous;
+    document.querySelectorAll(`[data-ds-extension-host="${CSS.escape(extension.manifest.id)}"]`)
+      .forEach((host) => { host.hidden = !previous; });
+    renderExtensions();
+    alert(`Não foi possível salvar a alteração: ${String(error?.message || error)}`);
+  }
+}
+
 function renderExtensions() {
   if (!list || !emptyState) return;
   emptyState.hidden = records.size > 0;
+  const panic = localStorage.getItem(PANIC_KEY) === "1";
+  const restartAllButton = document.getElementById("extensions-restart-all-button");
+  const enabledCount = [...records.values()].filter((extension) => extension.enabled && !extension.manifest.broken).length;
+  if (restartAllButton) restartAllButton.disabled = panic || enabledCount === 0;
+
   for (const extension of records.values()) {
     if (!extension.card) {
       const card = document.createElement("article");
       card.className = "ds-extension-card";
       const info = document.createElement("div");
+      info.className = "ds-extension-info";
       const title = document.createElement("h2");
       const detail = document.createElement("p");
+      const status = document.createElement("p");
+      status.className = "ds-extension-status";
       const author = document.createElement("p");
       author.className = "ds-extension-author";
-      const toggle = document.createElement("button");
-      toggle.type = "button";
-      toggle.dataset.extensionAction = "toggle";
+      const controls = document.createElement("div");
+      controls.className = "ds-extension-controls";
+      const toggle = document.createElement("md-switch");
       toggle.dataset.extensionId = extension.manifest.id;
+      toggle.setAttribute("aria-label", `Ativar extensão ${extension.manifest.name}`);
+      toggle.addEventListener("change", () => void setExtensionEnabled(extension, toggle.selected));
+      const restart = document.createElement("button");
+      restart.type = "button";
+      restart.className = "ds-extension-restart";
+      restart.textContent = "Reiniciar";
+      restart.addEventListener("click", () => {
+        if (restartExtension(extension)) renderExtensions();
+      });
+      controls.append(toggle, restart);
       const titleText = document.createTextNode("");
       const detailText = document.createTextNode("");
-      const buttonText = document.createTextNode("");
       title.appendChild(titleText);
       detail.appendChild(detailText);
-      toggle.appendChild(buttonText);
-      const icon = document.createElement("img");
-      icon.className = "ds-extension-icon";
-      icon.alt = "";
-      icon.hidden = true;
-      info.append(icon, title, detail, author);
-      card.append(info, toggle);
+      info.append(title, detail, status, author);
+      card.append(info, controls);
       list.appendChild(card);
-      extension.card = { card, icon, titleText, detailText, buttonText, author };
+      extension.card = { card, titleText, detailText, status, author, toggle, restart };
     }
     const demoMetadata = getDemoMetadata(extension.manifest.assets?.["Assets/demo/demo.txt"]);
     extension.card.titleText.data = demoMetadata.title || extension.manifest.name;
-    const iconSource = extension.manifest.assets?.["Assets/demo/demo.ico"] || "";
-    if (iconSource) extension.card.icon.src = iconSource;
-    else extension.card.icon.removeAttribute("src");
-    extension.card.icon.hidden = !iconSource || Boolean(extension.manifest.broken);
     extension.card.detailText.data = extension.manifest.broken
       ? `${t("extensionBroken")}: ${extension.manifest.error || "faltam arquivos obrigatórios"}`
       : demoMetadata.description || extension.manifest.description || "";
+    extension.card.status.textContent = extension.manifest.broken
+      ? "Pacote com falha · desativado"
+      : extension.enabled ? "Ativa" : "Desativada";
+    extension.card.status.dataset.state = extension.manifest.broken ? "broken" : extension.enabled ? "enabled" : "disabled";
     extension.card.author.replaceChildren();
     if (extension.manifest.author) {
       if (extension.manifest.verified === true) extension.card.author.append(document.createTextNode("✓ "));
       const email = String(extension.manifest.authorEmail || "");
       const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
       if (validEmail) {
-        const authorLink = document.createElement("a"); authorLink.textContent = extension.manifest.author; authorLink.href = `mailto:${email}`;
+        const authorLink = document.createElement("a");
+        authorLink.textContent = extension.manifest.author;
+        authorLink.href = `mailto:${email}`;
         extension.card.author.append(authorLink, document.createTextNode(` · ${email}`));
       } else extension.card.author.textContent = extension.manifest.author;
     }
-    extension.card.buttonText.data = extension.manifest.broken
-      ? t("extensionBroken")
-      : extension.enabled ? t("extensionDisable") : t("extensionEnable");
-    const toggle = extension.card.card.querySelector("button[data-extension-action='toggle']");
-    if (toggle) {
-      toggle.disabled = Boolean(extension.manifest.broken) || localStorage.getItem(PANIC_KEY) === "1";
-      toggle.title = extension.manifest.broken ? extension.manifest.error || "Extensão quebrada" : "";
-    }
+    extension.card.toggle.selected = extension.enabled;
+    extension.card.toggle.disabled = Boolean(extension.manifest.broken) || panic;
+    extension.card.toggle.setAttribute("aria-label", `${extension.enabled ? "Desativar" : "Ativar"} extensão ${extension.manifest.name}`);
+    extension.card.restart.disabled = !extension.enabled || Boolean(extension.manifest.broken) || panic;
   }
 }
 
@@ -864,25 +921,14 @@ folderInput?.addEventListener("change", async () => {
   } finally { folderInput.value = ""; }
 });
 
-list?.addEventListener("click", (event) => {
-  const button = event.target.closest("button[data-extension-action='toggle']");
-  if (!button) return;
-  const extension = records.get(button.dataset.extensionId);
-  if (!extension || extension.manifest.broken || localStorage.getItem(PANIC_KEY) === "1") return;
-  extension.enabled = !extension.enabled;
-  if (extension.enabled && !extension.frame) createRuntime(extension);
-  if (extension.style) extension.style.disabled = !extension.enabled;
-  if (extension.elementStyle) extension.elementStyle.disabled = !extension.enabled;
-  document.querySelectorAll(`[data-ds-extension-host="${CSS.escape(extension.manifest.id)}"]`)
-    .forEach((host) => { host.hidden = !extension.enabled; });
-  void persistExtensions().catch((error) => {
-    extension.enabled = !extension.enabled;
-    if (extension.style) extension.style.disabled = !extension.enabled;
-    if (extension.elementStyle) extension.elementStyle.disabled = !extension.enabled;
-    renderExtensions();
-    alert(`Não foi possível salvar a alteração: ${String(error?.message || error)}`);
-  });
+document.getElementById("extensions-restart-all-button")?.addEventListener("click", () => {
+  if (localStorage.getItem(PANIC_KEY) === "1") return;
+  let restarted = 0;
+  for (const extension of records.values()) {
+    if (restartExtension(extension)) restarted += 1;
+  }
   renderExtensions();
+  if (!restarted) alert("Não há extensões ativas para reiniciar.");
 });
 
 function setExtensionsView(open) {
@@ -899,7 +945,7 @@ function setExtensionsView(open) {
   panel.hidden = !open;
   if (settingsPanel) settingsPanel.hidden = true;
   if (editorInput) editorInput.hidden = open;
-  if (optionsPanel) optionsPanel.hidden = open;
+  if (optionsPanel) optionsPanel.hidden = false;
   if (editor) editor.style.display = "flex";
 
   requestAnimationFrame(() => window.editor?.layout());
