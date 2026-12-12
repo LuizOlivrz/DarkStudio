@@ -1,0 +1,170 @@
+/* Avisos integrados ao layout principal, abaixo do conteúdo do editor. */
+#ds-notifications {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  min-height: 44px;
+  max-height: min(28vh, 220px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color, #454545);
+  border-radius: 6px;
+  background: var(--panel-background, rgba(16, 16, 16, .97));
+  color: var(--text-color, #e5e5e5);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .18);
+  font: 13px/1.4 "Segoe UI", sans-serif;
+  z-index: 30;
+}
+
+#ds-notifications[hidden] {
+  display: none !important;
+}
+
+#ds-notifications .ds-notification-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#ds-notifications .ds-notification-title {
+  flex: 0 0 auto;
+  color: var(--secondary-color, #a78bfa);
+  font-size: 11px;
+  letter-spacing: .08em;
+}
+
+#ds-notifications .ds-notification-message {
+  min-width: 0;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#ds-notifications .ds-notification-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+#ds-notifications .ds-notification-button {
+  min-height: 30px;
+  padding: 5px 12px;
+  border: 1px solid var(--border-color, #555);
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#ds-notifications .ds-notification-button:hover {
+  background: rgba(255, 255, 255, .08);
+}
+
+#ds-notifications .ds-notification-button:focus-visible {
+  outline: 2px solid var(--secondary-color, #a78bfa);
+  outline-offset: 2px;
+}
+
+#ds-notifications .ds-notification-button.is-primary {
+  border-color: var(--secondary-color, #7652c8);
+  background: var(--secondary-color, #7652c8);
+  color: #fff;
+}
+
+#ds-notifications .ds-notification-button.is-primary:hover {
+  filter: brightness(1.12);
+}
+
+#ds-notifications .ds-notification-button.is-secondary {
+  background: transparent;
+}
+
+#Website-Container.ds-notifications-open {
+  grid-template-rows: minmax(0, 1fr) auto !important;
+}
+
+#Website-Container.ds-notifications-open #main-content,
+#Website-Container.ds-notifications-open #options,
+#Website-Container.ds-notifications-open #chat,
+#Website-Container.ds-notifications-open #extensions-panel {
+  grid-row: 1;
+}
+
+#Website-Container.desktop-terminal-open.ds-notifications-open {
+  grid-template-rows: minmax(0, 1fr) minmax(160px, 32vh) auto !important;
+}
+
+#Website-Container.desktop-terminal-open.ds-notifications-open #desktop-terminal {
+  grid-row: 2;
+}
+
+#Website-Container.desktop-terminal-open.ds-notifications-open #ds-notifications {
+  grid-column: 3;
+  grid-row: 3;
+}
+
+#Website-Container.desktop-terminal-open.extensions-active.ds-notifications-open #ds-notifications,
+#Website-Container.with-chat.desktop-terminal-open.extensions-active.ds-notifications-open #ds-notifications {
+  grid-column: 2;
+}
+
+@media (max-width: 700px) {
+  #ds-notifications {
+    grid-column: 2;
+    gap: 10px;
+    padding: 8px;
+    font-size: 12px;
+  }
+
+  #ds-notifications .ds-notification-copy {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  #ds-notifications .ds-notification-actions {
+    gap: 5px;
+  }
+
+  #ds-notifications .ds-notification-button {
+    padding: 5px 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  #ds-notifications {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    max-height: 32vh;
+  }
+
+  #ds-notifications .ds-notification-copy {
+    flex-basis: 100%;
+  }
+
+  #ds-notifications .ds-notification-actions {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #ds-notifications:not([hidden]) {
+    animation: ds-notification-enter .16s ease-out;
+  }
+
+  @keyframes ds-notification-enter {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
