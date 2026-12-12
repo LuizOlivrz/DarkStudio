@@ -346,13 +346,12 @@
             <button id="remote-refresh" type="button">Fetch / Atualizar lista</button>
             <button id="remote-pull" type="button" disabled>Pull do arquivo aberto</button>
             <button id="remote-use-workspace" type="button" hidden>Usar como workspace</button>
-            <button id="remote-return-local" type="button" hidden>Voltar ao workspace local</button>
           </div>
           <p id="remote-status" role="status" aria-live="polite">Verificando conexão…</p>
           <div id="remote-workspace">
             <nav id="remote-tree" aria-label="Arquivos do repositório"></nav>
             <div id="remote-editor-wrap">
-              <label id="remote-file-path" for="remote-editor">Nenhum arquivo aberto</label>
+              <div id="remote-file-path">Nenhum arquivo remoto aberto</div>
               <nav id="remote-open-files" aria-label="Arquivos abertos" class="remote-open-files"></nav>
               <p id="remote-editor-hint">Os arquivos selecionados serão abertos no Monaco Editor.</p>
               <pre id="remote-diff" aria-label="Resumo das alterações">As diferenças aparecerão aqui quando você editar um arquivo.</pre>
