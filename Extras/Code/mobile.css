@@ -1918,10 +1918,6 @@ body {
     display: block !important;
   }
 
-  #Website-Container.settings-active #options,
-  #Website-Container.extensions-active #options {
-    display: none !important;
-  }
 
   #options button {
     min-height: 48px;
@@ -3707,28 +3703,20 @@ body {
 /* No mobile a navegação é uma rail fixa; options não reserva uma coluna na grade. */
 @media (max-width: 700px) {
   #Website-Container:has(> #options[hidden]),
-  #Website-Container.extensions-active,
   #Website-Container.with-chat:has(> #options[hidden]),
-  #Website-Container.with-chat.extensions-active,
-  #Website-Container.with-chat.chat-resize-hidden:has(> #options[hidden]),
-  #Website-Container.with-chat.chat-resize-hidden.extensions-active {
+  #Website-Container.with-chat.chat-resize-hidden:has(> #options[hidden]) {
     grid-template-columns: minmax(0, 1fr) !important;
   }
 
   #Website-Container:has(> #options[hidden]) #main-content,
   #Website-Container:has(> #options[hidden]) #config,
   #Website-Container:has(> #options[hidden]) #mindmap-container,
-  #Website-Container:has(> #options[hidden]) #extensions-panel,
-  #Website-Container.extensions-active #main-content,
-  #Website-Container.extensions-active #config,
-  #Website-Container.extensions-active #mindmap-container,
-  #Website-Container.extensions-active #extensions-panel {
+  #Website-Container:has(> #options[hidden]) #extensions-panel {
     grid-column: 1 !important;
     min-width: 0;
   }
 
-  #Website-Container:has(> #options[hidden]) #chat,
-  #Website-Container.extensions-active #chat {
+  #Website-Container:has(> #options[hidden]) #chat {
     grid-column: 1 !important;
     min-width: 0;
   }
@@ -4921,4 +4909,39 @@ html:not(.desktop-app) #system-now-playing-option {
 
 #workspace-footer #signature {
   font-size: 20px;
+}
+
+
+/* Extension manager: Material Web switch and runtime controls. */
+#extensions-panel > button:disabled,
+.ds-extension-controls button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.ds-extension-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.ds-extension-info { min-width: 0; }
+.ds-extension-status {
+  margin-top: 7px !important;
+  font-size: 12px !important;
+  color: var(--secondary-color, #a855f7) !important;
+}
+.ds-extension-status[data-state="broken"] { color: #f87171 !important; }
+.ds-extension-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ds-extension-controls md-switch {
+  flex: 0 0 auto;
+  --md-switch-selected-track-color: var(--secondary-color, #a855f7);
+  --md-switch-selected-handle-color: #fff;
+  --md-switch-track-color: #292929;
+  --md-switch-handle-color: #aaa;
+}
+.ds-extension-controls .ds-extension-restart { min-width: 92px; }
+@media (max-width: 700px) {
+  .ds-extension-card { grid-template-columns: minmax(0, 1fr); }
+  .ds-extension-controls { justify-content: space-between; }
 }
