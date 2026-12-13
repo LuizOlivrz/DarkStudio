@@ -1,6 +1,6 @@
 /* Avisos integrados ao layout principal, abaixo do conteúdo do editor. */
 #ds-notifications {
-  grid-column: 3;
+  grid-column: 2;
   grid-row: 2;
   display: flex;
   align-items: center;
@@ -99,11 +99,6 @@
 #Website-Container.ds-notifications-open #chat,
 #Website-Container.ds-notifications-open #extensions-panel {
   grid-row: 1;
-}
-
-/* Com a coluna de opções recolhida, o conteúdo principal assume a coluna 2. */
-#Website-Container:has(> #options[hidden]) #ds-notifications {
-  grid-column: 2;
 }
 
 #Website-Container.desktop-terminal-open.ds-notifications-open {
