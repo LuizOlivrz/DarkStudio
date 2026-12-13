@@ -201,3 +201,8 @@ html:not(.mobile-device) #Website-Container.ds-notifications-open #workspace-foo
     to { opacity: 1; transform: translateY(0); }
   }
 }
+
+/* Mantem os avisos na coluna principal quando as opcoes estao recolhidas. */
+#Website-Container:has(> #options[hidden]) #ds-notifications {
+  grid-column: 2;
+}
