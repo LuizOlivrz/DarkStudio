@@ -4535,7 +4535,7 @@ html:not(.desktop-app) #system-now-playing-option {
 }
 
 #Website-Container {
-  animation: darkstudio-cookie7-clock 18s linear infinite !important;
+  animation: darkstudio-cookie7-clock 90s linear infinite !important;
 }
 
 #workspace-launcher-rail .workspace-launcher::before,
@@ -5048,7 +5048,7 @@ html:not(.desktop-app) #system-now-playing-option {
     grid-row: auto !important;
     width: auto !important;
     margin: 0 !important;
-    max-height: 32dvh;
+    max-height: 28dvh;
     z-index: 36;
   }
 

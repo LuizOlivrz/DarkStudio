@@ -51,6 +51,14 @@ export default async (request) => {
         const branches = await githubRequest(`/repos/${apiRepo(repo)}/branches?per_page=100`, session.accessToken);
         return json({ branches: branches.map((branch) => ({ name: branch.name, sha: branch.commit?.sha || "" })) }, 200, cookieHeaders);
       }
+      if (action === "tree") {
+        const branch = String(url.searchParams.get("branch") || "");
+        if (!/^[A-Za-z0-9._/-]{1,250}$/.test(branch) || branch.split("/").some((part) => !part || part === "..")) return json({ error: "Invalid branch." }, 400, cookieHeaders);
+        const data = await githubRequest(`/repos/${apiRepo(repo)}/git/trees/${apiPath(branch)}?recursive=1`, session.accessToken);
+        return json({ truncated: Boolean(data.truncated), entries: (data.tree || []).map((entry) => ({
+          path: entry.path, type: entry.type, size: entry.size, sha: entry.sha,
+        })) }, 200, cookieHeaders);
+      }
       if (action === "contents") {
         const path = url.searchParams.get("path") || "";
         const branch = url.searchParams.get("ref") || "";

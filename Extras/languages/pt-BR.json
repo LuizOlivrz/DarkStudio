@@ -236,6 +236,7 @@
   "extensionStatusEnabled": "Ativa",
   "extensionStatusDisabled": "Desativada",
   "extensionsNoActiveRestart": "Não há extensões ativas para reiniciar.",
+  "notificationTitle": "Aviso",
   "notificationConfirm": "Confirmar",
   "notificationCancel": "Cancelar",
   "notificationDismiss": "Entendi",

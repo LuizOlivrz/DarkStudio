@@ -234,6 +234,7 @@
   "extensionStatusEnabled": "Активно",
   "extensionStatusDisabled": "Отключено",
   "extensionsNoActiveRestart": "Нет активных расширений для перезапуска.",
+  "notificationTitle": "Уведомление",
   "notificationConfirm": "Подтвердить",
   "notificationCancel": "Отмена",
   "notificationDismiss": "Понятно",

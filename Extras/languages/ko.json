@@ -225,6 +225,7 @@
   "runDebugCurrentFile": "실행/디버그 (현재 파일)",
   "debuggerUnsupportedLanguage": "이 언어용 디버거는 아직 없습니다",
   "debuggerToggleTitle": "현재 파일 펼치기 또는 접기",
+  "notificationTitle": "알림",
   "notificationConfirm": "확인",
   "notificationCancel": "취소",
   "notificationDismiss": "알겠습니다",

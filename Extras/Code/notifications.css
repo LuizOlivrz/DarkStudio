@@ -1,23 +1,21 @@
-/* Avisos integrados ao layout principal, abaixo do conteúdo do editor. */
+/* Avisos integrados ao layout principal, abaixo do conteudo do editor.
+   O visual segue o terminal integrado, porem tingido com as cores do tema
+   escolhidas pelo usuario (--primary-color / --secondary-color), sem cinza fixo. */
 #ds-notifications {
-  grid-column: 3;
+  grid-column: 2;
   grid-row: 2;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  flex-direction: column;
   min-width: 0;
-  min-height: 44px;
-  max-height: min(28vh, 220px);
-  overflow: auto;
+  overflow: hidden;
   box-sizing: border-box;
-  padding: 8px 12px;
-  border: 1px solid var(--border-color, #454545);
+  border: 1px solid color-mix(in srgb, var(--primary-color, #5d00ff) 70%, transparent);
+  border-left: 3px solid var(--primary-color, #5d00ff);
   border-radius: 6px;
-  background: var(--panel-background, rgba(16, 16, 16, .97));
-  color: var(--text-color, #e5e5e5);
-  box-shadow: 0 4px 18px rgba(0, 0, 0, .18);
-  font: 13px/1.4 "Segoe UI", sans-serif;
+  background: color-mix(in srgb, var(--primary-color, #5d00ff) 5%, var(--background-color, #0c0c0c));
+  color: var(--text, #e6e6e6);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .22);
+  font: 12.5px/1.4 Consolas, "Courier New", monospace;
   z-index: 30;
 }
 
@@ -25,19 +23,40 @@
   display: none !important;
 }
 
-#ds-notifications .ds-notification-copy {
+/* Cabecalho no estilo do terminal integrado, tingido pela cor do usuario. */
+#ds-notifications .ds-notification-header {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
-  flex: 1 1 auto;
-  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: 22px;
+  padding: 2px 10px;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary-color, #5d00ff) 38%, transparent);
+  background: color-mix(in srgb, var(--primary-color, #5d00ff) 14%, var(--background-color, #141414));
+  color: var(--text, #e6e6e6);
+  font: 10.5px/1.2 "Segoe UI", sans-serif;
+  user-select: none;
 }
 
 #ds-notifications .ds-notification-title {
   flex: 0 0 auto;
   color: var(--secondary-color, #a78bfa);
-  font-size: 11px;
+  font-weight: 700;
   letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+#ds-notifications .ds-notification-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  min-height: 34px;
+  max-height: min(22vh, 150px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 4px 10px;
 }
 
 #ds-notifications .ds-notification-message {
@@ -45,6 +64,7 @@
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  color: var(--text, #e6e6e6);
 }
 
 #ds-notifications .ds-notification-actions {
@@ -56,19 +76,20 @@
 }
 
 #ds-notifications .ds-notification-button {
-  min-height: 30px;
-  padding: 5px 12px;
-  border: 1px solid var(--border-color, #555);
-  border-radius: 5px;
+  min-height: 28px;
+  padding: 4px 12px;
+  border: 1px solid color-mix(in srgb, var(--secondary-color, #a78bfa) 55%, transparent);
+  border-radius: 4px;
   background: transparent;
   color: inherit;
-  font: inherit;
+  font: 500 12px/1.2 "Segoe UI", sans-serif;
   cursor: pointer;
   white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease;
 }
 
 #ds-notifications .ds-notification-button:hover {
-  background: rgba(255, 255, 255, .08);
+  background: color-mix(in srgb, var(--secondary-color, #a78bfa) 18%, transparent);
 }
 
 #ds-notifications .ds-notification-button:focus-visible {
@@ -101,9 +122,27 @@
   grid-row: 1;
 }
 
-/* Com a coluna de opções recolhida, o conteúdo principal assume a coluna 2. */
-#Website-Container:has(> #options[hidden]) #ds-notifications {
-  grid-column: 2;
+/* No desktop o main-content tem altura fixa (92.2vh). Ao abrir o painel,
+   ele passa a ocupar apenas a linha disponível para o editor encolher sem
+   empurrar o painel para fora do container. No mobile o layout é absoluto e
+   já reserva espaço via --ds-notification-height (mobile.css). */
+html:not(.mobile-device) #Website-Container.ds-notifications-open #main-content,
+html:not(.mobile-device) #Website-Container.ds-notifications-open #mindmap-container,
+html:not(.mobile-device) #Website-Container.ds-notifications-open #config {
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
+/* O rodapé (idioma/configurações) é posicionado de forma absoluta sobre o
+   container. Enquanto o painel está aberto, reservamos a altura dele e o
+   mantemos no fim do workspace, para o aviso ficar entre o editor e o rodapé. */
+html:not(.mobile-device) #Website-Container #ds-notifications {
+  align-self: start;
+  margin-bottom: calc(var(--ds-notification-footer-space, 0px) + 8px);
+}
+
+html:not(.mobile-device) #Website-Container.ds-notifications-open #workspace-footer {
+  bottom: 8px !important;
 }
 
 #Website-Container.desktop-terminal-open.ds-notifications-open {
@@ -120,15 +159,12 @@
 
 @media (max-width: 700px) {
   #ds-notifications {
-    gap: 10px;
-    padding: 8px;
     font-size: 12px;
   }
 
-  #ds-notifications .ds-notification-copy {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 3px;
+  #ds-notifications .ds-notification-body {
+    gap: 10px;
+    padding: 6px 8px;
   }
 
   #ds-notifications .ds-notification-actions {
@@ -136,17 +172,17 @@
   }
 
   #ds-notifications .ds-notification-button {
-    padding: 5px 8px;
+    padding: 4px 8px;
   }
 }
 
 @media (max-width: 520px) {
-  #ds-notifications {
+  #ds-notifications .ds-notification-body {
     flex-wrap: wrap;
-    max-height: 32vh;
+    max-height: 34vh;
   }
 
-  #ds-notifications .ds-notification-copy {
+  #ds-notifications .ds-notification-message {
     flex-basis: 100%;
   }
 

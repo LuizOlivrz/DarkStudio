@@ -7,8 +7,20 @@
   let messageElement = null;
   let actionsElement = null;
 
+  // O painel deve ocupar sempre a mesma coluna do conteúdo principal. Em
+  // layouts compactos o main-content muda de coluna, então copiamos a posição
+  // calculada em vez de fixar uma coluna no CSS.
+  function syncPanelPlacement() {
+    const mainContent = document.getElementById("main-content");
+    if (!panel || !mainContent) return;
+    const column = getComputedStyle(mainContent).gridColumn;
+    if (column) panel.style.gridColumn = column;
+  }
+
   // No mobile o main-content é posicionado de forma absoluta, então o painel
   // reserva espaço via CSS var medida aqui (o grid não empurra o editor).
+  // No desktop o rodapé (idioma/configurações) é absoluto: medimos sua altura
+  // para o painel não ficar por baixo dele.
   function syncPanelHeight() {
     const workspace = document.getElementById("Website-Container");
     if (!workspace) return;
@@ -19,6 +31,14 @@
     workspace.style.setProperty(
       "--ds-notification-height",
       Math.ceil(panel.getBoundingClientRect().height) + "px"
+    );
+    const footer = document.getElementById("workspace-footer");
+    const footerHeight = footer
+      ? Math.ceil(footer.getBoundingClientRect().height)
+      : 0;
+    panel.style.setProperty(
+      "--ds-notification-footer-space",
+      footerHeight + "px"
     );
   }
 
@@ -41,12 +61,16 @@
     panel.setAttribute("aria-live", "polite");
     panel.setAttribute("aria-atomic", "true");
     panel.innerHTML = [
-      '<div class="ds-notification-copy">',
-      '<strong class="ds-notification-title">AVISO</strong>',
-      '<p class="ds-notification-message"></p>',
+      '<div class="ds-notification-header">',
+      '<span class="ds-notification-title"></span>',
       '</div>',
-      '<div class="ds-notification-actions"></div>'
+      '<div class="ds-notification-body">',
+      '<p class="ds-notification-message"></p>',
+      '<div class="ds-notification-actions"></div>',
+      '</div>'
     ].join("");
+    panel.querySelector(".ds-notification-title").textContent =
+      translate("notificationTitle", "Aviso");
 
     messageElement = panel.querySelector(".ds-notification-message");
     actionsElement = panel.querySelector(".ds-notification-actions");
@@ -57,8 +81,17 @@
       finish(active.kind === "confirm" ? false : true);
     });
     if (window.ResizeObserver) {
-      new ResizeObserver(syncPanelHeight).observe(panel);
+      const observer = new ResizeObserver(() => {
+        syncPanelPlacement();
+        syncPanelHeight();
+      });
+      observer.observe(panel);
+      observer.observe(mainContent);
     }
+    window.addEventListener("resize", () => {
+      syncPanelPlacement();
+      syncPanelHeight();
+    });
     return panel;
   }
 
@@ -89,6 +122,11 @@
     const workspace = document.getElementById("Website-Container");
     workspace?.classList.add("ds-notifications-open");
 
+    const titleElement = panel.querySelector(".ds-notification-title");
+    if (titleElement) {
+      titleElement.textContent = translate("notificationTitle", "Aviso");
+    }
+    syncPanelPlacement();
     panel.hidden = false;
     panel.dataset.kind = active.kind;
     panel.setAttribute("role", isConfirm ? "alertdialog" : "status");

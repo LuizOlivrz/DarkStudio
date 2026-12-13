@@ -225,6 +225,7 @@
   "runDebugCurrentFile": "Ausführen/Debuggen (Aktuelle Datei)",
   "debuggerUnsupportedLanguage": "Für diese Sprache gibt es noch keinen Debugger",
   "debuggerToggleTitle": "Aktuelle Datei ein- oder ausklappen",
+  "notificationTitle": "Hinweis",
   "notificationConfirm": "Bestätigen",
   "notificationCancel": "Abbrechen",
   "notificationDismiss": "Verstanden",

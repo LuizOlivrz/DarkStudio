@@ -225,6 +225,7 @@
   "runDebugCurrentFile": "Ejecutar/Depurar (archivo actual)",
   "debuggerUnsupportedLanguage": "Todavía no hay un depurador para este lenguaje",
   "debuggerToggleTitle": "Expandir o contraer el archivo actual",
+  "notificationTitle": "Aviso",
   "notificationConfirm": "Confirmar",
   "notificationCancel": "Cancelar",
   "notificationDismiss": "Entendido",

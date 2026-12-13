@@ -225,6 +225,7 @@
   "runDebugCurrentFile": "実行/デバッグ（現在のファイル）",
   "debuggerUnsupportedLanguage": "この言語のデバッガーはまだありません",
   "debuggerToggleTitle": "現在のファイルを展開または折りたたむ",
+  "notificationTitle": "通知",
   "notificationConfirm": "確認",
   "notificationCancel": "キャンセル",
   "notificationDismiss": "了解",

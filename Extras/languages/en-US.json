@@ -236,6 +236,7 @@
   "extensionStatusEnabled": "Active",
   "extensionStatusDisabled": "Disabled",
   "extensionsNoActiveRestart": "There are no active extensions to restart.",
+  "notificationTitle": "Notice",
   "notificationConfirm": "Confirm",
   "notificationCancel": "Cancel",
   "notificationDismiss": "Got it",

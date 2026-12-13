@@ -292,6 +292,9 @@ let explorerFileClickNodeId = null;
 let previousDisplays = {};
 
 let workspaceName = "workspace 1";
+// Nome exibido no lugar do workspace local enquanto um repositório remoto está
+// ativo. Não é persistido e não altera o nome real do workspace.
+let remoteWorkspaceDisplayName = "";
 let workspaceDescription = "";
 let workspaceTags = [];
 let workspacePhoto = "";
@@ -398,9 +401,17 @@ function getEditorTabLabel(id) {
 
 function persistEditorTabSelection() {
   try {
-    localStorage.setItem(ACTIVE_EDITOR_TAB_KEY, activeEditorTabId);
-    if (lastActiveEditorTabId)
-      localStorage.setItem(LAST_ACTIVE_EDITOR_TAB_KEY, lastActiveEditorTabId);
+    // Abas de repositórios remotos só existem em memória: não devem ser
+    // restauradas em uma sessão futura, quando o repositório não está aberto.
+    const savedActiveId = String(activeEditorTabId).startsWith("remote::")
+      ? ""
+      : activeEditorTabId;
+    const savedLastId = String(lastActiveEditorTabId).startsWith("remote::")
+      ? ""
+      : lastActiveEditorTabId;
+    localStorage.setItem(ACTIVE_EDITOR_TAB_KEY, savedActiveId);
+    if (savedLastId)
+      localStorage.setItem(LAST_ACTIVE_EDITOR_TAB_KEY, savedLastId);
     else localStorage.removeItem(LAST_ACTIVE_EDITOR_TAB_KEY);
   } catch (error) {
     console.warn("DarkStudio: não foi possível salvar a aba ativa.", error);
@@ -428,7 +439,9 @@ function saveAndRenderEditorTabs() {
   try {
     localStorage.setItem(
       OPEN_EDITOR_TABS_KEY,
-      JSON.stringify(openEditorTabIds),
+      JSON.stringify(
+        openEditorTabIds.filter((id) => !String(id).startsWith("remote::")),
+      ),
     );
   } catch (error) {
     console.warn("DarkStudio: não foi possível salvar as abas abertas.", error);
@@ -789,7 +802,7 @@ function getWorkspaceSnapshot() {
     description: workspaceDescription,
     tags: [...workspaceTags],
     photo: workspacePhoto,
-    nodes,
+    nodes: nodes.filter((node) => !node.isRemote),
     connections,
     workspacePan: { ...workspacePan },
   };
@@ -830,8 +843,9 @@ function makeWorkspaceRegistryEntry(snapshot, includeContent = true) {
 
 function saveState() {
   const snapshot = getWorkspaceSnapshot();
+  const persistentNodes = nodes.filter((node) => !node.isRemote);
   const state = {
-    nodes,
+    nodes: persistentNodes,
     connections,
     workspaceName,
     workspaceDescription,
@@ -840,7 +854,7 @@ function saveState() {
   };
   // Estime o volume pelo conteúdo antes de serializar para não criar strings
   // gigantes só para descobrir que localStorage não tem espaço suficiente.
-  const estimatedContentChars = nodes.reduce(
+  const estimatedContentChars = persistentNodes.reduce(
     (total, node) =>
       total + (typeof node.content === "string" ? node.content.length : 0),
     0,
@@ -1533,9 +1547,11 @@ function updateWorkspaceNameUI() {
     mind.appendChild(label);
   }
 
-  label.textContent = workspaceName;
+  const displayName = remoteWorkspaceDisplayName || workspaceName;
+  label.textContent = displayName;
   label.title = [
-    `${tr("currentWorkspace")}: ${workspaceName}`,
+    `${tr("currentWorkspace")}: ${displayName}`,
+    remoteWorkspaceDisplayName ? "Repositório remoto" : "",
     workspaceDescription,
     workspaceTags.length
       ? `${tr("workspaceTags")}: ${workspaceTags.join(", ")}`
@@ -1548,7 +1564,7 @@ function updateWorkspaceNameUI() {
     "#explorer-toggle .explorer-label",
   );
   if (explorerLabel) {
-    explorerLabel.textContent = workspaceName;
+    explorerLabel.textContent = displayName;
     explorerLabel.title = tr("workspaceRename");
     explorerLabel.style.cursor = "text";
     explorerLabel.onclick = (event) => {
@@ -1569,6 +1585,7 @@ function updateWorkspaceNameUI() {
       event.stopPropagation();
       if (workspaceLabelClickTimer) clearTimeout(workspaceLabelClickTimer);
       workspaceLabelClickTimer = null;
+      if (remoteWorkspaceDisplayName) return;
       beginWorkspaceRename(explorerLabel);
     };
   }
@@ -1576,6 +1593,7 @@ function updateWorkspaceNameUI() {
   label.ondblclick = (event) => {
     event.preventDefault();
     event.stopPropagation();
+    if (remoteWorkspaceDisplayName) return;
     beginWorkspaceRename(label);
   };
   label.oncontextmenu = (event) => {
@@ -2544,6 +2562,9 @@ function renderNodes() {
   nodeLayer.innerHTML = "";
 
   for (const node of nodes) {
+    // Arquivos de repositórios remotos vivem apenas no Explorer/editor e não
+    // devem poluir o mapa gráfico do workspace local.
+    if (node.isRemote) continue;
     highestNodeZIndex = Math.max(highestNodeZIndex, Number(node.zIndex) || 0);
     nodeLayer.appendChild(createNodeElement(node));
     updateEmptyFileDeletionTimer(node);
@@ -2558,30 +2579,26 @@ function renderNodes() {
 function refreshExplorerList() {
   const list = document.getElementById("explorer-files");
   if (!list) return;
-  if (window.darkStudioRemoteWorkspaceActive) {
-    list.hidden = true;
-    const editorTabs = document.getElementById("editor-tabs");
-    if (editorTabs) editorTabs.hidden = true;
-    const editorInput = document.getElementById("Editor-Input");
-    const emptyState = document.getElementById("workspace-empty-state");
-    if (editorInput) editorInput.hidden = false;
-    if (emptyState) emptyState.hidden = true;
-    return;
-  }
+  // Enquanto um repositório remoto está ativo, o Explorer lista apenas os
+  // arquivos remotos, apresentados como arquivos normais do workspace.
+  const remoteActive = Boolean(window.darkStudioRemoteWorkspaceActive);
+  const sourceNodes = remoteActive
+    ? nodes.filter((node) => node.isRemote)
+    : nodes.filter((node) => !node.isRemote);
   list.hidden = false;
   list.replaceChildren();
 
   // Pastas não contam como arquivos para o estado vazio do editor.
-  const hasWorkspaceFiles = nodes.some((node) => node.type !== "folder");
+  const hasWorkspaceFiles = sourceNodes.some((node) => node.type !== "folder");
   const editorInput = document.getElementById("Editor-Input");
   const emptyState = document.getElementById("workspace-empty-state");
   if (editorInput) editorInput.hidden = !hasWorkspaceFiles;
   if (emptyState) emptyState.hidden = hasWorkspaceFiles;
 
-  if (!nodes.length) {
+  if (!sourceNodes.length) {
     const empty = document.createElement("div");
     empty.className = "explorer-empty";
-    empty.textContent = tr("explorerEmpty");
+    empty.textContent = remoteActive ? "Nenhum arquivo no repositório." : tr("explorerEmpty");
     list.appendChild(empty);
     return;
   }
@@ -2592,7 +2609,7 @@ function refreshExplorerList() {
       numeric: true,
     });
   const childrenOf = (parent) =>
-    nodes
+    sourceNodes
       .filter((node) => (node.parentFolderId || null) === (parent?.id || null))
       .sort((a, b) => {
         const aFolder = a.type === "folder";
@@ -2661,7 +2678,7 @@ function refreshExplorerList() {
       label.style.fontSize = "14px";
       label.textContent = node.name;
       item.appendChild(icon);
-      if (node.type !== "folder") {
+      if (node.type !== "folder" && !node.isRemote) {
         const renameAction = document.createElement("span");
         renameAction.className =
           "explorer-inline-action explorer-rename-action";
@@ -2676,7 +2693,7 @@ function refreshExplorerList() {
         item.appendChild(renameAction);
       }
       item.appendChild(label);
-      if (node.type !== "folder") {
+      if (node.type !== "folder" && !node.isRemote) {
         const deleteAction = document.createElement("span");
         deleteAction.className =
           "explorer-inline-action explorer-delete-action";
@@ -2714,6 +2731,156 @@ function refreshExplorerList() {
   renderBranch(null, list);
 }
 window.darkStudioRefreshWorkspaceExplorer = refreshExplorerList;
+
+// ============================================================
+// INTEGRAÇÃO COM REPOSITÓRIOS REMOTOS
+// ============================================================
+// Os arquivos de um repositório remoto são injetados como nós normais do
+// Workspace (apenas no Explorer/abas do editor). Eles não aparecem no mapa
+// gráfico e não são gravados no armazenamento local.
+
+function remoteWorkspaceNodeId(repo, branch, path) {
+  return "remote::" + repo + "::" + branch + "::" + path;
+}
+
+function isRemoteBinaryPath(path) {
+  const extension = getFileExtension(path);
+  return (
+    IMAGE_FILE_EXTENSIONS.has(extension) ||
+    BINARY_FILE_EXTENSIONS.has(extension)
+  );
+}
+
+window.darkStudioBeginRemoteWorkspace = (repo) => {
+  remoteWorkspaceDisplayName = repo || "";
+  window.darkStudioRemoteWorkspaceActive = Boolean(repo);
+  updateWorkspaceNameUI();
+};
+
+window.darkStudioSetWorkspaceDisplayName = (name) => {
+  remoteWorkspaceDisplayName = name || "";
+  updateWorkspaceNameUI();
+};
+
+window.darkStudioSetRemoteWorkspaceTree = (entries, repo, branch) => {
+  if (!Array.isArray(entries) || !repo || !branch) return 0;
+
+  nodes = nodes.filter((node) => !node.isRemote);
+  openEditorTabIds = openEditorTabIds.filter(
+    (id) => !String(id).startsWith("remote::"),
+  );
+  if (String(activeEditorTabId || "").startsWith("remote::"))
+    activeEditorTabId = "";
+  if (String(lastActiveEditorTabId || "").startsWith("remote::"))
+    lastActiveEditorTabId = "";
+  if (currentEditingNode?.isRemote) {
+    currentEditingNode = null;
+    window.darkStudioWorkspaceCurrentFile = null;
+    window.editor?.setValue?.("");
+  }
+
+  const folderPaths = new Set();
+  const addParentFolders = (path) => {
+    const parts = path.split("/");
+    for (let index = 1; index < parts.length; index += 1) {
+      folderPaths.add(parts.slice(0, index).join("/"));
+    }
+  };
+
+  for (const entry of entries) {
+    if (!entry?.path) continue;
+    if (entry.type === "tree") folderPaths.add(entry.path);
+    addParentFolders(entry.path);
+  }
+
+  const sortedFolders = [...folderPaths].sort(
+    (a, b) => a.split("/").length - b.split("/").length,
+  );
+  for (const path of sortedFolders) {
+    const parentPath = path.includes("/")
+      ? path.slice(0, path.lastIndexOf("/"))
+      : "";
+    nodes.push({
+      id: remoteWorkspaceNodeId(repo, branch, path),
+      name: path.split("/").pop(),
+      content: "",
+      filePath: path,
+      type: "folder",
+      isOpen: true,
+      isRemote: true,
+      remoteRepo: repo,
+      remoteBranch: branch,
+      remotePath: path,
+      parentFolderId: parentPath
+        ? remoteWorkspaceNodeId(repo, branch, parentPath)
+        : null,
+      x: 0,
+      y: 0,
+      width: 144,
+      height: 48,
+      vx: 0,
+      vy: 0,
+    });
+  }
+
+  let fileCount = 0;
+  for (const entry of entries) {
+    if (!entry?.path || entry.type !== "blob") continue;
+    const path = entry.path;
+    const parentPath = path.includes("/")
+      ? path.slice(0, path.lastIndexOf("/"))
+      : "";
+    const binary = isRemoteBinaryPath(path);
+    nodes.push({
+      id: remoteWorkspaceNodeId(repo, branch, path),
+      name: path.split("/").pop(),
+      content: "",
+      filePath: path,
+      type: binary ? "binary" : "text",
+      isRemote: true,
+      remoteLoaded: binary,
+      remoteRepo: repo,
+      remoteBranch: branch,
+      remotePath: path,
+      remoteSha: entry.sha || "",
+      parentFolderId: parentPath
+        ? remoteWorkspaceNodeId(repo, branch, parentPath)
+        : null,
+      x: 0,
+      y: 0,
+      width: 144,
+      height: 48,
+      vx: 0,
+      vy: 0,
+    });
+    fileCount += 1;
+  }
+
+  refreshExplorerList();
+  saveAndRenderEditorTabs();
+  updateWorkspaceNameUI();
+  return fileCount;
+};
+
+window.darkStudioEndRemoteWorkspace = () => {
+  nodes = nodes.filter((node) => !node.isRemote);
+  openEditorTabIds = openEditorTabIds.filter(
+    (id) => !String(id).startsWith("remote::"),
+  );
+  if (String(activeEditorTabId || "").startsWith("remote::"))
+    activeEditorTabId = "";
+  if (String(lastActiveEditorTabId || "").startsWith("remote::"))
+    lastActiveEditorTabId = "";
+  currentEditingNode = null;
+  window.darkStudioWorkspaceCurrentFile = null;
+  remoteWorkspaceDisplayName = "";
+  window.darkStudioRemoteWorkspaceActive = false;
+  updateWorkspaceNameUI();
+  refreshExplorerList();
+  saveAndRenderEditorTabs();
+};
+
+window.darkStudioGetWorkspaceNode = getNode;
 
 // ============================================================
 // PASTAS ANINHADAS
@@ -4330,6 +4497,7 @@ function syncCurrentEditorToMap() {
   }
 
   currentEditingNode.content = window.editor.getValue();
+  if (currentEditingNode.isRemote) return;
   updateEmptyFileDeletionTimer(currentEditingNode);
   saveState();
 }
@@ -4369,7 +4537,7 @@ function showAutomaticWorkspaceEmptyState() {
 }
 
 function updateEmptyFileDeletionTimer(node) {
-  if (!emptyFileDeletionEnabled) {
+  if (!emptyFileDeletionEnabled || node?.isRemote) {
     if (node?.id) clearEmptyFileDeletionTimer(node.id);
     return;
   }
@@ -4500,6 +4668,22 @@ function configureEmptyFileAutoDeletion() {
 function openNodeInEditor(node) {
   if (!node || node.type === "folder") return;
 
+  // Arquivos remotos podem não ter conteúdo carregado ainda. Nesse caso o
+  // carregamento é assíncrono e, ao terminar, a abertura normal continua.
+  if (node.isRemote && !node.remoteLoaded) {
+    if (node.remoteLoading) return;
+    node.remoteLoading = true;
+    Promise.resolve(window.darkStudioLoadRemoteNode?.(node))
+      .then((loaded) => {
+        node.remoteLoading = false;
+        if (loaded) openNodeInEditor(node);
+      })
+      .catch(() => {
+        node.remoteLoading = false;
+      });
+    return;
+  }
+
   const binaryState = document.getElementById("binary-file-state");
   if (binaryState) binaryState.hidden = true;
 
@@ -4527,7 +4711,8 @@ function openNodeInEditor(node) {
   if (!openEditorTabIds.includes(node.id)) openEditorTabIds.push(node.id);
   saveAndRenderEditorTabs();
   window.darkStudioWorkspaceCurrentFile = node;
-  rememberActiveWorkspaceFile(node);
+  if (!node.isRemote) rememberActiveWorkspaceFile(node);
+  if (node.isRemote) window.darkStudioOnRemoteNodeOpened?.(node);
   try {
     localStorage.setItem("darkstudio-editor-session-mode", "workspace");
   } catch {}
@@ -4817,6 +5002,9 @@ function installWorkspaceAutosave() {
     if (!currentEditingNode) return;
 
     currentEditingNode.content = window.editor.getValue();
+    // Arquivos remotos não pertencem ao workspace local: nada de autoexclusão
+    // de arquivos vazios nem gravação do conteúdo no armazenamento local.
+    if (currentEditingNode.isRemote) return;
     updateEmptyFileDeletionTimer(currentEditingNode);
     saveState();
   });
@@ -4868,6 +5056,8 @@ function deleteNode(nodeId) {
   const deleted = getNode(nodeId);
 
   if (!deleted) return;
+  // Arquivos remotos não podem ser excluídos pelo Workspace local.
+  if (deleted.isRemote) return;
 
   // Remove a pasta e seus descendentes se for uma pasta.
   const idsToDelete = new Set([nodeId]);
@@ -5239,6 +5429,8 @@ function wireUI() {
     if (!button) return;
     const node = getNode(button.dataset.nodeId);
     if (!node || node.type === "folder") return;
+    // Arquivos remotos são somente leitura no Explorer: sem renomear/mover.
+    if (node.isRemote) return;
 
     event.preventDefault();
     event.stopPropagation();
@@ -5257,7 +5449,7 @@ function wireUI() {
         : event.target?.parentElement;
     const button = target?.closest("button.explorer-file[data-node-id]");
     const node = button ? getNode(button.dataset.nodeId) : null;
-    if (!node || !event.dataTransfer) return;
+    if (!node || node.isRemote || !event.dataTransfer) return;
     event.dataTransfer.setData("application/x-darkstudio-node", node.id);
     event.dataTransfer.setData("text/plain", node.filePath || node.name);
     event.dataTransfer.effectAllowed = "move";
@@ -5535,6 +5727,7 @@ document.addEventListener("drop", async (event) => {
 // API para a barra lateral alternar entre o editor e o mapa gráfico.
 window.darkStudioShowWorkspaceMap = showMap;
 window.darkStudioShowWorkspaceEditor = showEditor;
+window.darkStudioOpenWorkspaceNode = openNodeInEditor;
 
 // Recebe texto encaminhado pelo app Android e sempre cria um novo item.
 // O item ativo e os demais itens do Workspace não são substituídos.
