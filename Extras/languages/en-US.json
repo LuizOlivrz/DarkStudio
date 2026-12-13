@@ -235,5 +235,8 @@
   "extensionStatusPaused": "Paused globally",
   "extensionStatusEnabled": "Active",
   "extensionStatusDisabled": "Disabled",
-  "extensionsNoActiveRestart": "There are no active extensions to restart."
+  "extensionsNoActiveRestart": "There are no active extensions to restart.",
+  "notificationConfirm": "Confirm",
+  "notificationCancel": "Cancel",
+  "notificationDismiss": "Got it"
 }

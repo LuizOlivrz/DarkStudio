@@ -343,7 +343,7 @@ if (!blockWeb) {
     if (!command) throw new Error("O comando está vazio.");
     if (hardBlocked(command)) throw new Error("Comando bloqueado por segurança: pode danificar o sistema.");
     if (localStorage.getItem(TERMINAL_AUTO_APPROVE_KEY) !== "true" && !readOnly(command)) {
-      if (!window.confirm(`NightCoder deseja executar no terminal:\n\n${command}\n\nPermitir este comando?`))
+      if (!await window.darkStudioNotify.confirm(`NightCoder deseja executar no terminal:\n\n${command}\n\nPermitir este comando?`))
         return { cancelled: true, message: "O usuário não autorizou o comando." };
     }
     const result = await window.darkStudioDesktop?.agentTerminalRun?.({ command, shell: args.shell });
@@ -357,14 +357,14 @@ if (!blockWeb) {
       ? window.darkStudioDesktop.agentWorkspaceRead(args) : window.darkStudioAgentTools?.readFile?.(args),
     write_workspace_file: async (args) => {
       const path = String(args?.path || "").trim();
-      if (!window.confirm(`NightCoder deseja criar ou alterar o arquivo "${path}" no Workspace.\n\nDeseja permitir esta alteração?`))
+      if (!await window.darkStudioNotify.confirm(`NightCoder deseja criar ou alterar o arquivo "${path}" no Workspace.\n\nDeseja permitir esta alteração?`))
         return { cancelled: true, message: "O usuário não autorizou a alteração." };
       return window.darkStudioDesktop?.isDesktop
         ? window.darkStudioDesktop.agentWorkspaceWrite(args) : window.darkStudioAgentTools?.writeFile?.(args);
     },
     patch_workspace_file: async (args) => {
       const path = String(args?.path || "").trim();
-      if (!window.confirm(`NightCoder deseja alterar um trecho de "${path}" no Workspace.\n\nDeseja permitir esta alteração?`))
+      if (!await window.darkStudioNotify.confirm(`NightCoder deseja alterar um trecho de "${path}" no Workspace.\n\nDeseja permitir esta alteração?`))
         return { cancelled: true, message: "O usuário não autorizou a alteração." };
       return window.darkStudioDesktop?.isDesktop
         ? window.darkStudioDesktop.agentWorkspacePatch(args) : { error: "Edição pontual disponível no aplicativo desktop." };

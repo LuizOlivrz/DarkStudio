@@ -233,5 +233,8 @@
   "extensionStatusPaused": "Приостановлено глобально",
   "extensionStatusEnabled": "Активно",
   "extensionStatusDisabled": "Отключено",
-  "extensionsNoActiveRestart": "Нет активных расширений для перезапуска."
+  "extensionsNoActiveRestart": "Нет активных расширений для перезапуска.",
+  "notificationConfirm": "Подтвердить",
+  "notificationCancel": "Отмена",
+  "notificationDismiss": "Понятно"
 }

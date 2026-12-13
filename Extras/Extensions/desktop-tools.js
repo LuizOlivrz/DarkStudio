@@ -299,7 +299,7 @@ async function renderSerial(root) {
   const upload = button("Enviar código aberto à placa…", async () => {
     const content = window.editor?.getValue?.() || document.getElementById("Editor-Input")?.value || "";
     if (!content) { output.textContent += "\nAbra um sketch ou cole o código no editor."; return; }
-    if (!confirm(`Enviar o código atual para ${fqbn.value} pela porta ${port.value}?`)) return;
+    if (!await window.darkStudioNotify.confirm(`Enviar o código atual para ${fqbn.value} pela porta ${port.value}?`)) return;
     const result = await window.darkStudioDesktop.arduinoUpload({ fqbn: fqbn.value, port: port.value, content });
     output.textContent += `\n${result.output || ""}\n${result.message || (result.ok ? "Upload concluído." : "Falha no upload.")}`;
   });
