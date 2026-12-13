@@ -227,5 +227,6 @@
   "debuggerToggleTitle": "Aktuelle Datei ein- oder ausklappen",
   "notificationConfirm": "Bestätigen",
   "notificationCancel": "Abbrechen",
-  "notificationDismiss": "Verstanden"
+  "notificationDismiss": "Verstanden",
+  "remoteWorkspaceConfirm": "Den aktuellen Explorer durch das Repository {repo} ersetzen?\n\nIhre lokalen Dateien bleiben erhalten. Sie können jederzeit zum lokalen Workspace zurückkehren."
 }

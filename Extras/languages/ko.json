@@ -227,5 +227,6 @@
   "debuggerToggleTitle": "현재 파일 펼치기 또는 접기",
   "notificationConfirm": "확인",
   "notificationCancel": "취소",
-  "notificationDismiss": "알겠습니다"
+  "notificationDismiss": "알겠습니다",
+  "remoteWorkspaceConfirm": "현재 Explorer를 {repo} 저장소로 바꾸시겠습니까?\n\n로컬 파일은 유지되며 언제든 로컬 작업 공간으로 돌아갈 수 있습니다."
 }

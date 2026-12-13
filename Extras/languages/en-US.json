@@ -238,5 +238,6 @@
   "extensionsNoActiveRestart": "There are no active extensions to restart.",
   "notificationConfirm": "Confirm",
   "notificationCancel": "Cancel",
-  "notificationDismiss": "Got it"
+  "notificationDismiss": "Got it",
+  "remoteWorkspaceConfirm": "Replace the current Explorer with repository {repo}?\n\nYour local files will be preserved. You can return to the local workspace at any time."
 }

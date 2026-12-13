@@ -227,5 +227,6 @@
   "debuggerToggleTitle": "展开或折叠当前文件",
   "notificationConfirm": "确认",
   "notificationCancel": "取消",
-  "notificationDismiss": "知道了"
+  "notificationDismiss": "知道了",
+  "remoteWorkspaceConfirm": "要用仓库 {repo} 替换当前 Explorer 吗？\n\n本地文件会保留，你可以随时切回本地工作区。"
 }

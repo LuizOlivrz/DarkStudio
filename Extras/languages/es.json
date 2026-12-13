@@ -227,5 +227,6 @@
   "debuggerToggleTitle": "Expandir o contraer el archivo actual",
   "notificationConfirm": "Confirmar",
   "notificationCancel": "Cancelar",
-  "notificationDismiss": "Entendido"
+  "notificationDismiss": "Entendido",
+  "remoteWorkspaceConfirm": "¿Reemplazar el Explorer actual por el repositorio {repo}?\n\nTus archivos locales se conservarán. Puedes volver al espacio de trabajo local cuando quieras."
 }

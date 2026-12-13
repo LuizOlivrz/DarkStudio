@@ -227,5 +227,6 @@
   "debuggerToggleTitle": "現在のファイルを展開または折りたたむ",
   "notificationConfirm": "確認",
   "notificationCancel": "キャンセル",
-  "notificationDismiss": "了解"
+  "notificationDismiss": "了解",
+  "remoteWorkspaceConfirm": "現在の Explorer をリポジトリ {repo} に置き換えますか？\n\nローカルファイルは保持され、いつでもローカルのワークスペースに戻せます。"
 }

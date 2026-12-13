@@ -238,5 +238,6 @@
   "extensionsNoActiveRestart": "Não há extensões ativas para reiniciar.",
   "notificationConfirm": "Confirmar",
   "notificationCancel": "Cancelar",
-  "notificationDismiss": "Entendi"
+  "notificationDismiss": "Entendi",
+  "remoteWorkspaceConfirm": "Substituir o Explorer atual pelo repositório {repo}?\n\nOs arquivos locais serão preservados. Você poderá voltar ao workspace local quando quiser."
 }

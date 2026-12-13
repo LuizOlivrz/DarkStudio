@@ -718,11 +718,11 @@ function rememberActiveWorkspaceFile(node) {
 }
 
 function restoreActiveWorkspaceFile() {
+  if (window.darkStudioRemoteWorkspaceActive) return false;
   try {
-    if (
-      localStorage.getItem("darkstudio-editor-session-mode") === "external-file"
-    )
-      return false;
+    if (["external-file", "workspace-folder"].includes(
+      localStorage.getItem("darkstudio-editor-session-mode")
+    )) return false;
   } catch {}
   let savedId = "";
   try {
@@ -739,6 +739,7 @@ function restoreActiveWorkspaceFile() {
   openNodeInEditor(node);
   return true;
 }
+window.darkStudioRestoreActiveWorkspaceFile = restoreActiveWorkspaceFile;
 
 function getNodeElement(id) {
   return (
@@ -2557,6 +2558,17 @@ function renderNodes() {
 function refreshExplorerList() {
   const list = document.getElementById("explorer-files");
   if (!list) return;
+  if (window.darkStudioRemoteWorkspaceActive) {
+    list.hidden = true;
+    const editorTabs = document.getElementById("editor-tabs");
+    if (editorTabs) editorTabs.hidden = true;
+    const editorInput = document.getElementById("Editor-Input");
+    const emptyState = document.getElementById("workspace-empty-state");
+    if (editorInput) editorInput.hidden = false;
+    if (emptyState) emptyState.hidden = true;
+    return;
+  }
+  list.hidden = false;
   list.replaceChildren();
 
   // Pastas não contam como arquivos para o estado vazio do editor.
@@ -2701,6 +2713,7 @@ function refreshExplorerList() {
 
   renderBranch(null, list);
 }
+window.darkStudioRefreshWorkspaceExplorer = refreshExplorerList;
 
 // ============================================================
 // PASTAS ANINHADAS
@@ -4812,6 +4825,12 @@ function installWorkspaceAutosave() {
 window.addEventListener("darkstudio:external-file-opened", () => {
   // O conteúdo do Workspace já foi salvo pelo autosave; não associe o arquivo
   // físico aberto à entrada virtual anterior.
+  syncCurrentEditorToMap();
+  currentEditingNode = null;
+  window.darkStudioWorkspaceCurrentFile = null;
+});
+
+window.addEventListener("darkstudio:remote-workspace-opened", () => {
   syncCurrentEditorToMap();
   currentEditingNode = null;
   window.darkStudioWorkspaceCurrentFile = null;

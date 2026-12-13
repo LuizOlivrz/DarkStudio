@@ -236,5 +236,6 @@
   "extensionsNoActiveRestart": "Нет активных расширений для перезапуска.",
   "notificationConfirm": "Подтвердить",
   "notificationCancel": "Отмена",
-  "notificationDismiss": "Понятно"
+  "notificationDismiss": "Понятно",
+  "remoteWorkspaceConfirm": "Заменить текущий Explorer репозиторием {repo}?\n\nЛокальные файлы будут сохранены. Вы сможете вернуться к локальному рабочему пространству в любое время."
 }
