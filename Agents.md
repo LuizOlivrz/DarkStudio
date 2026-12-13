@@ -352,6 +352,7 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 
 | Data e hora | Modelo | Resumo | Referência |
 | --- | --- | --- | --- |
+| 2026/12/13 17:33 -03:00 | GPT [6 - GPT-6] | Corrigiu a coluna do painel de avisos para posicioná-lo abaixo do conteúdo principal no desktop; removeu regra condicional conflitante. | Branch `Padronizar-alertas`; commit 6c020e4 |
 | 2026/12/12 11:01 -03:00 | Big Pickle [opencode - big-pickle] | Corrigiu a exibição e o posicionamento do painel de avisos no desktop, mobile e layout compacto; estabilizou a confirmação de pull dos repositórios remotos. | Branch `Padronizar-alertas` |
 | 2026/12/12 10:37 -03:00 | GPT [6 - GPT-6] | Padronizou alertas e confirmações em um painel integrado abaixo do conteúdo principal, com ações assíncronas e traduções. | Branch `Padronizar-alertas` |
 | 2026/12/12 10:12 -03:00 | Big Pickle [opencode - big-pickle] | Corrigiu sintaxe da API GitHub, callback OAuth por origem permitida, pull/trava de concorrência nos repositórios remotos e pequenos ajustes de UI. | Branch `main` |
