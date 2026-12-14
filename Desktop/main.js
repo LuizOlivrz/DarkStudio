@@ -661,6 +661,33 @@ app.whenReady().then(async () => {
 
   await protocol.handle("app", async (request) => {
     const requestUrl = new URL(request.url);
+    const functionMatch = requestUrl.pathname.match(/^\\/\\.netlify\\/functions\\/(github-auth|github-api)$/);
+    if (functionMatch) {
+      const upstream = new URL(requestUrl.pathname + requestUrl.search, "https://darkstudio-code.netlify.app");
+      const headers = new Headers(request.headers);
+      headers.delete("host");
+      headers.set("origin", "https://darkstudio-code.netlify.app");
+      headers.set("referer", "https://darkstudio-code.netlify.app/");
+      const options = { method: request.method, headers, redirect: "manual" };
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        options.body = await request.arrayBuffer();
+      }
+      try {
+        const response = await net.fetch(upstream.toString(), options);
+        return new Response(response.body, {
+          status: response.status,
+          statusText: response.statusText,
+          headers: response.headers,
+        });
+      } catch (error) {
+        console.error("DarkStudio: falha ao acessar função Netlify no Desktop.", error);
+        return new Response(JSON.stringify({ error: "Não foi possível acessar o serviço GitHub." }), {
+          status: 502,
+          headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+        });
+      }
+    }
+
     const requestedPath = decodeURIComponent(requestUrl.pathname || "/index.html");
     const relativePath = requestedPath.replace(/^[/\\]+/, "");
     const safeRelativePath = path.normalize(relativePath);

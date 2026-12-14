@@ -1,6 +1,13 @@
 import { randomBytes } from "node:crypto";
 import { STATE_COOKIE, clearCookie, cookie, json, parseCookies, signState, verifyState, sessionCookie } from "./github-session.mjs";
 
+function desktopReturnUrl(value, status) {
+  if (value !== "app://darkstudio/index.html") return `/?github=${status}`;
+  const target = new URL(value);
+  target.searchParams.set("github", status);
+  return target.toString();
+}
+
 function callbackUrl(request) {
   const url = new URL(request.url);
   const origin = `${url.protocol}//${url.host}`;
@@ -24,25 +31,32 @@ export default async (request) => {
       return json({ error: "GitHub authentication is not configured on the server." }, 503);
     }
     const nonce = randomBytes(32).toString("base64url");
+    const returnTo = url.searchParams.get("return_to") === "app://darkstudio/index.html"
+      ? "app://darkstudio/index.html"
+      : "";
+    const signedState = `${nonce}.${returnTo}`;
     const authorize = new URL("https://github.com/login/oauth/authorize");
     authorize.searchParams.set("client_id", process.env.GITHUB_CLIENT_ID);
     authorize.searchParams.set("redirect_uri", callbackUrl(request));
     authorize.searchParams.set("state", nonce);
     authorize.searchParams.set("allow_signup", "true");
     const headers = new Headers({ Location: authorize.toString(), "Cache-Control": "no-store" });
-    headers.append("Set-Cookie", cookie(STATE_COOKIE, `${nonce}.${signState(nonce)}`, { maxAge: 600 }));
+    headers.append("Set-Cookie", cookie(STATE_COOKIE, `${signedState}.${signState(signedState)}`, { maxAge: 600 }));
     return new Response(null, { status: 302, headers });
   }
 
   const cookies = parseCookies(request);
   const stored = cookies[STATE_COOKIE] || "";
-  const separator = stored.lastIndexOf(".");
-  const storedState = separator > 0 ? stored.slice(0, separator) : "";
-  const signature = separator > 0 ? stored.slice(separator + 1) : "";
+  const signatureSeparator = stored.lastIndexOf(".");
+  const signedState = signatureSeparator > 0 ? stored.slice(0, signatureSeparator) : "";
+  const signature = signatureSeparator > 0 ? stored.slice(signatureSeparator + 1) : "";
+  const stateSeparator = signedState.indexOf(".");
+  const storedState = stateSeparator >= 0 ? signedState.slice(0, stateSeparator) : signedState;
+  const returnTo = stateSeparator >= 0 ? signedState.slice(stateSeparator + 1) : "";
   const headers = new Headers({ "Cache-Control": "no-store" });
   headers.append("Set-Cookie", clearCookie(STATE_COOKIE));
-  if (!state || state !== storedState || !verifyState(state, signature)) {
-    headers.set("Location", "/?github=auth-error");
+  if (!state || state !== storedState || !verifyState(signedState, signature)) {
+    headers.set("Location", desktopReturnUrl(returnTo, "auth-error"));
     return new Response(null, { status: 302, headers });
   }
 
@@ -59,7 +73,7 @@ export default async (request) => {
   const tokenData = await tokenResponse.json().catch(() => ({}));
   if (!tokenResponse.ok || typeof tokenData.access_token !== "string") {
     console.error("GitHub OAuth token exchange failed:", tokenResponse.status);
-    headers.set("Location", "/?github=auth-error");
+    headers.set("Location", desktopReturnUrl(returnTo, "auth-error"));
     return new Response(null, { status: 302, headers });
   }
 
@@ -69,6 +83,6 @@ export default async (request) => {
     expiresAt: Date.now() + Math.max(60, Number(tokenData.expires_in) || 28800) * 1000,
   };
   headers.append("Set-Cookie", sessionCookie(session));
-  headers.set("Location", "/?github=connected");
+  headers.set("Location", desktopReturnUrl(returnTo, "connected"));
   return new Response(null, { status: 302, headers });
 };

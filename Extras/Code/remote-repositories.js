@@ -555,7 +555,13 @@ if (root) {
   }
 
   connectButton.addEventListener("click", () => {
-    if (!state.busy) location.href = AUTH + "?action=login";
+    if (state.busy) return;
+    const authUrl = new URL(AUTH, location.href);
+    authUrl.searchParams.set("action", "login");
+    if (window.darkStudioDesktop?.isDesktop === true) {
+      authUrl.searchParams.set("return_to", "app://darkstudio/index.html");
+    }
+    location.href = authUrl.toString();
   });
   logoutButton.addEventListener("click", async () => {
     if (state.busy) return;
