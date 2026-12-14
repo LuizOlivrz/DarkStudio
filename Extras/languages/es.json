@@ -237,5 +237,7 @@
   "remoteRepositoriesDescription": "Conecta GitHub, explora repositorios y ramas, abre archivos en Monaco Editor y envía commits.",
   "remoteRepositoriesToggle": "Activar la extensión de repositorios remotos",
   "extensionVerified": "Verificada",
-  "extensionOptions": "Opciones"
+  "extensionOptions": "Opciones",
+  "integratedExtensions": "Extensiones integradas",
+  "installedExtensions": "Extensiones instaladas"
 }

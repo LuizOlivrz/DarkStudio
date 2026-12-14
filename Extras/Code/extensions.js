@@ -29,13 +29,12 @@ window.darkStudioExtensionsLoaded = true;
 const t = (key) => window.darkStudioTranslate?.(key) || key;
 const panel = document.getElementById("extensions-panel");
 const list = document.getElementById("extensions-list");
+const integratedList = document.getElementById("extensions-integrated-list");
 const emptyState = document.getElementById("extensions-empty");
 const fileInput = document.getElementById("extensions-file-input");
 const folderInput = document.getElementById("extensions-folder-input");
 const records = new Map();
 let nextElementHandle = 0;
-let bundledRemoteExtensionCard = null;
-
 function getExtensionPreview(assets = {}) {
   const candidates = [
     "Assets/demo/preview.webp", "Assets/demo/preview.png", "Assets/demo/preview.jpg",
@@ -561,7 +560,7 @@ async function setExtensionEnabled(extension, enabled) {
 
 function renderExtensions() {
   if (!list || !emptyState) return;
-  emptyState.hidden = records.size > 0 || Boolean(bundledRemoteExtensionCard);
+  emptyState.hidden = records.size > 0;
   const panic = localStorage.getItem(PANIC_KEY) === "1";
   const restartAllButton = document.getElementById("extensions-restart-all-button");
   const panicButton = document.getElementById("extensions-panic-button");
@@ -826,7 +825,7 @@ async function renderBundledCatalog() {
 }
 
 window.addEventListener("message", handleExtensionMessage);
-bundledRemoteExtensionCard = registerRemoteRepositoriesExtension({ list });
+registerRemoteRepositoriesExtension({ list: integratedList });
 renderExtensions();
 renderBundledCatalog();
 

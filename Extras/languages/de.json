@@ -237,5 +237,7 @@
   "remoteRepositoriesDescription": "Verbinde GitHub, durchsuche Repositories und Branches, öffne Dateien im Monaco Editor und übertrage Commits.",
   "remoteRepositoriesToggle": "Erweiterung Remote-Repositories aktivieren",
   "extensionVerified": "Verifiziert",
-  "extensionOptions": "Optionen"
+  "extensionOptions": "Optionen",
+  "integratedExtensions": "Integrierte Erweiterungen",
+  "installedExtensions": "Installierte Erweiterungen"
 }

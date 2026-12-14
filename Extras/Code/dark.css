@@ -5585,3 +5585,14 @@ html:not(.desktop-app) #system-now-playing-option {
 .ds-extension-options-body .ds-extension-controls { margin:10px 0; }
 .ds-extension-options-body .ds-extension-learn { display:inline-block; margin-top:8px; }
 #remote-repositories-launcher[hidden] { display:none !important; }
+
+
+/* Separação visual entre extensões integradas e pacotes instalados pelo usuário. */
+#extensions-panel #extensions-integrated,
+#extensions-panel #extensions-installed { margin-top: 22px; }
+#extensions-panel #extensions-integrated > h2,
+#extensions-panel #extensions-installed > h2 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: var(--secondary-color, #a855f7);
+}

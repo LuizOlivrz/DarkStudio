@@ -237,5 +237,7 @@
   "remoteRepositoriesDescription": "连接 GitHub，浏览仓库和分支，在 Monaco Editor 中打开文件并推送提交。",
   "remoteRepositoriesToggle": "启用远程仓库扩展程序",
   "extensionVerified": "已验证",
-  "extensionOptions": "选项"
+  "extensionOptions": "选项",
+  "integratedExtensions": "内置扩展程序",
+  "installedExtensions": "已安装的扩展程序"
 }

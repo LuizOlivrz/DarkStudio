@@ -39,3 +39,6 @@ O gerenciador exibe uma imagem de exemplo quando o pacote inclui um destes arqui
 Na ausência de uma prévia, o ícone obrigatório `demo.ico` é exibido. A descrição pode ser informada no arquivo obrigatório `Assets/demo/demo.txt`.
 
 Extensões importadas são identificadas como **não verificadas**. O campo `verified` do manifesto não concede um selo de confiança. O selo de verificação é reservado às extensões integradas e reconhecidas pelo DarkStudio.
+
+
+O catálogo da aba **Extensões** separa as extensões integradas do DarkStudio dos pacotes instalados pelo usuário. A mensagem de lista vazia refere-se aos pacotes instalados pelo usuário; extensões integradas continuam disponíveis na seção própria.

@@ -237,5 +237,7 @@
   "remoteRepositoriesDescription": "GitHub에 연결하고 저장소와 브랜치를 탐색하고 Monaco Editor에서 파일을 열고 커밋을 푸시합니다.",
   "remoteRepositoriesToggle": "원격 저장소 확장 프로그램 활성화",
   "extensionVerified": "인증됨",
-  "extensionOptions": "옵션"
+  "extensionOptions": "옵션",
+  "integratedExtensions": "기본 제공 확장 프로그램",
+  "installedExtensions": "설치된 확장 프로그램"
 }

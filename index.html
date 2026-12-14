@@ -239,8 +239,15 @@
         <input id="extensions-file-input" type="file" accept=".dsx.json,application/json,.json" hidden />
         <input id="extensions-folder-input" type="file" webkitdirectory directory multiple hidden
           aria-label="Select extension folder" />
-        <p id="extensions-empty" data-i18n="noExtensions">No extensions installed.</p>
-        <div id="extensions-list" aria-live="polite"></div>
+        <section id="extensions-integrated" aria-labelledby="extensions-integrated-heading">
+          <h2 id="extensions-integrated-heading" data-i18n="integratedExtensions">Extensões integradas</h2>
+          <div id="extensions-integrated-list" aria-live="polite"></div>
+        </section>
+        <section id="extensions-installed" aria-labelledby="extensions-installed-heading">
+          <h2 id="extensions-installed-heading" data-i18n="installedExtensions">Extensões instaladas</h2>
+          <p id="extensions-empty" data-i18n="noExtensions">No extensions installed.</p>
+          <div id="extensions-list" aria-live="polite"></div>
+        </section>
         <a href="Extras/Extensions/Community/API.md" target="_blank" rel="noopener" data-i18n="extensionsDocs">Extension API and
           commands</a>
 

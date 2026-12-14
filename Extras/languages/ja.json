@@ -237,5 +237,7 @@
   "remoteRepositoriesDescription": "GitHub に接続し、リポジトリとブランチを参照して、Monaco Editor でファイルを開き、コミットを送信します。",
   "remoteRepositoriesToggle": "リモートリポジトリ拡張機能を有効にする",
   "extensionVerified": "確認済み",
-  "extensionOptions": "オプション"
+  "extensionOptions": "オプション",
+  "integratedExtensions": "組み込み拡張機能",
+  "installedExtensions": "インストール済み拡張機能"
 }
