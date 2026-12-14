@@ -1,13 +1,14 @@
+import { createVerifiedBadge } from "./extension-ui.js";
+
+const t = (key) => window.darkStudioTranslate?.(key) || key;
 const OWNER = "Tal do Lhuyz";
 const OWNER_EMAIL = "luiz.olivrz@proton.me";
 const STATE_KEY = "darkstudio.desktop-extensions.v1";
 const PANIC_KEY = "darkstudio.extensions.panic.v1";
-const VERIFIED = "✓";
-
 const definitions = [
-  { id: "darkstudio.gitlens", name: "GitLens", description: "Git, commits, diferenças, sincronização e grafo do repositório (somente desktop).", view: "git" },
-  { id: "darkstudio.serial-lab", name: "Serial Monitor & Arduino", description: "Portas seriais, detecção de placas e upload com Arduino CLI (somente desktop).", view: "serial" },
-  { id: "darkstudio.circuit-studio", name: "Circuit Studio", description: "Protótipo visual de placas e conexões; simulação lógica básica no navegador.", view: "circuit" },
+  { id: "darkstudio.gitlens", name: "DarkLens", descriptionKey: "darkLensDescription", detailsKey: "darkLensDetails", view: "git" },
+  { id: "darkstudio.serial-lab", name: "Serial Monitor", descriptionKey: "serialMonitorExtensionDescription", detailsKey: "serialMonitorExtensionDetails", view: "serial" },
+  { id: "darkstudio.circuit-studio", name: "Circuit Studio", descriptionKey: "circuitStudioDescription", detailsKey: "circuitStudioDetails", view: "circuit" },
 ];
 
 const desktop = () => window.darkStudioDesktop?.isDesktop === true;
@@ -17,12 +18,14 @@ const el = (tag, text, className) => { const node = document.createElement(tag);
 const button = (text, action) => { const node = el("button", text); node.type = "button"; node.addEventListener("click", action); return node; };
 
 export async function registerDesktopTools({ list, catalogList, panicButton, customExtensions }) {
-  if (!list || !desktop()) { panicButton?.remove(); return; }
+  if (!list && !catalogList) { panicButton?.remove(); return; }
+  const isDesktop = desktop();
   let state = readState();
   let panic = localStorage.getItem(PANIC_KEY) === "1";
   const cardNodes = new Map();
   const tools = new Map();
   const syncToolTabs = () => {
+    if (!isDesktop) return;
     const terminal = document.getElementById("desktop-terminal");
     const terminalTabs = terminal?.querySelector(".ds-terminal-tabs");
     if (!terminal || !terminalTabs) return;
@@ -72,8 +75,8 @@ export async function registerDesktopTools({ list, catalogList, panicButton, cus
   const renderCard = (id, card) => {
     const enabled = Boolean(state[id]);
     const toggle = card.querySelector("button");
-    toggle.textContent = enabled ? "Desativar" : "Ativar";
-    toggle.disabled = panic;
+    toggle.textContent = !isDesktop ? t("extensionDesktopOnly") : enabled ? t("extensionDisable") : t("extensionEnable");
+    toggle.disabled = panic || !isDesktop;
     card.classList.toggle("is-disabled-by-panic", panic);
   };
 
@@ -83,12 +86,13 @@ export async function registerDesktopTools({ list, catalogList, panicButton, cus
     const title = el("h2", definition.name);
     const description = el("p", definition.description);
     const author = el("p", null, "ds-extension-author");
-    author.append(document.createTextNode(`${VERIFIED} `));
+    author.append(createVerifiedBadge(t("extensionVerified")));
     const authorLink = el("a", OWNER);
     authorLink.href = `mailto:${OWNER_EMAIL}`;
     author.append(authorLink, document.createTextNode(` · ${OWNER_EMAIL}`));
     info.append(title, description, author);
-    const toggle = button("Ativar", async () => {
+    const toggle = button(t("extensionEnable"), async () => {
+      if (!isDesktop) return;
       state[definition.id] = !state[definition.id];
       saveState(state);
       renderCard(definition.id, card);
@@ -102,22 +106,23 @@ export async function registerDesktopTools({ list, catalogList, panicButton, cus
       const showcase = el("article", null, "ds-extension-card ds-extension-catalog-card");
       const showcaseInfo = el("div", null, "ds-extension-info");
       const showcaseTitle = el("h2", definition.name);
-      const showcaseDescription = el("p", definition.description);
-      const showcaseDetails = el("p", definition.id === "darkstudio.gitlens"
-        ? "Integra operações Git locais, histórico de commits, diferenças entre arquivos, sincronização e visualização do grafo do repositório."
-        : definition.id === "darkstudio.serial-lab"
-          ? "Permite identificar placas conectadas, selecionar portas seriais, acompanhar comunicação e enviar programas usando o Arduino CLI."
-          : "Oferece uma área visual para montar placas, posicionar componentes, criar conexões e testar comportamentos lógicos básicos.");
-      const platform = el("p", definition.id === "darkstudio.circuit-studio" ? "Disponibilidade: Web e Desktop." : "Disponibilidade: aplicativo Desktop.");
+      const showcaseDescription = el("p", t(definition.descriptionKey));
+      const showcaseDetails = el("p", t(definition.detailsKey));
+      const platform = el("p", t("extensionDesktopOnly"));
+      const showcaseAuthor = el("p", null, "ds-extension-author");
+      showcaseAuthor.append(createVerifiedBadge(t("extensionVerified")));
+      const showcaseOwner = el("a", OWNER);
+      showcaseOwner.href = `mailto:${OWNER_EMAIL}`;
+      showcaseAuthor.append(showcaseOwner, document.createTextNode(` · ${OWNER_EMAIL}`));
       const gallery = el("div", null, "ds-extension-gallery");
       gallery.appendChild(el("p", "Capturas de tela ainda não adicionadas.", "ds-extension-gallery-empty"));
-      showcaseInfo.append(showcaseTitle, showcaseDescription, showcaseDetails, platform, gallery);
+      showcaseInfo.append(showcaseTitle, showcaseDescription, showcaseDetails, platform, showcaseAuthor, gallery);
       showcase.appendChild(showcaseInfo);
       catalogList.appendChild(showcase);
     }
     cardNodes.set(definition.id, card);
-    const tool = createTool(definition.view);
-    tools.set(definition.id, tool);
+    const tool = isDesktop ? createTool(definition.view) : null;
+    if (tool) tools.set(definition.id, tool);
     // A ativação inicial é centralizada em setPanic(panic), evitando iniciar
     // cada ferramenta duas vezes durante a montagem do catálogo.
     renderCard(definition.id, card);
@@ -125,7 +130,7 @@ export async function registerDesktopTools({ list, catalogList, panicButton, cus
   window.darkStudioSyncDesktopExtensionTabs = syncToolTabs;
   window.darkStudioOpenDesktopExtension = async (id) => {
     const definition = definitions.find((item) => item.id === id);
-    if (!definition || !state[id] || panic) {
+    if (!isDesktop || !definition || !state[id] || panic) {
       window.darkStudioSetActiveView?.("map");
       return false;
     }
@@ -233,7 +238,7 @@ function createTool(view) {
 }
 
 async function renderGit(root, openTab) {
-  const title = el("h3", "GitLens — repositório local");
+  const title = el("h3", "DarkLens — repositório local");
   const controls = el("div", null, "ds-tool-row");
   const refresh = button("Atualizar", update);
   const login = button("Entrar no GitHub", async () => { const r = await window.darkStudioDesktop.gitAuthLogin(); if (!r.ok) status.textContent = r.message || "Instale GitHub CLI para autenticar."; await auth(); });
