@@ -666,9 +666,13 @@ app.whenReady().then(async () => {
       const upstream = new URL(requestUrl.pathname + requestUrl.search, "https://darkstudio-code.netlify.app");
       const headers = new Headers(request.headers);
       headers.delete("host");
+      // A sessão OAuth pertence ao domínio Netlify, não ao protocolo app://.
+      // Deixe o Chromium gerenciar os cookies do upstream e não encaminhe
+      // cookies eventualmente associados à origem local do aplicativo.
+      headers.delete("cookie");
       headers.set("origin", "https://darkstudio-code.netlify.app");
       headers.set("referer", "https://darkstudio-code.netlify.app/");
-      const options = { method: request.method, headers, redirect: "manual" };
+      const options = { method: request.method, headers, redirect: "manual", credentials: "include" };
       if (request.method !== "GET" && request.method !== "HEAD") {
         options.body = await request.arrayBuffer();
       }
