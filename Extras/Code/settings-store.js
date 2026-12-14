@@ -202,11 +202,15 @@ window.darkStudioSettingsFiles = Object.freeze({
 });
 export async function replaceSettingsFromJson(text) {
   if(typeof text!=="string"||text.length>1_000_000)throw new Error("settings.json excede o limite permitido.");
-  settings=normalizeSettings(JSON.parse(text));if(editing){draft=structuredClone(settings);dirty=false;}await writeFiles();dispatchChange("json-editor");
+  const parsed=normalizeSettings(JSON.parse(text));
+  if(editing){draft=parsed;dirty=true;}else{settings=parsed;await writeFiles();}
+  dispatchChange("json-editor");
 }
 export async function replaceKeysFromJson(text) {
   if(typeof text!=="string"||text.length>250_000)throw new Error("keys.json excede o limite permitido.");
-  const parsed=normalizeKeys(JSON.parse(text));if(editing){draftKeys=parsed;dirty=true;}else keys=parsed;if(!editing)await writeFiles();dispatchChange("keys-editor");
+  const parsed=normalizeKeys(JSON.parse(text));
+  if(editing){draftKeys=parsed;dirty=true;}else{keys=parsed;await writeFiles();}
+  dispatchChange("keys-editor");
 }
 async function reloadSettingsFiles() {
   if(!initialized)return;
