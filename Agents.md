@@ -252,6 +252,23 @@ A lista não é completa nem garante que todos os caminhos existam em todas as b
 - Não descarte commits, alterações locais ou reescreva histórico compartilhado.
 - Se a branch estiver desconectada, em conflito ou houver risco de perda de trabalho, interrompa a operação arriscada e explique.
 
+### Trabalho paralelo entre ChatGPT e OpenCode
+
+Quando uma solicitação for dividida entre os dois agentes, mantenha uma branch independente para cada um, criada a partir do mesmo commit-base:
+
+- **ChatGPT:** `chatgpt-ajustes-funcionais`.
+- **OpenCode:** `opencode-ajustes-visuais`.
+
+Regras para esse fluxo:
+1. As duas branches devem partir do mesmo commit de `Fix-Design), depois do registro do escopo compartilhado.
+2. ChatGPT implementa lógica, arquitetura, persistência, integrações, tratamento de erros e funcionalidades que possam ser verificadas por código/testes, sem assumir validação visual.
+3. OpenCode implementa os ajustes de apresentação e interação visual e é responsável por validar visualmente posições, dimensões, alinhamentos, cores, animações, responsividade e sobreposições.
+4. Respeite os limites de responsabilidade definidos em cada pedido. Se uma mudança exigir trabalho dos dois agentes, documente o contrato entre a lógica e a interface antes de integrar.
+5. Não trabalhe na branch do outro agente, não faça cherry-pick, merge ou rebase entre elas durante a execução paralela.
+6. Preserve a branch-base e mantenha as duas entregas independentes até que ambas estejam concluídas e revisadas. A integração será feita posteriormente, sem merge automático ou antecipado.
+7. Evite editar as mesmas áreas/arquivos nas duas branches. Quando isso for inevitável, mantenha as alterações pequenas e registre claramente os pontos de integração.
+8. Cada agente deve validar sua própria parte e informar o que não conseguiu verificar. A validação visual fica sob responsabilidade do OpenCode.
+
 ### Fluxo de trabalho
 
 1. Examine `git status`, branch atual e diffs.
@@ -344,7 +361,39 @@ Abaixo ficam pedidos do usuário que devem ser tratados como pendências de trab
 
 ### Pedidos registrados
 
-Sem pedidos...
+#### Frente: correções de interface, configurações e estabilidade do aplicativo
+
+A execução desta frente deve ser dividida entre as duas IAs nas branches descritas em **Trabalho paralelo entre ChatGPT e OpenCode**. Não implemente estes pedidos durante a etapa de registro; eles permanecem pendentes até a execução nas branches designadas.
+
+**ChatGPT — lógica e funcionalidades sem dependência de validação visual**
+1. Investigar por que a extensão de Repositórios Remotos é contabilizada/apresentada de forma diferente das demais extensões. Verificar seu registro, ciclo de vida e integração com o gerenciador; alinhar a arquitetura para que ela seja tratada como extensão de maneira consistente, sem duplicar controles ou estados.
+2. Implementar a infraestrutura de configurações do aplicativo baseada em um arquivo JSON: definir formato, valores padrão, validação, leitura, gravação, tratamento de erros e compatibilidade com as configurações existentes. O usuário deverá poder gerenciar as mesmas configurações pela interface ou editar diretamente o JSON.
+3. Implementar a abertura do arquivo JSON de configurações no editor como uma aba e registrá-lo nos arquivos recentes, sem adicioná-lo ao workspace/árvore de arquivos. Preservar essa distinção também ao reabrir o arquivo.
+4. Implementar personalização de atalhos pelo usuário na área de Configurações, incluindo persistência, validação de conflitos, restauração de padrões e registro consistente dos atalhos personalizados.
+5. Adicionar o atalho `Ctrl+K U` para fechar abas já salvas (abas sem alterações pendentes), preservando abas com modificações não salvas. Confirmar a semântica no sistema atual de atalhos e evitar conflitos com comandos existentes.
+6. Investigar e corrigir o erro de inicialização/carregamento no Electron observado com `npm start`: `net::ERR_FILE_NOT_FOUND`, incluindo a falha `Failed to load URL: app://darkstudio/.netlify/functions/github-auth?action=login` com `ERR_UNEXPECTED`. Identificar a origem da URL e distinguir corretamente recursos locais, rotas da aplicação e funções Netlify no ambiente Electron. Não mascarar o erro nem desabilitar autenticação como contorno.
+7. Implementar a lógica responsiva de gerenciamento de espaço entre Options, chat da IA e editor, expondo estados e mecanismos necessários para a interface visual. O comportamento esperado está detalhado na responsabilidade do OpenCode abaixo.
+
+**OpenCode — interface, interação visual e validação visual**
+1. Corrigir a cor dos SVGs pretos que ignoram a cor padrão roxa do tema. Os ícones das barras de ferramentas devem seguir a cor padrão configurada pelo usuário, inclusive nos estados selecionado e não selecionado; a cor deve continuar personalizável.
+2. Corrigir o SVG/ícone da estação de arquivos que fica branco quando não está selecionado, garantindo consistência com a cor configurada da barra.
+3. Corrigir a cor do ícone/selo de verificação, que não acompanha a paleta definida, e reduzir seu tamanho excessivo sem prejudicar a legibilidade.
+4. Padronizar visualmente o controle de ativar/desativar de Repositórios Remotos com o mesmo componente, dimensões, alinhamento e comportamento visual dos controles das demais extensões. Não deve parecer um controle de categoria diferente.
+5. Corrigir a animação de entrada dos ícones/controles da barra de ferramentas: quando a extensão de Repositórios Remotos for ativada e seu ícone for inserido, ele também deve executar a animação padrão de entrada, sem aparecer abruptamente. Aplicar a regra de forma uniforme a elementos inseridos dinamicamente.
+6. Corrigir as diferenças de borda do `main-content`, mantendo o padrão visual e a espessura/raio/alinhamento coerentes com os demais painéis.
+7. Na área de músicas, remover a ação/elemento literal de botão “Copiar dados”. Os dados de música devem permitir seleção normal de texto pelo usuário, exibindo o realce de seleção azul nativo, em vez de oferecer um botão de cópia.
+8. Remover a largura máxima que limita o chat da IA. Quando Options estiver expandido e o espaço horizontal ficar insuficiente, o editor deve ser ocultado/recolhido para priorizar o chat; deve ser possível trazer o editor de volta reduzindo a largura do chat ou usando os atalhos disponíveis.
+9. Aplicar a mesma lógica de distribuição de espaço ao painel Options: ao expandi-lo/esticá-lo até consumir o espaço disponível, o editor deve ceder espaço e ser ocultado/recolhido; deve voltar quando Options for reduzido/recolhido. Evitar lacunas, sobreposições e saltos de layout.
+10. Validar visualmente a interação entre Options, chat da IA e editor em diferentes larguras, incluindo expansão máxima, redução, retorno do editor, alternância de painéis e uso dos atalhos.
+11. Validar visualmente todos os itens desta frente que afetem aparência ou posicionamento: cores dos SVGs, selo de verificação, controles de extensões, animações da barra, bordas, seleção de texto e responsividade. Corrigir regressões encontradas antes de concluir.
+
+**Regras de integração e aceite**
+- As duas IAs devem trabalhar exclusivamente nas respectivas branches: ChatGPT em `chatgpt-ajustes-funcionais` e OpenCode em `opencode-ajustes-visuais`.
+- O ChatGPT deve fornecer ao OpenCode os estados, eventos, classes/atributos ou contratos necessários para conectar a interface às funcionalidades, sem tentar declarar validação visual concluída.
+- O OpenCode deve consumir os contratos funcionais definidos pelo ChatGPT e não duplicar persistência, lógica de atalhos ou regras de negócio na camada visual.
+- Não considerar a frente concluída até que ambas as partes estejam prontas, os testes funcionais tenham sido executados e a validação visual do OpenCode esteja registrada.
+- Não fazer merge entre as branches até solicitação explícita do usuário após a revisão das duas entregas.
+
 
 ## 17. Checklist final
 
@@ -374,6 +423,7 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 
 | Data e hora | Modelo | Resumo | Referência |
 | --- | --- | --- | --- |
+| 2026/12/14 10:50 -03:00 | GPT [6 - GPT-6] | Registrou a frente de correções de interface, configurações e estabilidade, dividiu responsabilidades entre ChatGPT e OpenCode e definiu branches paralelas sem implementar as funcionalidades. | Branch `Fix-Design` |
 | 2026/12/14 11:00 -03:00 | GPT [6 - GPT-6] | Padronizou os controles de extensões com Material Web, generalizou a entrada sequencial da barra de ferramentas e documentou a preparação para Crowdin sem alterar o motor i18n. | Branch `Fix-Design` |
 | 2026/12/14 00:05 -03:00 | GPT [6 - GPT-6] | Separou extensões integradas das instaladas pelo usuário, finalizou a extensão remota controlável, adicionou prévias e status de verificação, preservou o Cookie7Sided com o SVG solicitado e removeu o blur do texto. | Branch `Fix-Design` |
 | 2026/12/14 11:00 -03:00 | GPT [6 - GPT-6] | Separou catálogo informativo de extensões e gerenciamento em Options; adicionou suporte a descrições detalhadas e galerias de capturas. | Branch `Fix-Design` |
