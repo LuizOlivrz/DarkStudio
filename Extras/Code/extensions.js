@@ -151,7 +151,7 @@ function safeURL(value, allowImageData = false) {
   const raw = String(value || "").trim();
   if (/^javascript:/i.test(raw)) return null;
   if (allowImageData) {
-    return /^data:image\/(?:png|gif|jpeg|webp|svg\+xml);/i.test(raw) ? raw : null;
+    return /^data:image\/(?:png|gif|jpeg|webp|svg\+xml|x-icon|vnd\.microsoft\.icon);/i.test(raw) ? raw : null;
   }
   try {
     const url = new URL(raw, location.href);
