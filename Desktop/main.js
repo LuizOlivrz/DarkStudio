@@ -751,13 +751,15 @@ function isTrustedTerminalEvent(event) {
 const SETTINGS_TEMPLATE_ROOT = path.join(PROJECT_ROOT, "Extras", "settings");
 const SETTINGS_USER_ROOT = () => app.isPackaged ? path.join(app.getPath("userData"), "Extras", "settings") : SETTINGS_TEMPLATE_ROOT;
 const SETTINGS_FILES = ["settings.json", "keys.json"];
+const SETTINGS_MIGRATION_FILE = () => path.join(app.getPath("userData"), "settings-migrated.json");
 const settingsDirtyWindows = new Set();
 const settingsCloseApproved = new WeakSet();
 
 async function ensureSettingsFiles() {
   const directory=SETTINGS_USER_ROOT();
   await fs.mkdir(directory,{recursive:true});
-  let initialized=true;
+  let initialized=false;
+  try { await fs.access(SETTINGS_MIGRATION_FILE()); initialized=true; } catch {}
   for(const name of SETTINGS_FILES){
     const destination=path.join(directory,name);
     try{await fs.access(destination);}catch{
@@ -790,6 +792,8 @@ ipcMain.handle("darkstudio:settings:write",async(event,payload={})=>{
     const target=path.join(directory,name),temporary=target+".tmp";
     await fs.writeFile(temporary,content,"utf8");await fs.rename(temporary,target);
   }
+  await fs.mkdir(path.dirname(SETTINGS_MIGRATION_FILE()),{recursive:true});
+  await fs.writeFile(SETTINGS_MIGRATION_FILE(),JSON.stringify({version:1,completedAt:new Date().toISOString()}),"utf8");
   return {ok:true};
 });
 ipcMain.handle("darkstudio:settings:dirty",(event,dirty)=>{
