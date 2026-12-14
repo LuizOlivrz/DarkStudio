@@ -1,3 +1,6 @@
+import { initializeSettingsStore } from "./settings-store.js";
+await initializeSettingsStore();
+
 // ─────────────────────────────────────────────
 // ⚙ DarkStudio — Config Script
 // ─────────────────────────────────────────────

@@ -16,7 +16,7 @@
     "bgBlur": 10,
     "autoBackground": false,
     "signature": "LUIZzz",
-    "signatureFontUrl": "",
+    "signatureGoogleFont": "",
     "darkstudio-mini-players-enabled": true,
     "system-now-playing-enabled": false,
     "empty-file-auto-delete-enabled": false,

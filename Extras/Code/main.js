@@ -34,6 +34,7 @@ import {
   devLog,
   getCurrentLanguage,
 } from "./config.js";
+import { beginSettingsSession, hasPendingSettingsChanges, saveSettingsSession, discardSettingsSession } from "./settings-store.js";
 import { detectLanguage } from "./language-detection.js";
 import { setupPanelResizers } from "./panel-resizers.js";
 
@@ -2107,8 +2108,19 @@ ${code}
   // ⚙️ Config Panel / Painel de Configuração
   // ─────────────────────────────────────────────
 
-  function config() {
+  async function config() {
     const opening = !WebsiteContainer.classList.contains("settings-active");
+    if (opening) beginSettingsSession();
+    else if (hasPendingSettingsChanges()) {
+      const choice = await window.darkStudioNotify?.choose?.("Existem alterações pendentes nas configurações. O que deseja fazer?", [
+        { label: "Salvar", value: "save", className: "is-primary" },
+        { label: "Descartar", value: "discard", className: "is-secondary" },
+        { label: "Continuar editando", value: "cancel", className: "is-secondary" },
+      ], "save");
+      if (choice === "save") await saveSettingsSession();
+      else if (choice === "discard") discardSettingsSession();
+      else return;
+    } else if (!opening) discardSettingsSession();
     if (opening) {
       void import("./donations.js").catch((error) => {
         console.error("DarkStudio: não foi possível carregar as doações.", error);
@@ -2183,6 +2195,23 @@ ${code}
   }
 
   window.config = config;
+  window.darkStudioDesktop?.onSettingsCloseRequested?.(async () => {
+    let choice = "discard";
+    if (hasPendingSettingsChanges()) {
+      choice = await window.darkStudioNotify?.choose?.("O DarkStudio não pode ser fechado enquanto houver alterações pendentes nas configurações.", [
+        { label: "Salvar e fechar", value: "save", className: "is-primary" },
+        { label: "Descartar e fechar", value: "discard", className: "is-secondary" },
+        { label: "Continuar no aplicativo", value: "cancel", className: "is-secondary" },
+      ], "save");
+    }
+    if (choice === "save") await saveSettingsSession();
+    else if (choice === "discard") discardSettingsSession();
+    else return;
+    await window.darkStudioDesktop.resolveSettingsClose?.();
+  });
+  window.addEventListener("darkstudio:settingsexternalchange", () => {
+    window.darkStudioNotify?.alert?.("Os arquivos settings.json/keys.json foram alterados externamente enquanto existem alterações pendentes.");
+  });
 
   configMenu?.addEventListener(
     "scroll",

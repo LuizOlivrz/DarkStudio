@@ -5,6 +5,22 @@ contextBridge.exposeInMainWorld("darkStudioDesktop", Object.freeze({
   isDesktop: true,
   platform: process.platform,
   version: process.env.DARKSTUDIO_VERSION || "0.0.0",
+  readSettingsFiles: () => ipcRenderer.invoke("darkstudio:settings:read"),
+  writeSettingsFiles: (options) => ipcRenderer.invoke("darkstudio:settings:write", options),
+  setSettingsDirty: (dirty) => ipcRenderer.invoke("darkstudio:settings:dirty", dirty),
+  resolveSettingsClose: () => ipcRenderer.invoke("darkstudio:settings:resolve-close"),
+  onSettingsFilesChanged: (callback) => {
+    if (typeof callback !== "function") return () => {};
+    const listener = () => callback();
+    ipcRenderer.on("darkstudio:settings:changed", listener);
+    return () => ipcRenderer.removeListener("darkstudio:settings:changed", listener);
+  },
+  onSettingsCloseRequested: (callback) => {
+    if (typeof callback !== "function") return () => {};
+    const listener = () => callback();
+    ipcRenderer.on("darkstudio:settings:close-requested", listener);
+    return () => ipcRenderer.removeListener("darkstudio:settings:close-requested", listener);
+  },
   openFile: () => ipcRenderer.invoke("darkstudio:open-file"),
   saveFile: (options) => ipcRenderer.invoke("darkstudio:save-file", options),
   restoreLastFile: () => ipcRenderer.invoke("darkstudio:restore-last-file"),
