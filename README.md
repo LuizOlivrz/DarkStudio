@@ -43,6 +43,10 @@ Entre as linguagens reconhecidas estão HTML, JavaScript, Python, Java, C, C++, 
 
 O suporte à execução varia conforme a linguagem: o reconhecimento e o realce de sintaxe não significam que todas as linguagens possam ser compiladas ou executadas pelo DarkStudio.
 
+### Extensões integradas
+
+Além de Repositórios remotos, o DarkStudio inclui **DarkLens** (Git e histórico do repositório), **Serial Monitor** (portas seriais e ferramentas Arduino) e **Circuit Studio** (protótipos 2D de placas e conexões). As três ferramentas são extensões integradas, aparecem no catálogo de Extensões e têm seus controles em **Options**. Dependem do aplicativo Desktop para acessar os recursos nativos.
+
 ### Extensão Repositórios remotos
 
 **Repositórios remotos** é uma extensão integrada, identificada como verificada pelo DarkStudio. Sua descrição e exemplos visuais ficam na página **Extensões**; a ativação e desativação são feitas em **Options**, enquanto essa aba estiver aberta. Quando ativada, permite conectar sua conta GitHub, navegar por repositórios e branches, abrir arquivos no Monaco Editor e enviar commits. O workspace local é preservado ao alternar entre os ambientes.
