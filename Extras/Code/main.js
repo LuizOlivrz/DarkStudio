@@ -34,7 +34,7 @@ import {
   devLog,
   getCurrentLanguage,
 } from "./config.js";
-import { beginSettingsSession, hasPendingSettingsChanges, saveSettingsSession, discardSettingsSession, getShortcut, updateCodeLanguage, getSettingsSnapshot } from "./settings-store.js";
+import { beginSettingsSession, hasPendingSettingsChanges, saveSettingsSession, discardSettingsSession, getShortcut, setShortcut, resetShortcuts, updateCodeLanguage, getSettingsSnapshot } from "./settings-store.js";
 import { detectLanguage } from "./language-detection.js";
 import { setupPanelResizers } from "./panel-resizers.js";
 
@@ -2229,6 +2229,10 @@ ${code}
     assign("#show-ghost-files-checkbox",preferences["show-ghost-files"]);
     assign("#code-language-code-template",detail.settings.codeLanguage?.code);
     assign("#code-language-text-template",detail.settings.codeLanguage?.text);
+    for (const field of document.querySelectorAll("[data-shortcut]")) {
+      const action=field.dataset.shortcut;
+      field.value=detail.keys?.shortcuts?.[action] ?? getShortcut(action);
+    }
     const blurValue=document.getElementById("bg-blur-value");if(blurValue)blurValue.textContent=String(preferences.bgBlur??10);
     document.documentElement.style.setProperty("--primary-color",preferences.borderColor||"#5d00ff");
     document.documentElement.style.setProperty("--secondary-color",preferences.accentColor||"#5d00ff");
@@ -2243,6 +2247,13 @@ ${code}
     }
   }
   window.addEventListener("darkstudio:settingschange",(event)=>syncSettingsControls(event.detail));
+  for (const field of document.querySelectorAll("[data-shortcut]")) {
+    field.addEventListener("change",()=>{
+      try { setShortcut(field.dataset.shortcut,field.value); }
+      catch(error) { window.darkStudioNotify?.alert?.(error.message); field.value=getShortcut(field.dataset.shortcut); }
+    });
+  }
+  document.getElementById("reset-shortcuts")?.addEventListener("click",()=>resetShortcuts());
   for (const [kind,id] of [["code","code-language-code-template"],["text","code-language-text-template"]]) {
     const field=document.getElementById(id);
     field?.addEventListener("change",()=>{
