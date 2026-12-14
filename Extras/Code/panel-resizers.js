@@ -10,8 +10,10 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
   const optionMin = compact ? 116 : 148;
   const optionDefault = compact ? 126 : 160;
   const chatDefault = compact ? 310 : 350;
-  const chatMax = () => Math.max(310, Math.min(720, WebsiteContainer.clientWidth * .58));
-  const optionsMax = () => Math.max(optionMin, Math.min(360, WebsiteContainer.clientWidth * .42));
+  const rail = document.getElementById("workspace-launcher-rail");
+  const railWidth = () => rail?.getBoundingClientRect().width || 44;
+  const chatMax = () => Math.max(310, WebsiteContainer.clientWidth - current("--options-width") - railWidth() - 12);
+  const optionsMax = () => Math.max(optionMin, WebsiteContainer.clientWidth - (WebsiteContainer.classList.contains("with-chat") ? current("--chat-width") : 0) - railWidth() - 12);
 
   WebsiteContainer.style.setProperty("--options-width", `${storedNumber("darkstudio-options-width", optionDefault, optionMin, 360)}px`);
   WebsiteContainer.style.setProperty("--chat-width", `${storedNumber("darkstudio-chat-width", chatDefault, 310, 720)}px`);
@@ -58,6 +60,50 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
     handle.style.height = `${panelRect.height}px`;
   };
 
+  let lastResizedPanel = "chat";
+  let workspaceSpaceState = null;
+
+  const syncWorkspaceSpaceState = () => {
+    const containerStyle = getComputedStyle(WebsiteContainer);
+    const paddingLeft = Number.parseFloat(containerStyle.paddingLeft) || 0;
+    const paddingRight = Number.parseFloat(containerStyle.paddingRight) || 0;
+    const optionsRect = options.getBoundingClientRect();
+    const chatRect = chat.getBoundingClientRect();
+    const optionsVisible = !options.hidden && getComputedStyle(options).display !== "none" && optionsRect.width > 0;
+    const chatVisible = WebsiteContainer.classList.contains("with-chat") && getComputedStyle(chat).display !== "none" && chatRect.width > 0;
+    const optionsWidth = optionsVisible ? optionsRect.width : 0;
+    const chatWidth = chatVisible ? chatRect.width : 0;
+    const availableEditorWidth = Math.max(0,
+      WebsiteContainer.clientWidth - paddingLeft - paddingRight - railWidth() - optionsWidth - chatWidth - 24
+    );
+    const minEditorWidth = compact ? 280 : 360;
+    const constrained = availableEditorWidth < minEditorWidth;
+    const priority = lastResizedPanel === "options" ? "options" : "chat";
+    const mode = constrained ? priority : "balanced";
+    const next = {
+      mode,
+      priority,
+      constrained,
+      availableEditorWidth: Math.round(availableEditorWidth),
+      minEditorWidth,
+      optionsWidth: Math.round(optionsWidth),
+      chatWidth: Math.round(chatWidth),
+      optionsVisible,
+      chatVisible,
+    };
+    WebsiteContainer.classList.toggle("ds-editor-space-constrained", constrained);
+    WebsiteContainer.classList.toggle("ds-space-priority-options", constrained && priority === "options");
+    WebsiteContainer.classList.toggle("ds-space-priority-chat", constrained && priority === "chat");
+    WebsiteContainer.dataset.editorSpaceState = mode;
+    window.darkStudioWorkspaceSpaceState = next;
+    if (JSON.stringify(next) !== workspaceSpaceState) {
+      workspaceSpaceState = JSON.stringify(next);
+      window.dispatchEvent(new CustomEvent("darkstudio:workspace-space-change", { detail: next }));
+    }
+  };
+
+  window.darkStudioGetWorkspaceSpaceState = () => ({ ...(window.darkStudioWorkspaceSpaceState || {}) });
+
   const updateHandles = () => {
     const containerRect = WebsiteContainer.getBoundingClientRect();
     const editorPanel = visibleEditor();
@@ -95,10 +141,12 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
 
   const layout = () => requestAnimationFrame(() => {
     window.editor?.layout();
+    syncWorkspaceSpaceState();
     updateHandles();
   });
 
   const setOptionsWidth = value => {
+    lastResizedPanel = "options";
     const clamped = Math.max(optionMin, Math.min(optionsMax(), value));
     WebsiteContainer.style.setProperty("--options-width", `${clamped}px`);
     localStorage.setItem("darkstudio-options-width", String(clamped));
@@ -131,6 +179,7 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
       onChatOpen();
     }
 
+    lastResizedPanel = "chat";
     const clamped = Math.max(310, Math.min(chatMax(), value));
     WebsiteContainer.style.setProperty("--chat-width", `${clamped}px`);
     localStorage.setItem("darkstudio-chat-width", String(clamped));
@@ -178,11 +227,17 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
   optionsHandle.addEventListener("pointerdown", event => beginResize(event, "options"));
   chatHandle.addEventListener("pointerdown", event => beginResize(event, "chat"));
 
-  const panelResizeObserver = new ResizeObserver(updateHandles);
-  [WebsiteContainer, options, ...editorPanels, chat]
+  const panelResizeObserver = new ResizeObserver(() => {
+    syncWorkspaceSpaceState();
+    updateHandles();
+  });
+  [WebsiteContainer, options, ...editorPanels, chat, rail]
     .filter(Boolean)
     .forEach(panel => panelResizeObserver.observe(panel));
-  requestAnimationFrame(updateHandles);
+  requestAnimationFrame(() => {
+    syncWorkspaceSpaceState();
+    updateHandles();
+  });
 
   window.addEventListener("resize", () => {
     setOptionsWidth(current("--options-width"));
