@@ -1,4 +1,16 @@
 {
   "$schemaVersion": 1,
-  "shortcuts": {}
+  "shortcuts": {
+    "toggleSettings": "Ctrl+,",
+    "closeSavedTabs": "Ctrl+K U",
+    "gotoLine": "Ctrl+L",
+    "cycleEditorTab": "Ctrl+Tab",
+    "closeAllTabs": "Ctrl+Shift+W",
+    "closeTab": "Ctrl+W",
+    "saveCode": "Ctrl+S",
+    "openMindMap": "Ctrl+Alt+E",
+    "openGitLens": "Ctrl+Alt+C",
+    "openDebugger": "Ctrl+Alt+D",
+    "openMapAlternative": "Ctrl+Shift+X"
+  }
 }

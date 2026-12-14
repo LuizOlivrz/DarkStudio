@@ -15,7 +15,7 @@ const DEFAULT_SETTINGS = {
     text:"Caracteres: {characters} ● {filename} ● Linhas: {lines}",
   },
 };
-const DEFAULT_KEYS = {$schemaVersion:1,shortcuts:{}};
+const DEFAULT_KEYS = {$schemaVersion:1,shortcuts:{toggleSettings:"Ctrl+,",closeSavedTabs:"Ctrl+K U",gotoLine:"Ctrl+L",cycleEditorTab:"Ctrl+Tab",closeAllTabs:"Ctrl+Shift+W",closeTab:"Ctrl+W",saveCode:"Ctrl+S",openMindMap:"Ctrl+Alt+E",openGitLens:"Ctrl+Alt+C",openDebugger:"Ctrl+Alt+D",openMapAlternative:"Ctrl+Shift+X"}};
 const preferenceKeys = new Set(Object.keys(DEFAULT_PREFERENCES));
 const nativeStorage = {
   getItem:localStorage.getItem.bind(localStorage),
@@ -23,7 +23,7 @@ const nativeStorage = {
   removeItem:localStorage.removeItem.bind(localStorage),
 };
 let settings=structuredClone(DEFAULT_SETTINGS), keys=structuredClone(DEFAULT_KEYS);
-let draft=null, editing=false, dirty=false, initialized=false, writeQueue=Promise.resolve();
+let draft=null, draftKeys=null, editing=false, dirty=false, initialized=false, writeQueue=Promise.resolve();
 let lastSettingsText="", lastKeysText="";
 
 function normalizeSettings(value) {
@@ -79,7 +79,7 @@ async function writeFiles() {
 }
 const activeSettings=()=>editing&&draft?draft:settings;
 function dispatchChange(source="application") {
-  window.dispatchEvent(new CustomEvent("darkstudio:settingschange",{detail:{source,settings:structuredClone(activeSettings()),keys:structuredClone(keys),dirty}}));
+  window.dispatchEvent(new CustomEvent("darkstudio:settingschange",{detail:{source,settings:structuredClone(activeSettings()),keys:structuredClone(activeKeys()),dirty}}));
   window.darkStudioDesktop?.setSettingsDirty?.(dirty);
 }
 function parseValue(key,raw) {
@@ -135,22 +135,39 @@ export async function initializeSettingsStore() {
   window.addEventListener("beforeunload",event=>{if(!dirty)return;event.preventDefault();event.returnValue="";});
   dispatchChange("initial");
 }
-export function beginSettingsSession() {if(!initialized||editing)return;draft=structuredClone(settings);editing=true;dirty=false;dispatchChange("session-start");}
+export function beginSettingsSession() {if(!initialized||editing)return;draft=structuredClone(settings);draftKeys=structuredClone(keys);editing=true;dirty=false;dispatchChange("session-start");}
 export async function saveSettingsSession() {
   if (!editing)return;
-  settings=normalizeSettings(draft||settings);draft=null;editing=false;dirty=false;
+  settings=normalizeSettings(draft||settings);keys=normalizeKeys(draftKeys||keys);draft=null;draftKeys=null;editing=false;dirty=false;
   await writeFiles();dispatchChange("saved");
 }
-export function discardSettingsSession() {if(!editing)return;draft=null;editing=false;dirty=false;dispatchChange("discarded");}
+export function discardSettingsSession() {if(!editing)return;draft=null;draftKeys=null;editing=false;dirty=false;dispatchChange("discarded");}
 export function hasPendingSettingsChanges(){return dirty;}
-export function getSettingsSnapshot(){return {settings:structuredClone(activeSettings()),keys:structuredClone(keys)};}
+export function getSettingsSnapshot(){return {settings:structuredClone(activeSettings()),keys:structuredClone(activeKeys())};}
+export function getShortcut(action){return activeKeys().shortcuts[action]||DEFAULT_KEYS.shortcuts[action]||"";}
+export function setShortcut(action,shortcut){
+  if(!/^[a-z][a-zA-Z0-9._-]{0,79}$/.test(action)||typeof shortcut!=="string"||shortcut.length>80)throw new Error("Atalho inválido.");
+  const value=shortcut.trim();
+  const collision=Object.entries(activeKeys().shortcuts).find(([name,current])=>name!==action&&current.toLowerCase()===value.toLowerCase());
+  if(value&&collision)throw new Error("Este atalho já está atribuído a outra ação.");
+  const target=activeKeys();target.shortcuts[action]=value;
+  if(editing)dirty=true;else keys=normalizeKeys(target);
+  dispatchChange("shortcut");
+  if(!editing)void writeFiles().catch(error=>console.error("DarkStudio: falha ao salvar keys.json.",error));
+}
+export function resetShortcuts(){
+  const target=activeKeys();target.shortcuts={...DEFAULT_KEYS.shortcuts};
+  if(editing)dirty=true;else keys=normalizeKeys(target);
+  dispatchChange("shortcuts-reset");
+  if(!editing)void writeFiles().catch(error=>console.error("DarkStudio: falha ao salvar keys.json.",error));
+}
 export async function replaceSettingsFromJson(text) {
   if(typeof text!=="string"||text.length>1_000_000)throw new Error("settings.json excede o limite permitido.");
   settings=normalizeSettings(JSON.parse(text));if(editing){draft=structuredClone(settings);dirty=false;}await writeFiles();dispatchChange("json-editor");
 }
 export async function replaceKeysFromJson(text) {
   if(typeof text!=="string"||text.length>250_000)throw new Error("keys.json excede o limite permitido.");
-  keys=normalizeKeys(JSON.parse(text));await writeFiles();dispatchChange("keys-editor");
+  const parsed=normalizeKeys(JSON.parse(text));if(editing){draftKeys=parsed;dirty=true;}else keys=parsed;if(!editing)await writeFiles();dispatchChange("keys-editor");
 }
 async function reloadSettingsFiles() {
   if(!initialized)return;
@@ -161,6 +178,7 @@ async function reloadSettingsFiles() {
     if(!nextSettingsText||!nextKeysText||(nextSettingsText===lastSettingsText&&nextKeysText===lastKeysText))return;
     if(dirty){window.dispatchEvent(new CustomEvent("darkstudio:settingsexternalchange"));return;}
     settings=normalizeSettings(JSON.parse(nextSettingsText));keys=normalizeKeys(JSON.parse(nextKeysText));
+    if(editing){draft=structuredClone(settings);draftKeys=structuredClone(keys);}
     lastSettingsText=JSON.stringify(settings,null,2)+"\n";lastKeysText=JSON.stringify(keys,null,2)+"\n";dispatchChange("external");
   } catch(error){console.error("DarkStudio: falha ao sincronizar settings.json/keys.json.",error);}
 }

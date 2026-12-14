@@ -34,7 +34,7 @@ import {
   devLog,
   getCurrentLanguage,
 } from "./config.js";
-import { beginSettingsSession, hasPendingSettingsChanges, saveSettingsSession, discardSettingsSession } from "./settings-store.js";
+import { beginSettingsSession, hasPendingSettingsChanges, saveSettingsSession, discardSettingsSession, getShortcut } from "./settings-store.js";
 import { detectLanguage } from "./language-detection.js";
 import { setupPanelResizers } from "./panel-resizers.js";
 
@@ -2195,6 +2195,43 @@ ${code}
   }
 
   window.config = config;
+
+  function syncSettingsControls(detail) {
+    const preferences=detail?.settings?.preferences;
+    if(!preferences)return;
+    const assign=(selector,value)=>{const element=document.querySelector(selector);if(!element)return;if(element.type==="checkbox")element.checked=Boolean(value);else if(value!==undefined&&value!==null)element.value=String(value);};
+    assign("#language-select",preferences["darkstudio-language"]);
+    assign("#theme-select",preferences.theme);
+    assign("#auto-fest-checkbox",preferences.autoTheme);
+    assign("#wallpaper-colors-checkbox",preferences.wallpaperColorsEnabled);
+    assign("#border-color-input",preferences.borderColor);
+    assign("#accent-color-input",preferences.accentColor);
+    assign("#bg-image-checkbox",preferences.bgEnabled);
+    assign("#bg-blur-range",preferences.bgBlur);
+    assign("#mini-player-enabled-checkbox",preferences["darkstudio-mini-players-enabled"]);
+    assign("#system-now-playing-checkbox",preferences["system-now-playing-enabled"]);
+    assign("#signature-input",preferences.signature);
+    assign("#signature-font-url",preferences.signatureGoogleFont);
+    assign("#dev-mode-checkbox",preferences.devMode);
+    assign("#system-prompt-editor",preferences.nightcoder_system_prompt);
+    assign("#auto-background-checkbox",preferences.autoBackground);
+    assign("#empty-file-auto-delete-checkbox",preferences["empty-file-auto-delete-enabled"]);
+    assign("#empty-file-auto-delete-minutes",preferences["empty-file-auto-delete-minutes"]);
+    assign("#show-ghost-files-checkbox",preferences["show-ghost-files"]);
+    const blurValue=document.getElementById("bg-blur-value");if(blurValue)blurValue.textContent=String(preferences.bgBlur??10);
+    document.documentElement.style.setProperty("--primary-color",preferences.borderColor||"#5d00ff");
+    document.documentElement.style.setProperty("--secondary-color",preferences.accentColor||"#5d00ff");
+    const background=document.getElementById("page-bg-img");
+    if(background&&preferences.bgImageData&&background.src!==preferences.bgImageData)background.src=preferences.bgImageData;
+    document.getElementById("page-bg")?.classList.toggle("enabled",Boolean(preferences.bgEnabled));
+    if(detail.source==="external"||detail.source==="discarded"||detail.source==="json-editor"){
+      if(preferences["darkstudio-language"]&&preferences["darkstudio-language"]!==getCurrentLanguage()){
+        void loadLanguage(preferences["darkstudio-language"]).then(()=>window.applyDarkStudioTranslations?.());
+      }
+    }
+  }
+  window.addEventListener("darkstudio:settingschange",(event)=>syncSettingsControls(event.detail));
+
   window.darkStudioDesktop?.onSettingsCloseRequested?.(async () => {
     let choice = "discard";
     if (hasPendingSettingsChanges()) {
@@ -2247,11 +2284,22 @@ ${code}
   // ─────────────────────────────────────────────
 
   document.addEventListener("keydown", function (e) {
-    if (e.ctrlKey && e.key === ",") {
+    if (matchesShortcut(e, getShortcut("toggleSettings"))) {
       e.preventDefault(); // impede o comportamento padrão do browser
       config(); // chama sua função
     }
   });
+
+  function matchesShortcut(event, shortcut) {
+    if (!shortcut) return false;
+    const tokens = shortcut.split("+").map((part) => part.trim().toLowerCase());
+    const key = tokens.find((part) => !["ctrl", "control", "alt", "shift", "meta", "cmd"].includes(part));
+    if (!key) return false;
+    const expected = { ctrl: tokens.includes("ctrl") || tokens.includes("control"), alt: tokens.includes("alt"), shift: tokens.includes("shift"), meta: tokens.includes("meta") || tokens.includes("cmd") };
+    const actualKey = event.key === " " ? "space" : event.key.toLowerCase();
+    const normalizedKey = key === "comma" ? "," : key === "plus" ? "+" : key;
+    return actualKey === normalizedKey && event.ctrlKey === expected.ctrl && event.altKey === expected.alt && event.shiftKey === expected.shift && event.metaKey === expected.meta;
+  }
 
   // Ctrl+K U fecha somente as abas cujo conteúdo já está salvo.
   let editorShortcutChordArmed = false;
@@ -2263,11 +2311,12 @@ ${code}
     (e) => {
       if (e.repeat) return;
       const key = e.key.toLowerCase();
+      const savedTabsShortcut = getShortcut("closeSavedTabs").split(/\\s+/);
 
       if (editorShortcutChordArmed) {
         editorShortcutChordArmed = false;
         clearTimeout(editorShortcutChordTimer);
-        if (!e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && key === "u") {
+        if (savedTabsShortcut[1] && matchesShortcut(e, savedTabsShortcut[1])) {
           e.preventDefault();
           e.stopPropagation();
           window.darkStudioCloseSavedEditorTabs?.();
@@ -2275,7 +2324,7 @@ ${code}
         return;
       }
 
-      if (e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && key === "k") {
+      if (savedTabsShortcut[0] && matchesShortcut(e, savedTabsShortcut[0])) {
         editorShortcutChordArmed = true;
         e.preventDefault();
         e.stopPropagation();
@@ -2285,10 +2334,7 @@ ${code}
         return;
       }
       if (
-        e.ctrlKey &&
-        !e.altKey &&
-        !e.shiftKey &&
-        key === "l" &&
+        matchesShortcut(e, getShortcut("gotoLine")) &&
         e.target instanceof Element &&
         e.target.closest("#Editor-Input, .monaco-editor")
       ) {
@@ -2297,42 +2343,42 @@ ${code}
         window.editor?.trigger("keyboard", "editor.action.gotoLine", null);
         return;
       }
-      if (e.ctrlKey && !e.metaKey && key === "tab") {
+      if (matchesShortcut(e, getShortcut("cycleEditorTab"))) {
         e.preventDefault();
         e.stopPropagation();
         window.darkStudioCycleEditorTab?.(e.shiftKey ? -1 : 1);
         return;
       }
-      if (e.ctrlKey && !e.metaKey && e.shiftKey && key === "w") {
+      if (matchesShortcut(e, getShortcut("closeAllTabs"))) {
         e.preventDefault();
         e.stopPropagation();
         window.darkStudioCloseEditorTabs?.(true);
         return;
       }
-      if (e.ctrlKey && !e.metaKey && !e.shiftKey && key === "w") {
+      if (matchesShortcut(e, getShortcut("closeTab"))) {
         e.preventDefault();
         e.stopPropagation();
         window.darkStudioCloseEditorTabs?.(false);
         return;
       }
-      if (e.ctrlKey && e.altKey && !e.shiftKey && key === "e") {
+      if (matchesShortcut(e, getShortcut("openMindMap"))) {
         e.preventDefault();
         window.darkStudioSetActiveView?.("map");
         return;
       }
-      if (e.ctrlKey && e.altKey && !e.shiftKey && key === "c") {
+      if (matchesShortcut(e, getShortcut("openGitLens"))) {
         e.preventDefault();
         if (window.darkStudioDesktop?.isDesktop)
           void window.darkStudioOpenDesktopExtension?.("darkstudio.gitlens");
         else window.darkStudioSetActiveView?.("map");
         return;
       }
-      if (e.ctrlKey && e.shiftKey && !e.altKey && key === "x") {
+      if (matchesShortcut(e, getShortcut("openMapAlternative"))) {
         e.preventDefault();
         window.darkStudioSetActiveView?.("map");
         return;
       }
-      if (e.ctrlKey && e.altKey && !e.shiftKey && key === "d") {
+      if (matchesShortcut(e, getShortcut("openDebugger"))) {
         e.preventDefault();
         window.darkStudioSetActiveView?.("debugger");
       }
@@ -2341,7 +2387,7 @@ ${code}
   );
 
   document.addEventListener("keydown", (e) => {
-    if (e.ctrlKey && !e.altKey && e.key.toLowerCase() === "s") {
+    if (matchesShortcut(e, getShortcut("saveCode"))) {
       e.preventDefault();
       e.stopPropagation();
       downloadCurrentCode();
