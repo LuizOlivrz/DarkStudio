@@ -34,7 +34,7 @@ import {
   devLog,
   getCurrentLanguage,
 } from "./config.js";
-import { beginSettingsSession, hasPendingSettingsChanges, saveSettingsSession, discardSettingsSession, getShortcut } from "./settings-store.js";
+import { beginSettingsSession, hasPendingSettingsChanges, saveSettingsSession, discardSettingsSession, getShortcut, updateCodeLanguage, getSettingsSnapshot } from "./settings-store.js";
 import { detectLanguage } from "./language-detection.js";
 import { setupPanelResizers } from "./panel-resizers.js";
 
@@ -236,9 +236,16 @@ if (!blockWeb) {
     const source = window.editor.getValue() || "";
     const characterCount = Array.from(source).length;
     const problemCount = monaco.editor.getModelMarkers({ resource: model.uri }).length;
-    const displayText = isPlainText
-      ? `${t("codeLanguageCharacters")}: ${characterCount} ● ${fileName} ● ${t("codeLanguageLines")} ${lineCount}`
-      : `${t("codeLanguageProblems")}: ${problemCount} ● ${language} ● ${t("codeLanguageLines")}: ${lineCount}`;
+    const templates = getSettingsSnapshot().settings.codeLanguage;
+    const template = isPlainText ? templates.text : templates.code;
+    const values = {
+      problems: problemCount,
+      language,
+      lines: lineCount,
+      characters: characterCount,
+      filename: fileName,
+    };
+    const displayText = template.replace(/\\{(problems|language|lines|characters|filename)\\}/g, (_, key) => String(values[key]));
 
     if (display && display.textContent !== displayText)
       display.textContent = displayText;
@@ -2220,6 +2227,8 @@ ${code}
     assign("#empty-file-auto-delete-checkbox",preferences["empty-file-auto-delete-enabled"]);
     assign("#empty-file-auto-delete-minutes",preferences["empty-file-auto-delete-minutes"]);
     assign("#show-ghost-files-checkbox",preferences["show-ghost-files"]);
+    assign("#code-language-code-template",detail.settings.codeLanguage?.code);
+    assign("#code-language-text-template",detail.settings.codeLanguage?.text);
     const blurValue=document.getElementById("bg-blur-value");if(blurValue)blurValue.textContent=String(preferences.bgBlur??10);
     document.documentElement.style.setProperty("--primary-color",preferences.borderColor||"#5d00ff");
     document.documentElement.style.setProperty("--secondary-color",preferences.accentColor||"#5d00ff");
@@ -2233,6 +2242,13 @@ ${code}
     }
   }
   window.addEventListener("darkstudio:settingschange",(event)=>syncSettingsControls(event.detail));
+  for (const [kind,id] of [["code","code-language-code-template"],["text","code-language-text-template"]]) {
+    const field=document.getElementById(id);
+    field?.addEventListener("change",()=>{
+      try { updateCodeLanguage(kind,field.value); }
+      catch(error) { window.darkStudioNotify?.alert?.(error.message); field.value=getSettingsSnapshot().settings.codeLanguage[kind]; }
+    });
+  }
 
   window.darkStudioDesktop?.onSettingsCloseRequested?.(async () => {
     let choice = "discard";

@@ -156,6 +156,20 @@ export async function saveSettingsSession() {
 export function discardSettingsSession() {if(!editing)return;draft=null;draftKeys=null;editing=false;dirty=false;dispatchChange("discarded");}
 export function hasPendingSettingsChanges(){return dirty;}
 export function getSettingsSnapshot(){return {settings:structuredClone(activeSettings()),keys:structuredClone(activeKeys())};}
+export function updateCodeLanguage(kind,template){
+  const allowed={code:["problems","language","lines"],text:["characters","filename","lines"]};
+  if(!Object.prototype.hasOwnProperty.call(allowed,kind)||typeof template!=="string"||template.length>300)throw new Error("Modelo Code Language inválido.");
+  const tokens=[...template.matchAll(/\\{([^{}]+)\\}/g)].map(match=>match[1]);
+  if(tokens.some(token=>!allowed[kind].includes(token))||allowed[kind].some(token=>tokens.filter(item=>item===token).length!==1)){
+    throw new Error("Mantenha cada variável obrigatória exatamente uma vez e use as chaves em inglês.");
+  }
+  const target=activeSettings();
+  if(target.codeLanguage[kind]===template)return;
+  target.codeLanguage[kind]=template;
+  if(editing)dirty=true;else settings=normalizeSettings(target);
+  dispatchChange("code-language");
+  if(!editing)void writeFiles().catch(error=>console.error("DarkStudio: falha ao salvar settings.json.",error));
+}
 export function getShortcut(action){
   return Object.prototype.hasOwnProperty.call(activeKeys().shortcuts,action)
     ? activeKeys().shortcuts[action]
@@ -184,6 +198,7 @@ window.darkStudioSettingsFiles = Object.freeze({
   getShortcut,
   setShortcut,
   resetShortcuts,
+  updateCodeLanguage,
 });
 export async function replaceSettingsFromJson(text) {
   if(typeof text!=="string"||text.length>1_000_000)throw new Error("settings.json excede o limite permitido.");

@@ -170,6 +170,17 @@
           <button type="button" id="reset-signature" data-i18n="reset">Reset</button>
         </details>
 
+
+        <details class="settings-tree">
+          <summary>Code Language</summary>
+          <label for="code-language-code-template">Modelo para código:</label>
+          <input id="code-language-code-template" type="text" spellcheck="false" autocomplete="off" />
+          <p>Variáveis: {problems}, {language}, {lines}. Você pode escrever o texto e reorganizar as variáveis.</p>
+          <label for="code-language-text-template">Modelo para texto:</label>
+          <input id="code-language-text-template" type="text" spellcheck="false" autocomplete="off" />
+          <p>Variáveis: {characters}, {filename}, {lines}. As chaves devem permanecer em inglês.</p>
+        </details>
+
         <details class="settings-tree">
           <summary data-i18n="aiHeading">AI (NightCoder)</summary>
           <button id="clearIAChat" data-action="clear-ai-chat" data-i18n="deleteAIChat">Delete AI Chat</button>
