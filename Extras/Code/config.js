@@ -25,7 +25,7 @@ const faviconDark = "Extras/Assets/Black Favicon.png";
 export let language = "en-US";
 let appVersion = "0.0.0";
 try {
-  const response = await fetch("Extras/assets/version.json", { cache: "no-store" });
+  const response = await fetch("Extras/Assets/version.json", { cache: "no-store" });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const metadata = await response.json();
   if (
@@ -37,7 +37,7 @@ try {
   }
   appVersion = metadata.version;
 } catch (error) {
-  console.error("DarkStudio: não foi possível carregar Extras/assets/version.json.", error);
+  console.error("DarkStudio: não foi possível carregar Extras/Assets/version.json.", error);
 }
 export const version = appVersion;
 
