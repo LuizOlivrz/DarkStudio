@@ -648,11 +648,18 @@ if (root) {
         if (!confirmed) return false;
       }
       if (state.active) {
+        const activeLauncher = document.querySelector("#workspace-launcher-rail .workspace-launcher[aria-pressed='true']");
+        const previousView = activeLauncher?.id;
         const hadPendingChanges = state.dirty;
         state.dirty = false;
         await returnToLocalWorkspace();
         state.dirty = hadPendingChanges;
         syncControls();
+        const restoreView = {
+          "workspace-map-launcher": "map",
+          "debugger-launcher": "debugger",
+        }[previousView];
+        if (restoreView) window.darkStudioSetActiveView?.(restoreView);
       }
       return true;
     },

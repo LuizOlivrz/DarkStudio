@@ -51,7 +51,9 @@ export async function setRemoteRepositoriesEnabled(enabled) {
 
   const launcher = document.getElementById("remote-repositories-launcher");
   if (launcher) launcher.hidden = !next;
-  if (!next) window.darkStudioSetActiveView?.("files");
+  if (!next && launcher?.getAttribute("aria-pressed") === "true") {
+    window.darkStudioSetActiveView?.("files");
+  }
   window.dispatchEvent(new CustomEvent("darkstudio:remote-repositories-change", { detail: { enabled: next } }));
   return true;
 }
