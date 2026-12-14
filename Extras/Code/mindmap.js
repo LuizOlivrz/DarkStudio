@@ -1734,17 +1734,18 @@ function beginExplorerFileRename(node, label, options = {}) {
   input.addEventListener("click", (event) => event.stopPropagation());
   input.addEventListener("dblclick", (event) => event.stopPropagation());
   input.addEventListener("keydown", (event) => {
+    // O input fica dentro do botão do arquivo. Interrompa a propagação de
+    // todas as teclas para impedir que Espaço ative o botão pai e encerre
+    // a edição. Somente Enter confirma; Escape cancela.
+    event.stopPropagation();
     if (event.key === "Enter") {
       event.preventDefault();
-      event.stopPropagation();
       finish(true);
     } else if (event.key === "Escape") {
       event.preventDefault();
-      event.stopPropagation();
       finish(false);
     }
   });
-  input.addEventListener("blur", () => finish(true));
   input.focus();
   input.select();
 }

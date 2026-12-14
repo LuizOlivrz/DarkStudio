@@ -435,3 +435,5 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 | 2026/12/14 | ChatGPT [GPT-6] | Amplia o indicador Code Language com contagem de problemas, linguagem, caracteres, arquivo e linhas, usando rótulos traduzidos nos catálogos disponíveis. | Branch `chatgpt-ajustes-funcionais` |
 | 2026/12/14 | ChatGPT [GPT-6] | Moveu o manifesto de versão para `Extras/Assets/version.json` e preparou os arquivos canônicos `settings.json` e `keys.json` em `Extras/settings/`. | Branch `chatgpt-ajustes-funcionais` |
 | 2026/12/14 | ChatGPT [GPT-6] | Concluiu a persistência das preferências em `settings.json`, a personalização dos atalhos em `keys.json`, os modelos editáveis do Code Language, a edição direta dos JSONs e a proteção contra fechamento com alterações pendentes. A abertura dos JSONs como abas do editor permanece pendente. | Branch `chatgpt-ajustes-funcionais` |
+
+| 2026/12/14 | ChatGPT [GPT-6] | Corrige a renomeação inline de arquivos: Espaço é digitado normalmente, Enter confirma e Escape cancela sem propagação para o botão pai. | Branch `chatgpt-ajustes-funcionais` |
