@@ -8,6 +8,31 @@ function stripMarkdownCode(code) {
     .replace(/`[^`]*`/g, ""); // inline
 }
 
+function hasCssRule(code) {
+  const rules = code.matchAll(
+    /(?:^|\n)\s*((?:[.#:]?[A-Za-z][\w-]*|\*)(?:[.#:\w\s>"'=()+~-]*))\s*\{([^{}]*)\}/gm,
+  );
+
+  for (const match of rules) {
+    const selector = match[1].trim();
+    if (/^(?:if|else|for|while|switch|catch|try|function|class)\b/i.test(selector)) continue;
+
+    const declarations = match[2]
+      .split(";")
+      .map((declaration) => declaration.trim())
+      .filter(Boolean);
+
+    if (
+      declarations.length &&
+      declarations.every((declaration) =>
+        /^(?:--|-)?[a-z][\w-]*\s*:\s*.+$/i.test(declaration),
+      )
+    ) return true;
+  }
+
+  return false;
+}
+
 // ─────────────────────────────────────────────
 // 🧩 Language Detection / Detecção de Linguagem
 // ─────────────────────────────────────────────
@@ -151,19 +176,9 @@ export function detectLanguage(code) {
 
   if (/<(html|head|body|script|style|div)/i.test(cleanCode)) return "HTML";
 
-  if (/^\/\*[\s\S]*?\*\//.test(cleanCode) && /:\s*[^;]+;/.test(cleanCode)) {
-    return "CSS";
-  }
-
-  // CSS fallback forte (arquivo inteiro)
-  if (
-    /[a-zA-Z-]+\s*:\s*[^;]+;/.test(cleanCode) &&
-    /{[\s\S]*}/.test(cleanCode) &&
-    !/<\/?[a-z]/i.test(cleanCode) &&
-    !/\b(fn|let|mut|println!|use\s+std::|impl|struct|enum)\b/.test(cleanCode)
-  ) {
-    return "CSS";
-  }
+  // CSS exige uma regra reconhecível: seletor seguido de bloco
+  // contendo declarações com nomes de propriedades válidos.
+  if (hasCssRule(cleanCode)) return "CSS";
 
   if (/fun\s+\w+\s*\(.*\)/.test(cleanCode)) return "Kotlin";
 
