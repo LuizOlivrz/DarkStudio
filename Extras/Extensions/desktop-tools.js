@@ -115,7 +115,7 @@ export async function registerDesktopTools({ list, catalogList, panicButton, cus
       showcaseOwner.href = `mailto:${OWNER_EMAIL}`;
       showcaseAuthor.append(showcaseOwner, document.createTextNode(` · ${OWNER_EMAIL}`));
       const gallery = el("div", null, "ds-extension-gallery");
-      gallery.appendChild(el("p", "Capturas de tela ainda não adicionadas.", "ds-extension-gallery-empty"));
+      gallery.appendChild(el("p", t("extensionsNoScreenshots"), "ds-extension-gallery-empty"));
       showcaseInfo.append(showcaseTitle, showcaseDescription, showcaseDetails, platform, showcaseAuthor, gallery);
       showcase.appendChild(showcaseInfo);
       catalogList.appendChild(showcase);
