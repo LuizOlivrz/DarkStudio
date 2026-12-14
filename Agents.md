@@ -271,7 +271,7 @@ A lista não é completa nem garante que todos os caminhos existam em todas as b
 - Quando uma PR for solicitada, utilize a branch existente sempre que possível.
 - Nunca faça merge ou publicação sem a autorização correspondente.
 
-Exemplo: `GPT [6 - GPT-6] - Aprimora carregamento de extensões`. Identifique agente e modelo com honestidade; não invente versão.
+Exemplo: `ChatGPT [6 Luna] - Aprimora carregamento de extensões`. Identifique agente e modelo com honestidade; não invente versão.
 
 ## 13. Testes e verificação
 
@@ -321,7 +321,7 @@ Formato obrigatório:
 
 1. Utilize data e hora reais disponíveis no ambiente.
 2. Identifique o modelo com honestidade; use `modelo não identificado` se necessário.
-3. Para ChatGPT, utilize o modelo efetivamente disponível, por exemplo `GPT [6 - GPT-6]`.
+3. Para ChatGPT, utilize o modelo efetivamente disponível, por exemplo `ChatGPT [6 Luna]`.
 4. Inclua branch, commit ou PR quando disponível.
 5. Não invente links, commits, branches ou resultados.
 6. Mantenha somente registros dos últimos dois dias, considerando data e hora atuais do ambiente.
