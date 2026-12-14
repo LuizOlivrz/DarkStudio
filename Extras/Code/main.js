@@ -2256,8 +2256,8 @@ ${code}
     assign("#dev-mode-checkbox", preferences.devMode);
     assign("#system-prompt-editor", preferences.nightcoder_system_prompt);
     assign("#auto-background-checkbox", preferences.autoBackground);
-    assign("#empty-file-auto-delete-checkbox", preferences["empty-file-auto-delete-enabled"]);
-    assign("#empty-file-auto-delete-minutes", preferences["empty-file-auto-delete-minutes"]);
+    assign("#empty-file-auto-delete-checkbox", preferences["darkstudio_empty_file_auto_delete_enabled"]);
+    assign("#empty-file-auto-delete-minutes", preferences["darkstudio_empty_file_auto_delete_minutes"]);
     assign("#show-ghost-files-checkbox", preferences["show-ghost-files"]);
     assign("#code-language-code-template", detail.settings.codeLanguage?.code);
     assign("#code-language-text-template", detail.settings.codeLanguage?.text);

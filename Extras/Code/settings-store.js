@@ -1,10 +1,10 @@
 const DEFAULT_PREFERENCES = {
-  "darkstudio-language":"en-US", theme:"dark", autoTheme:true, wallpaperColorsEnabled:false,
+  "darkstudio-language":"", theme:"dark", autoTheme:true, wallpaperColorsEnabled:false,
   borderColor:"#5d00ff", accentColor:"#5d00ff", borderColorCustomized:false, accentColorCustomized:false,
   wallpaperPrimaryColor:"#5d00ff", wallpaperSecondaryColor:"#5d00ff", bgEnabled:false, bgImageData:"",
   bgBlur:10, autoBackground:false, signature:"LUIZzz", signatureGoogleFont:"",
   "darkstudio-mini-players-enabled":true, "system-now-playing-enabled":false,
-  "empty-file-auto-delete-enabled":false, "empty-file-auto-delete-minutes":15, "show-ghost-files":false,
+  "darkstudio_empty_file_auto_delete_enabled":false, "darkstudio_empty_file_auto_delete_minutes":15, "show-ghost-files":false,
   devMode:false, nightcoder_system_prompt:"", nightcoder_terminal_auto_approve:false,
 };
 const DEFAULT_SETTINGS = {
@@ -201,7 +201,7 @@ window.darkStudioSettingsFiles = Object.freeze({
   updateCodeLanguage,
 });
 export async function replaceSettingsFromJson(text) {
-  if(typeof text!=="string"||text.length>1_000_000)throw new Error("settings.json excede o limite permitido.");
+  if(typeof text!=="string"||text.length>20_000_000)throw new Error("settings.json excede o limite permitido.");
   const parsed=normalizeSettings(JSON.parse(text));
   if(editing){draft=parsed;dirty=true;}else{settings=parsed;await writeFiles();}
   dispatchChange("json-editor");

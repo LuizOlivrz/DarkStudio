@@ -784,7 +784,7 @@ ipcMain.handle("darkstudio:settings:read",async event=>{
 ipcMain.handle("darkstudio:settings:write",async(event,payload={})=>{
   if(!isTrustedTerminalEvent(event))throw new Error("Origem não autorizada para salvar configurações.");
   const settingsText=JSON.stringify(payload.settings),keysText=JSON.stringify(payload.keys);
-  if(!settingsText||settingsText.length>1_000_000||!keysText||keysText.length>250_000)return {ok:false,message:"Arquivos de configuração inválidos ou muito grandes."};
+  if(!settingsText||settingsText.length>20_000_000||!keysText||keysText.length>250_000)return {ok:false,message:"Arquivos de configuração inválidos ou muito grandes."};
   const settings=JSON.parse(settingsText),keys=JSON.parse(keysText);
   if(!settings||typeof settings!=="object"||!settings.preferences||typeof settings.preferences!=="object"||!keys||typeof keys!=="object"||!keys.shortcuts||typeof keys.shortcuts!=="object")return {ok:false,message:"Estrutura inválida em settings.json ou keys.json."};
   const {directory}=await ensureSettingsFiles();

@@ -301,6 +301,7 @@ await loadLanguage(
   supportedLanguages.includes(savedLanguage) ? savedLanguage : detectedLanguage,
 );
 language = currentLang;
+if (!supportedLanguages.includes(savedLanguage)) localStorage.setItem("darkstudio-language", currentLang);
 document.documentElement.lang = currentLang;
 
 // ─────────────────────────────────────────────

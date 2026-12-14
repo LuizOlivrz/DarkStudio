@@ -1,7 +1,7 @@
 {
   "$schemaVersion": 1,
   "preferences": {
-    "darkstudio-language": "en-US",
+    "darkstudio-language": "",
     "theme": "dark",
     "autoTheme": true,
     "wallpaperColorsEnabled": false,
@@ -19,12 +19,12 @@
     "signatureGoogleFont": "",
     "darkstudio-mini-players-enabled": true,
     "system-now-playing-enabled": false,
-    "empty-file-auto-delete-enabled": false,
-    "empty-file-auto-delete-minutes": 15,
     "show-ghost-files": false,
     "devMode": false,
     "nightcoder_system_prompt": "",
-    "nightcoder_terminal_auto_approve": false
+    "nightcoder_terminal_auto_approve": false,
+    "darkstudio_empty_file_auto_delete_enabled": false,
+    "darkstudio_empty_file_auto_delete_minutes": 15
   },
   "codeLanguage": {
     "code": "Problemas encontrados: {problems} ● {language} ● Linhas: {lines}",
