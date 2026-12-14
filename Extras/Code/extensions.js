@@ -749,72 +749,11 @@ async function initializeExtensions() {
 
 void initializeExtensions();
 
-async function renderBundledCatalog() {
-  if (!panel) return;
-  const section = document.createElement("section");
-  section.id = "extensions-catalog";
-  section.setAttribute("aria-labelledby", "extensions-catalog-heading");
-  const heading = document.createElement("h2");
-  heading.id = "extensions-catalog-heading";
-  heading.textContent = "Contribuições da comunidade";
-  const description = document.createElement("p");
-  description.textContent = "Esta área organiza propostas de extensões enviadas pela comunidade. Os arquivos aqui não são executados nem instalados automaticamente: o mantenedor revisará cada contribuição e só publicará as aprovadas no catálogo oficial.";
-  const catalogList = document.createElement("div");
-  catalogList.className = "ds-extension-catalog";
-  section.append(heading, description, catalogList);
-  panel.appendChild(section);
-
-  try {
-    const catalogURL = new URL("../Extensions/Community/Catalogo.json", import.meta.url);
-    const response = await fetch(catalogURL, { cache: "no-cache" });
-    if (!response.ok) throw new Error("Não foi possível carregar o índice de contribuições.");
-    const entries = await response.json();
-    if (!Array.isArray(entries)) throw new Error("Formato de índice inválido.");
-
-    for (const entry of entries) {
-      const folderPath = typeof entry?.path === "string" && /^[\wÀ-ÿ ._-]+$/i.test(entry.path) && !entry.path.includes("..")
-        ? entry.path
-        : "";
-      // Compatibilidade com entradas antigas baseadas em arquivos .dsx.json.
-      const legacyFile = typeof entry?.file === "string" && /^[\wÀ-ÿ ._-]+\.dsx\.json$/i.test(entry.file)
-        ? entry.file
-        : "";
-      if ((!folderPath && !legacyFile) || typeof entry.name !== "string" || typeof entry.description !== "string") continue;
-      const card = document.createElement("article");
-      card.className = "ds-extension-card ds-extension-catalog-card";
-      const info = document.createElement("div");
-      const title = document.createElement("h3");
-      title.textContent = entry.name;
-      const detail = document.createElement("p");
-      detail.textContent = entry.description;
-      const filename = document.createElement("p");
-      filename.textContent = folderPath
-        ? `Pasta da extensão: Extras/Extensions/Community/${folderPath}/`
-        : `Arquivo legado: ${legacyFile}`;
-      const status = document.createElement("p");
-      status.textContent = "Status: aguardando revisão do mantenedor";
-      status.setAttribute("role", "status");
-      info.append(title, detail, filename, status);
-      card.append(info);
-      catalogList.appendChild(card);
-    }
-    if (!catalogList.childElementCount) {
-      const empty = document.createElement("p");
-      empty.textContent = "Nenhuma contribuição publicada nesta lista. Consulte Extras/Extensions/Community/LEIA-ME.md para enviar uma proposta.";
-      catalogList.appendChild(empty);
-    }
-  } catch (error) {
-    console.warn("DarkStudio: índice de contribuições indisponível.", error);
-    const message = document.createElement("p");
-    message.textContent = "Não foi possível carregar a lista de contribuições no momento.";
-    catalogList.appendChild(message);
-  }
-}
 
 window.addEventListener("message", handleExtensionMessage);
 registerRemoteRepositoriesExtension({ list: integratedList, optionsList: optionsIntegratedList });
 renderExtensions();
-renderBundledCatalog();
+
 
 document.getElementById("extensions-import-button")?.addEventListener("click", () => fileInput?.click());
 document.getElementById("extensions-import-folder-button")?.addEventListener("click", () => folderInput?.click());
