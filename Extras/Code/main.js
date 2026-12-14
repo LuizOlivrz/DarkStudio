@@ -2115,28 +2115,74 @@ ${code}
   // ⚙️ Config Panel / Painel de Configuração
   // ─────────────────────────────────────────────
 
+  let settingsJsonDirty = false;
+  let keysJsonDirty = false;
+  const hasSettingsPendingChanges = () =>
+    hasPendingSettingsChanges() || settingsJsonDirty || keysJsonDirty;
+
+  async function applyPendingJsonEditors() {
+    if (!settingsJsonDirty && !keysJsonDirty) return;
+    const applySettings = settingsJsonDirty;
+    const applyKeys = keysJsonDirty;
+    const settingsText = document.getElementById("settings-json-editor")?.value || "";
+    const keysText = document.getElementById("keys-json-editor")?.value || "";
+    settingsJsonDirty = false;
+    keysJsonDirty = false;
+    try {
+      if (applySettings) await replaceSettingsFromJson(settingsText);
+      if (applyKeys) await replaceKeysFromJson(keysText);
+    } catch (error) {
+      settingsJsonDirty = applySettings;
+      keysJsonDirty = applyKeys;
+      window.darkStudioDesktop?.setSettingsDirty?.(true);
+      throw error;
+    }
+  }
+
+  window.addEventListener("beforeunload", (event) => {
+    if (!settingsJsonDirty && !keysJsonDirty) return;
+    event.preventDefault();
+    event.returnValue = "";
+  });
+
   async function config() {
     const opening = !WebsiteContainer.classList.contains("settings-active");
     if (opening) beginSettingsSession();
     else if (hasSettingsPendingChanges()) {
-      const choice = await window.darkStudioNotify?.choose?.("Existem alterações pendentes nas configurações. O que deseja fazer?", [
-        { label: "Salvar", value: "save", className: "is-primary" },
-        { label: "Descartar", value: "discard", className: "is-secondary" },
-        { label: "Continuar editando", value: "cancel", className: "is-secondary" },
-      ], "save");
+      const choice = await window.darkStudioNotify?.choose?.(
+        "Existem alterações pendentes nas configurações. O que deseja fazer?",
+        [
+          { label: "Salvar", value: "save", className: "is-primary" },
+          { label: "Descartar", value: "discard", className: "is-secondary" },
+          { label: "Continuar editando", value: "cancel", className: "is-secondary" },
+        ],
+        "save",
+      );
       if (choice === "save") {
-        try { await applyPendingJsonEditors(); await saveSettingsSession(); }
-        catch (error) { window.darkStudioNotify?.alert?.(`Falha ao salvar settings.json: ${error.message}`); return; }
-      } else if (choice === "discard") { settingsJsonDirty = false; keysJsonDirty = false; discardSettingsSession(); }
-      else return;
-    } else if (!opening) { settingsJsonDirty = false; keysJsonDirty = false; discardSettingsSession(); }
+        try {
+          await applyPendingJsonEditors();
+          await saveSettingsSession();
+        } catch (error) {
+          window.darkStudioNotify?.alert?.("Falha ao salvar settings.json: " + error.message);
+          return;
+        }
+      } else if (choice === "discard") {
+        settingsJsonDirty = false;
+        keysJsonDirty = false;
+        discardSettingsSession();
+      } else return;
+    } else if (!opening) {
+      settingsJsonDirty = false;
+      keysJsonDirty = false;
+      discardSettingsSession();
+    }
+
     if (opening) {
       void import("./donations.js").catch((error) => {
         console.error("DarkStudio: não foi possível carregar as doações.", error);
       });
     }
-    const wasExtensionsActive =
-      WebsiteContainer.classList.contains("extensions-active");
+    const wasExtensionsActive = WebsiteContainer.classList.contains("extensions-active");
     const extensionsPanel = document.getElementById("extensions-panel");
     const editorInput = document.getElementById("Editor-Input");
     const emptyState = document.getElementById("workspace-empty-state");
@@ -2144,21 +2190,15 @@ ${code}
 
     WebsiteContainer.classList.remove("extensions-active");
     if (extensionsPanel) extensionsPanel.hidden = true;
-
-    // Evita que a troca automática para a Estação de Arquivos solicite o Monaco
-    // durante a transição para Configurações.
     window.darkStudioSettingsTransition = opening;
 
-    // Ao abrir Configurações, selecione a Estação de Arquivos e mostre seu painel.
     if (opening) {
       const fileLauncher = document.getElementById("file-gutter-icon");
       const fileView = document.getElementById("file-manager-view");
-      const fileAlreadySelected =
-        fileLauncher?.getAttribute("aria-pressed") === "true";
+      const fileAlreadySelected = fileLauncher?.getAttribute("aria-pressed") === "true";
       if (wasExtensionsActive && optionsPanel) optionsPanel.hidden = false;
-      if (!fileAlreadySelected) {
-        fileLauncher?.click();
-      } else {
+      if (!fileAlreadySelected) fileLauncher?.click();
+      else {
         if (optionsPanel) optionsPanel.hidden = false;
         if (fileView) fileView.hidden = false;
       }
@@ -2168,36 +2208,23 @@ ${code}
     WebsiteContainer.classList.toggle("settings-active", opening);
     configMenu.hidden = !opening;
     try {
-      localStorage.setItem(
-        ACTIVE_WORKBENCH_VIEW_KEY,
-        opening ? "settings" : "files",
-      );
+      localStorage.setItem(ACTIVE_WORKBENCH_VIEW_KEY, opening ? "settings" : "files");
     } catch {}
     window.darkStudioSettingsTransition = false;
-    window.darkStudioWorkbenchViewChanged?.(
-      opening ? "settings" : "settings-closed",
-    );
-    // Ao fechar Configurações, respeita o estado vazio do Explorer em vez de exibir Monaco sem arquivos.
-    if (editorInput)
-      editorInput.hidden = opening || Boolean(emptyState && !emptyState.hidden);
+    window.darkStudioWorkbenchViewChanged?.(opening ? "settings" : "settings-closed");
+    if (editorInput) editorInput.hidden = opening || Boolean(emptyState && !emptyState.hidden);
 
     if (opening) {
       requestAnimationFrame(() => {
         if (!WebsiteContainer.classList.contains("settings-active")) return;
         try {
-          const savedScrollTop = Number(
-            localStorage.getItem(SETTINGS_SCROLL_KEY),
-          );
-          configMenu.scrollTop = Number.isFinite(savedScrollTop)
-            ? savedScrollTop
-            : 0;
+          const savedScrollTop = Number(localStorage.getItem(SETTINGS_SCROLL_KEY));
+          configMenu.scrollTop = Number.isFinite(savedScrollTop) ? savedScrollTop : 0;
         } catch {
           configMenu.scrollTop = 0;
         }
       });
-    }
-    // Não solicita layout nem inicialização do Monaco enquanto Configurações está aberta.
-    if (!opening) {
+    } else {
       window.dispatchEvent(new Event("darkstudio:editor-requested"));
       requestAnimationFrame(() => window.editor?.layout());
     }
@@ -2206,94 +2233,144 @@ ${code}
   window.config = config;
 
   function syncSettingsControls(detail) {
-    const preferences=detail?.settings?.preferences;
-    if(!preferences)return;
-    const assign=(selector,value)=>{const element=document.querySelector(selector);if(!element)return;if(element.type==="checkbox")element.checked=Boolean(value);else if(value!==undefined&&value!==null)element.value=String(value);};
-    assign("#language-select",preferences["darkstudio-language"]);
-    assign("#theme-select",preferences.theme);
-    assign("#auto-fest-checkbox",preferences.autoTheme);
-    assign("#wallpaper-colors-checkbox",preferences.wallpaperColorsEnabled);
-    assign("#border-color-input",preferences.borderColor);
-    assign("#accent-color-input",preferences.accentColor);
-    assign("#bg-image-checkbox",preferences.bgEnabled);
-    assign("#bg-blur-range",preferences.bgBlur);
-    assign("#mini-player-enabled-checkbox",preferences["darkstudio-mini-players-enabled"]);
-    assign("#system-now-playing-checkbox",preferences["system-now-playing-enabled"]);
-    assign("#signature-input",preferences.signature);
-    assign("#signature-font-url",preferences.signatureGoogleFont);
-    assign("#dev-mode-checkbox",preferences.devMode);
-    assign("#system-prompt-editor",preferences.nightcoder_system_prompt);
-    assign("#auto-background-checkbox",preferences.autoBackground);
-    assign("#empty-file-auto-delete-checkbox",preferences["empty-file-auto-delete-enabled"]);
-    assign("#empty-file-auto-delete-minutes",preferences["empty-file-auto-delete-minutes"]);
-    assign("#show-ghost-files-checkbox",preferences["show-ghost-files"]);
-    assign("#code-language-code-template",detail.settings.codeLanguage?.code);
-    assign("#code-language-text-template",detail.settings.codeLanguage?.text);
-    const settingsJsonEditor=document.getElementById("settings-json-editor");
-    const keysJsonEditor=document.getElementById("keys-json-editor");
-    if(!settingsJsonDirty&&settingsJsonEditor)settingsJsonEditor.value=JSON.stringify(detail.settings,null,2);
-    if(!keysJsonDirty&&keysJsonEditor)keysJsonEditor.value=JSON.stringify(detail.keys||{},null,2);
-    document.getElementById("settings-json-editor")?.addEventListener("input",()=>{settingsJsonDirty=true;window.darkStudioDesktop?.setSettingsDirty?.(true);});
-  document.getElementById("keys-json-editor")?.addEventListener("input",()=>{keysJsonDirty=true;window.darkStudioDesktop?.setSettingsDirty?.(true);});
-  document.getElementById("settings-json-apply")?.addEventListener("click",async()=>{
-    settingsJsonDirty=false;
-    try{await replaceSettingsFromJson(document.getElementById("settings-json-editor")?.value||"");}
-    catch(error){settingsJsonDirty=true;window.darkStudioDesktop?.setSettingsDirty?.(true);window.darkStudioNotify?.alert?.(`settings.json inválido: ${error.message}`);}
-  });
-  document.getElementById("keys-json-apply")?.addEventListener("click",async()=>{
-    keysJsonDirty=false;
-    try{await replaceKeysFromJson(document.getElementById("keys-json-editor")?.value||"");}
-    catch(error){keysJsonDirty=true;window.darkStudioDesktop?.setSettingsDirty?.(true);window.darkStudioNotify?.alert?.(`keys.json inválido: ${error.message}`);}
-  });
-  for (const field of document.querySelectorAll("[data-shortcut]")) {
-      const action=field.dataset.shortcut;
-      field.value=detail.keys?.shortcuts?.[action] ?? getShortcut(action);
+    const preferences = detail?.settings?.preferences;
+    if (!preferences) return;
+    const assign = (selector, value) => {
+      const element = document.querySelector(selector);
+      if (!element) return;
+      if (element.type === "checkbox") element.checked = Boolean(value);
+      else if (value !== undefined && value !== null) element.value = String(value);
+    };
+    assign("#language-select", preferences["darkstudio-language"]);
+    assign("#theme-select", preferences.theme);
+    assign("#auto-fest-checkbox", preferences.autoTheme);
+    assign("#wallpaper-colors-checkbox", preferences.wallpaperColorsEnabled);
+    assign("#border-color-input", preferences.borderColor);
+    assign("#accent-color-input", preferences.accentColor);
+    assign("#bg-image-checkbox", preferences.bgEnabled);
+    assign("#bg-blur-range", preferences.bgBlur);
+    assign("#mini-player-enabled-checkbox", preferences["darkstudio-mini-players-enabled"]);
+    assign("#system-now-playing-checkbox", preferences["system-now-playing-enabled"]);
+    assign("#signature-input", preferences.signature);
+    assign("#signature-font-url", preferences.signatureGoogleFont);
+    assign("#dev-mode-checkbox", preferences.devMode);
+    assign("#system-prompt-editor", preferences.nightcoder_system_prompt);
+    assign("#auto-background-checkbox", preferences.autoBackground);
+    assign("#empty-file-auto-delete-checkbox", preferences["empty-file-auto-delete-enabled"]);
+    assign("#empty-file-auto-delete-minutes", preferences["empty-file-auto-delete-minutes"]);
+    assign("#show-ghost-files-checkbox", preferences["show-ghost-files"]);
+    assign("#code-language-code-template", detail.settings.codeLanguage?.code);
+    assign("#code-language-text-template", detail.settings.codeLanguage?.text);
+
+    const settingsJsonEditor = document.getElementById("settings-json-editor");
+    const keysJsonEditor = document.getElementById("keys-json-editor");
+    if (!settingsJsonDirty && settingsJsonEditor) settingsJsonEditor.value = JSON.stringify(detail.settings, null, 2);
+    if (!keysJsonDirty && keysJsonEditor) keysJsonEditor.value = JSON.stringify(detail.keys || {}, null, 2);
+
+    for (const field of document.querySelectorAll("[data-shortcut]")) {
+      const action = field.dataset.shortcut;
+      field.value = detail.keys?.shortcuts?.[action] ?? getShortcut(action);
     }
-    const blurValue=document.getElementById("bg-blur-value");if(blurValue)blurValue.textContent=String(preferences.bgBlur??10);
-    document.documentElement.style.setProperty("--primary-color",preferences.borderColor||"#5d00ff");
-    document.documentElement.style.setProperty("--secondary-color",preferences.accentColor||"#5d00ff");
-    const background=document.getElementById("page-bg-img");
-    if(background&&preferences.bgImageData&&background.src!==preferences.bgImageData)background.src=preferences.bgImageData;
-    document.getElementById("page-bg")?.classList.toggle("enabled",Boolean(preferences.bgEnabled));
+
+    const blurValue = document.getElementById("bg-blur-value");
+    if (blurValue) blurValue.textContent = String(preferences.bgBlur ?? 10);
+    document.documentElement.style.setProperty("--primary-color", preferences.borderColor || "#5d00ff");
+    document.documentElement.style.setProperty("--secondary-color", preferences.accentColor || "#5d00ff");
+    const background = document.getElementById("page-bg-img");
+    if (background && preferences.bgImageData && background.src !== preferences.bgImageData) background.src = preferences.bgImageData;
+    document.getElementById("page-bg")?.classList.toggle("enabled", Boolean(preferences.bgEnabled));
     if (currentDetectedLanguage) updateLanguageDisplay(currentDetectedLanguage);
-    if(detail.source==="external"||detail.source==="discarded"||detail.source==="json-editor"){
-      if(preferences["darkstudio-language"]&&preferences["darkstudio-language"]!==getCurrentLanguage()){
-        void loadLanguage(preferences["darkstudio-language"]).then(()=>window.applyDarkStudioTranslations?.());
+
+    if (["external", "discarded", "json-editor"].includes(detail.source)) {
+      if (preferences["darkstudio-language"] && preferences["darkstudio-language"] !== getCurrentLanguage()) {
+        void loadLanguage(preferences["darkstudio-language"]).then(() => window.applyDarkStudioTranslations?.());
       }
     }
   }
-  window.addEventListener("darkstudio:settingschange",(event)=>syncSettingsControls(event.detail));
+
+  window.addEventListener("darkstudio:settingschange", (event) => syncSettingsControls(event.detail));
+
+  document.getElementById("settings-json-editor")?.addEventListener("input", () => {
+    settingsJsonDirty = true;
+    window.darkStudioDesktop?.setSettingsDirty?.(true);
+  });
+  document.getElementById("keys-json-editor")?.addEventListener("input", () => {
+    keysJsonDirty = true;
+    window.darkStudioDesktop?.setSettingsDirty?.(true);
+  });
+  document.getElementById("settings-json-apply")?.addEventListener("click", async () => {
+    settingsJsonDirty = false;
+    try {
+      await replaceSettingsFromJson(document.getElementById("settings-json-editor")?.value || "");
+    } catch (error) {
+      settingsJsonDirty = true;
+      window.darkStudioDesktop?.setSettingsDirty?.(true);
+      window.darkStudioNotify?.alert?.("settings.json inválido: " + error.message);
+    }
+  });
+  document.getElementById("keys-json-apply")?.addEventListener("click", async () => {
+    keysJsonDirty = false;
+    try {
+      await replaceKeysFromJson(document.getElementById("keys-json-editor")?.value || "");
+    } catch (error) {
+      keysJsonDirty = true;
+      window.darkStudioDesktop?.setSettingsDirty?.(true);
+      window.darkStudioNotify?.alert?.("keys.json inválido: " + error.message);
+    }
+  });
+
   for (const field of document.querySelectorAll("[data-shortcut]")) {
-    field.addEventListener("change",()=>{
-      try { setShortcut(field.dataset.shortcut,field.value); }
-      catch(error) { window.darkStudioNotify?.alert?.(error.message); field.value=getShortcut(field.dataset.shortcut); }
+    field.addEventListener("change", () => {
+      try {
+        setShortcut(field.dataset.shortcut, field.value);
+      } catch (error) {
+        window.darkStudioNotify?.alert?.(error.message);
+        field.value = getShortcut(field.dataset.shortcut);
+      }
     });
   }
-  document.getElementById("reset-shortcuts")?.addEventListener("click",()=>resetShortcuts());
-  for (const [kind,id] of [["code","code-language-code-template"],["text","code-language-text-template"]]) {
-    const field=document.getElementById(id);
-    field?.addEventListener("change",()=>{
-      try { updateCodeLanguage(kind,field.value); }
-      catch(error) { window.darkStudioNotify?.alert?.(error.message); field.value=getSettingsSnapshot().settings.codeLanguage[kind]; }
+  document.getElementById("reset-shortcuts")?.addEventListener("click", () => resetShortcuts());
+  for (const [kind, id] of [["code", "code-language-code-template"], ["text", "code-language-text-template"]]) {
+    const field = document.getElementById(id);
+    field?.addEventListener("change", () => {
+      try {
+        updateCodeLanguage(kind, field.value);
+      } catch (error) {
+        window.darkStudioNotify?.alert?.(error.message);
+        field.value = getSettingsSnapshot().settings.codeLanguage[kind];
+      }
     });
   }
 
   window.darkStudioDesktop?.onSettingsCloseRequested?.(async () => {
     let choice = "discard";
     if (hasSettingsPendingChanges()) {
-      choice = await window.darkStudioNotify?.choose?.("O DarkStudio não pode ser fechado enquanto houver alterações pendentes nas configurações.", [
-        { label: "Salvar e fechar", value: "save", className: "is-primary" },
-        { label: "Descartar e fechar", value: "discard", className: "is-secondary" },
-        { label: "Continuar no aplicativo", value: "cancel", className: "is-secondary" },
-      ], "save");
+      choice = await window.darkStudioNotify?.choose?.(
+        "O DarkStudio não pode ser fechado enquanto houver alterações pendentes nas configurações.",
+        [
+          { label: "Salvar e fechar", value: "save", className: "is-primary" },
+          { label: "Descartar e fechar", value: "discard", className: "is-secondary" },
+          { label: "Continuar no aplicativo", value: "cancel", className: "is-secondary" },
+        ],
+        "save",
+      );
     }
     if (choice === "save") {
-      try { await applyPendingJsonEditors(); await saveSettingsSession(); }
-      catch (error) { window.darkStudioNotify?.alert?.(`Falha ao salvar settings.json: ${error.message}`); return; }
-    } else if (choice === "discard") { jsonEditorsDirty = false; discardSettingsSession(); }
-    else return;
+      try {
+        await applyPendingJsonEditors();
+        await saveSettingsSession();
+      } catch (error) {
+        window.darkStudioNotify?.alert?.("Falha ao salvar settings.json: " + error.message);
+        return;
+      }
+    } else if (choice === "discard") {
+      settingsJsonDirty = false;
+      keysJsonDirty = false;
+      discardSettingsSession();
+    } else return;
     await window.darkStudioDesktop.resolveSettingsClose?.();
   });
+
   window.addEventListener("darkstudio:settingsexternalchange", () => {
     window.darkStudioNotify?.alert?.("Os arquivos settings.json/keys.json foram alterados externamente enquanto existem alterações pendentes.");
   });
