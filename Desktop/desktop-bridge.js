@@ -738,7 +738,6 @@ async function hasBinaryContent(file) {
     });
   };
   // Palette extraction runs locally from the album artwork; no service or library is required.
-  let analyzedArtwork = "";
   const resetNowPlayingColors = () => {
     nowPlayingTitle.style.removeProperty("color");
     nowPlayingArtist.style.removeProperty("color");
@@ -826,7 +825,6 @@ async function hasBinaryContent(file) {
     nowPlaying.hidden = !hasTrack;
     workspaceFooter?.classList.toggle("has-now-playing", hasTrack);
     if (!hasTrack) {
-      analyzedArtwork = "";
       resetNowPlayingColors();
       nowPlayingArtworkFailed = false;
       nowPlayingArtwork.removeAttribute("src");
@@ -839,7 +837,6 @@ async function hasBinaryContent(file) {
     const artwork = typeof snapshot.artwork === "string" ? snapshot.artwork : "";
     if (artwork) {
       if (artwork !== nowPlayingArtwork.getAttribute("src")) {
-        analyzedArtwork = artwork;
         resetNowPlayingColors();
         nowPlayingArtworkFailed = false;
         nowPlayingArtwork.src = artwork;
