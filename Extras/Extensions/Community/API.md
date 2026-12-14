@@ -38,10 +38,10 @@ O gerenciador exibe uma imagem de exemplo quando o pacote inclui um destes arqui
 
 Na ausência de uma prévia, o ícone obrigatório `demo.ico` é exibido. A descrição pode ser informada no arquivo obrigatório `Assets/demo/demo.txt`.
 
-Extensões importadas são identificadas como **não verificadas**. O campo `verified` do manifesto não concede um selo de confiança. O selo de verificação é reservado às extensões integradas e reconhecidas pelo DarkStudio.
+Extensões importadas são identificadas como **não verificadas**. O campo `verified` do manifesto não concede um selo de confiança. O selo de verificação (SVG Cookie7Sided com check) é reservado às extensões integradas criadas e mantidas pelo responsável pelo DarkStudio. Extensões importadas por usuários permanecem não verificadas; a assinatura pessoal não utiliza o selo.
 
 
-O catálogo da aba **Extensões** separa as extensões integradas do DarkStudio dos pacotes instalados pelo usuário. A mensagem de lista vazia refere-se aos pacotes instalados pelo usuário; extensões integradas continuam disponíveis na seção própria.
+O catálogo da aba **Extensões** separa as extensões integradas do DarkStudio dos pacotes instalados pelo usuário. DarkLens, Serial Monitor e Circuit Studio também são extensões integradas e aparecem no catálogo. Seus recursos nativos ficam disponíveis somente no aplicativo Desktop. A mensagem de lista vazia refere-se aos pacotes instalados pelo usuário; extensões integradas continuam disponíveis na seção própria.
 
 
 ## Catálogo e gerenciamento de extensões
