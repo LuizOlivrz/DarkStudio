@@ -239,5 +239,12 @@
   "extensionVerified": "인증됨",
   "extensionOptions": "옵션",
   "integratedExtensions": "기본 제공 확장 프로그램",
-  "installedExtensions": "설치된 확장 프로그램"
+  "installedExtensions": "설치된 확장 프로그램",
+  "extensionsCatalogIntro": "DarkStudio에서 사용할 수 있는 확장 프로그램과 기능, 작동 예시를 확인하세요.",
+  "extensionsManagementTitle": "확장 프로그램 관리",
+  "extensionsManagementIntro": "여기에서 확장 프로그램을 활성화, 비활성화하거나 다시 시작할 수 있습니다. 확장 프로그램 페이지는 탐색과 상세 정보 제공 전용입니다.",
+  "extensionsScreenshots": "스크린샷",
+  "extensionsNoScreenshots": "아직 추가된 스크린샷이 없습니다.",
+  "extensionCatalogEmpty": "설치된 사용자 지정 확장 프로그램이 없습니다.",
+  "remoteRepositoriesDetailedDescription": "GitHub 계정을 연결해 저장소와 브랜치를 탐색하고, Monaco Editor에서 파일을 열고, 변경 사항을 검토하고, 커밋을 전송할 수 있습니다. 환경을 전환해도 로컬 작업 공간은 유지됩니다."
 }

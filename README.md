@@ -45,7 +45,7 @@ O suporte à execução varia conforme a linguagem: o reconhecimento e o realce 
 
 ### Extensão Repositórios remotos
 
-**Repositórios remotos** é uma extensão integrada, identificada como verificada pelo DarkStudio. Ela pode ser ativada ou desativada na aba **Extensões**, em **Opções**. Quando ativada, permite conectar sua conta GitHub, navegar por repositórios e branches, abrir arquivos no Monaco Editor e enviar commits. O workspace local é preservado ao alternar entre os ambientes.
+**Repositórios remotos** é uma extensão integrada, identificada como verificada pelo DarkStudio. Sua descrição e exemplos visuais ficam na página **Extensões**; a ativação e desativação são feitas em **Options**, enquanto essa aba estiver aberta. Quando ativada, permite conectar sua conta GitHub, navegar por repositórios e branches, abrir arquivos no Monaco Editor e enviar commits. O workspace local é preservado ao alternar entre os ambientes.
 
 ### NightCoder — assistente de IA
 
@@ -71,7 +71,7 @@ Esse recurso complementa o editor tradicional e ajuda a organizar elementos de u
 
 ### Sistema de extensões
 
-O DarkStudio permite importar extensões personalizadas no formato `.dsx.json`.
+O DarkStudio permite importar extensões personalizadas em pastas de pacote. A página **Extensões** funciona como catálogo de descoberta, com descrições detalhadas e galerias de capturas; os controles de instalação, ativação, desativação e reinicialização ficam em **Options** durante a navegação nessa página.
 
 - Instalação de extensões pela própria interface.
 - Ativação e desativação individual.

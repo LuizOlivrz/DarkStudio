@@ -250,5 +250,12 @@
   "extensionVerified": "Verified",
   "extensionOptions": "Options",
   "integratedExtensions": "Built-in extensions",
-  "installedExtensions": "Installed extensions"
+  "installedExtensions": "Installed extensions",
+  "extensionsCatalogIntro": "Explore the extensions available in DarkStudio, their features, and visual examples of how they work.",
+  "extensionsManagementTitle": "Manage extensions",
+  "extensionsManagementIntro": "Enable, disable, and restart extensions here. The Extensions page is reserved for discovery and detailed information.",
+  "extensionsScreenshots": "Screenshots",
+  "extensionsNoScreenshots": "No screenshots have been added yet.",
+  "extensionCatalogEmpty": "No custom extensions installed.",
+  "remoteRepositoriesDetailedDescription": "Connect your GitHub account to browse repositories and branches, open files in Monaco Editor, review changes, and push commits. Your local workspace remains preserved when switching environments."
 }

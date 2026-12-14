@@ -239,5 +239,12 @@
   "extensionVerified": "確認済み",
   "extensionOptions": "オプション",
   "integratedExtensions": "組み込み拡張機能",
-  "installedExtensions": "インストール済み拡張機能"
+  "installedExtensions": "インストール済み拡張機能",
+  "extensionsCatalogIntro": "DarkStudioで利用できる拡張機能、その機能、動作例を確認できます。",
+  "extensionsManagementTitle": "拡張機能を管理",
+  "extensionsManagementIntro": "ここで拡張機能の有効化、無効化、再起動を行います。「拡張機能」ページは詳細情報の確認専用です。",
+  "extensionsScreenshots": "スクリーンショット",
+  "extensionsNoScreenshots": "スクリーンショットはまだ追加されていません。",
+  "extensionCatalogEmpty": "カスタム拡張機能はインストールされていません。",
+  "remoteRepositoriesDetailedDescription": "GitHubアカウントを接続して、リポジトリやブランチの閲覧、Monaco Editorでのファイル編集、変更の確認、コミットの送信を行えます。環境を切り替えてもローカルのワークスペースは保持されます。"
 }

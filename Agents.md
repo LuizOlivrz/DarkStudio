@@ -353,6 +353,7 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 | Data e hora | Modelo | Resumo | Referência |
 | --- | --- | --- | --- |
 | 2026/12/14 00:05 -03:00 | GPT [6 - GPT-6] | Separou extensões integradas das instaladas pelo usuário, finalizou a extensão remota controlável, adicionou prévias e status de verificação, preservou o Cookie7Sided com o SVG solicitado e removeu o blur do texto. | Branch `Fix-Design` |
+| 2026/12/14 11:00 -03:00 | GPT [6 - GPT-6] | Separou catálogo informativo de extensões e gerenciamento em Options; adicionou suporte a descrições detalhadas e galerias de capturas. | Branch `Fix-Design` |
 | 2026/12/13 23:18 -03:00 | Big Pickle [opencode - big-pickle] | Corrigiu a capa vazia do Now Playing, moveu a arte para o canto inferior esquerdo da página e as informações para a faixa livre acima da aba de linguagem, sem sobreposições; estabilizou o espaçamento pós-inicialização do rodapé. | Branch `Fix-no-reprodutor-de-musica` |
 | 2026/12/13 17:33 -03:00 | GPT [6 - GPT-6] | Corrigiu a coluna do painel de avisos para posicioná-lo abaixo do conteúdo principal no desktop; removeu regra condicional conflitante. | Branch `Padronizar-alertas`; commit 6c020e4 |
 | 2026/12/12 11:01 -03:00 | Big Pickle [opencode - big-pickle] | Corrigiu a exibição e o posicionamento do painel de avisos no desktop, mobile e layout compacto; estabilizou a confirmação de pull dos repositórios remotos. | Branch `Padronizar-alertas` |

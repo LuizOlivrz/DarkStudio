@@ -16,7 +16,7 @@ const saveState = (value) => localStorage.setItem(STATE_KEY, JSON.stringify(valu
 const el = (tag, text, className) => { const node = document.createElement(tag); if (text != null) node.textContent = text; if (className) node.className = className; return node; };
 const button = (text, action) => { const node = el("button", text); node.type = "button"; node.addEventListener("click", action); return node; };
 
-export async function registerDesktopTools({ list, panicButton, customExtensions }) {
+export async function registerDesktopTools({ list, catalogList, panicButton, customExtensions }) {
   if (!list || !desktop()) { panicButton?.remove(); return; }
   let state = readState();
   let panic = localStorage.getItem(PANIC_KEY) === "1";
@@ -98,6 +98,23 @@ export async function registerDesktopTools({ list, panicButton, customExtensions
     });
     card.append(info, toggle);
     list.appendChild(card);
+    if (catalogList) {
+      const showcase = el("article", null, "ds-extension-card ds-extension-catalog-card");
+      const showcaseInfo = el("div", null, "ds-extension-info");
+      const showcaseTitle = el("h2", definition.name);
+      const showcaseDescription = el("p", definition.description);
+      const showcaseDetails = el("p", definition.id === "darkstudio.gitlens"
+        ? "Integra operações Git locais, histórico de commits, diferenças entre arquivos, sincronização e visualização do grafo do repositório."
+        : definition.id === "darkstudio.serial-lab"
+          ? "Permite identificar placas conectadas, selecionar portas seriais, acompanhar comunicação e enviar programas usando o Arduino CLI."
+          : "Oferece uma área visual para montar placas, posicionar componentes, criar conexões e testar comportamentos lógicos básicos.");
+      const platform = el("p", definition.id === "darkstudio.circuit-studio" ? "Disponibilidade: Web e Desktop." : "Disponibilidade: aplicativo Desktop.");
+      const gallery = el("div", null, "ds-extension-gallery");
+      gallery.appendChild(el("p", "Capturas de tela ainda não adicionadas.", "ds-extension-gallery-empty"));
+      showcaseInfo.append(showcaseTitle, showcaseDescription, showcaseDetails, platform, gallery);
+      showcase.appendChild(showcaseInfo);
+      catalogList.appendChild(showcase);
+    }
     cardNodes.set(definition.id, card);
     const tool = createTool(definition.view);
     tools.set(definition.id, tool);

@@ -239,5 +239,12 @@
   "extensionVerified": "已验证",
   "extensionOptions": "选项",
   "integratedExtensions": "内置扩展程序",
-  "installedExtensions": "已安装的扩展程序"
+  "installedExtensions": "已安装的扩展程序",
+  "extensionsCatalogIntro": "了解 DarkStudio 中可用的扩展、功能以及运行效果示例。",
+  "extensionsManagementTitle": "管理扩展",
+  "extensionsManagementIntro": "在此启用、停用或重启扩展。“扩展”页面仅用于发现扩展和查看详细信息。",
+  "extensionsScreenshots": "截图",
+  "extensionsNoScreenshots": "尚未添加截图。",
+  "extensionCatalogEmpty": "尚未安装自定义扩展。",
+  "remoteRepositoriesDetailedDescription": "连接 GitHub 帐户以浏览仓库和分支、在 Monaco Editor 中打开文件、查看更改并推送提交。切换环境时，本地工作区会得到保留。"
 }

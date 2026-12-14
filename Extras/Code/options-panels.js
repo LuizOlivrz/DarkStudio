@@ -8,6 +8,7 @@ const isCompactLayout = window.matchMedia("(max-width: 700px)");
 const mapLauncher = document.getElementById("workspace-map-launcher");
 const remoteLauncher = document.getElementById("remote-repositories-launcher");
 const optionsPanel = document.getElementById("options");
+const extensionsOptionsView = document.getElementById("extensions-options-view");
 const fileView = document.getElementById("file-manager-view");
 const debuggerView = document.getElementById("debugger-view");
 const remoteView = document.getElementById("remote-repositories");
@@ -172,6 +173,7 @@ function setActiveView(view) {
     activeView = null;
     persistActiveWorkbenchView("files");
     if (optionsPanel) optionsPanel.hidden = true;
+    if (extensionsOptionsView) extensionsOptionsView.hidden = true;
     if (fileView) fileView.hidden = true;
     if (debuggerView) debuggerView.hidden = true;
     if (remoteView) remoteView.hidden = true;
@@ -194,6 +196,7 @@ function setActiveView(view) {
 
   // Extensões controla a própria área de conteúdo; não aciona o recolhimento de Options.
   if (optionsPanel) optionsPanel.hidden = false;
+  if (extensionsOptionsView) extensionsOptionsView.hidden = view !== "map";
   if (fileView) fileView.hidden = view !== "files";
   if (debuggerView) debuggerView.hidden = !showDebugger;
   if (remoteView) remoteView.hidden = !showRemote;

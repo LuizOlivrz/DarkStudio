@@ -42,3 +42,14 @@ Extensões importadas são identificadas como **não verificadas**. O campo `ver
 
 
 O catálogo da aba **Extensões** separa as extensões integradas do DarkStudio dos pacotes instalados pelo usuário. A mensagem de lista vazia refere-se aos pacotes instalados pelo usuário; extensões integradas continuam disponíveis na seção própria.
+
+
+## Catálogo e gerenciamento de extensões
+
+A página **Extensões** é um catálogo informativo: apresenta extensões integradas e instaladas, descrições completas, recursos e capturas de tela. Ela não contém controles de ativação, desativação ou reinicialização.
+
+O gerenciamento fica em **Options**, enquanto a aba Extensões estiver aberta. Nesse painel ficam os controles individuais, ações globais, instalação de arquivos/pastas e reinicialização.
+
+### Galeria de capturas
+
+Pacotes podem incluir imagens adicionais em `Assets/demo/screenshots/` ou `Assets/demo/gallery/`. São aceitos PNG, JPG/JPEG, WebP e GIF. A imagem opcional `Assets/demo/preview.webp` (ou PNG/JPG/JPEG/GIF) também pode aparecer na galeria. As imagens são exibidas como exemplos visuais e nunca são executadas como código.

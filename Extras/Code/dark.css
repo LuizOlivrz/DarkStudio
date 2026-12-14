@@ -5596,3 +5596,30 @@ html:not(.desktop-app) #system-now-playing-option {
   font-size: 15px;
   color: var(--secondary-color, #a855f7);
 }
+
+/* Catálogo informativo de extensões e gerenciamento separado em Options. */
+#extensions-options-view > section { margin-top:22px; }
+#extensions-options-view > section > h3 { margin:0 0 12px; color:var(--secondary-color,#a855f7); font-size:14px; }
+.ds-extension-management-actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 18px; }
+.ds-extension-management-actions button { max-width:100%; }
+.ds-extension-control-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; margin:10px 0; }
+.ds-extension-control-card h3 { margin:0; font-size:14px; }
+.ds-extension-control-card .ds-extension-status { margin:5px 0 0 !important; }
+.ds-extension-control-card .ds-extension-controls { justify-content:flex-end; }
+.ds-extension-catalog-card { display:block; margin:14px 0; }
+.ds-extension-catalog-card .ds-extension-info { min-width:0; }
+.ds-extension-catalog-card h2 { margin:0 0 8px; }
+.ds-extension-description { margin:8px 0 !important; }
+.ds-extension-detailed-description { margin:8px 0 12px !important; white-space:pre-line; line-height:1.55; opacity:.9; }
+.ds-extension-features { margin:8px 0 12px; padding-left:22px; }
+.ds-extension-features li { margin:4px 0; }
+.ds-extension-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:12px; }
+.ds-extension-gallery figure { min-width:0; margin:0; overflow:hidden; border:1px solid rgba(var(--secondary-rgb,93,0,255),.28); border-radius:10px; background:rgba(0,0,0,.2); }
+.ds-extension-gallery img { display:block; width:100%; height:120px; object-fit:contain; }
+.ds-extension-gallery-empty { grid-column:1/-1; margin:0 !important; padding:12px; border:1px dashed rgba(160,160,160,.3); border-radius:9px; opacity:.65; font-size:12px !important; }
+#extensions-catalog-empty[hidden] { display:none; }
+@media (max-width:700px) {
+  .ds-extension-control-card { grid-template-columns:minmax(0,1fr); }
+  .ds-extension-control-card .ds-extension-controls { justify-content:space-between; }
+  .ds-extension-management-actions { display:grid; grid-template-columns:1fr 1fr; }
+}

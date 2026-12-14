@@ -228,29 +228,17 @@
       </div>
 
       <section id="extensions-panel" aria-labelledby="extensions-heading" hidden>
-        <h1 id="extensions-heading" data-i18n="extensions">Extensions</h1>
-        <p data-i18n="extensionsIntro">Install isolated extensions that can inspect and customize the DarkStudio
-          interface, without access to editor contents.</p>
-        <button id="extensions-import-button" type="button" data-i18n="installExtension">Install extension file</button>
-        <button id="extensions-import-folder-button" type="button" data-i18n="installExtensionFolder">Install extension
-          folder</button>
-        <button id="extensions-panic-button" type="button" aria-pressed="false" data-i18n="extensionsDisableAll">Desativar todas as extensões</button>
-        <button id="extensions-restart-all-button" type="button" data-i18n="extensionsRestartAll">Reiniciar todas</button>
-        <input id="extensions-file-input" type="file" accept=".dsx.json,application/json,.json" hidden />
-        <input id="extensions-folder-input" type="file" webkitdirectory directory multiple hidden
-          aria-label="Select extension folder" />
+        <h1 id="extensions-heading" data-i18n="extensions">Extensões</h1>
+        <p data-i18n="extensionsCatalogIntro">Conheça as extensões disponíveis no DarkStudio, seus recursos e exemplos visuais de funcionamento.</p>
         <section id="extensions-integrated" aria-labelledby="extensions-integrated-heading">
           <h2 id="extensions-integrated-heading" data-i18n="integratedExtensions">Extensões integradas</h2>
           <div id="extensions-integrated-list" aria-live="polite"></div>
         </section>
         <section id="extensions-installed" aria-labelledby="extensions-installed-heading">
           <h2 id="extensions-installed-heading" data-i18n="installedExtensions">Extensões instaladas</h2>
-          <p id="extensions-empty" data-i18n="noExtensions">No extensions installed.</p>
+          <p id="extensions-catalog-empty" data-i18n="extensionCatalogEmpty">Nenhuma extensão personalizada instalada.</p>
           <div id="extensions-list" aria-live="polite"></div>
         </section>
-        <a href="Extras/Extensions/Community/API.md" target="_blank" rel="noopener" data-i18n="extensionsDocs">Extension API and
-          commands</a>
-
       </section>
     </div>
 
@@ -388,6 +376,29 @@
               File)</button>
           </div>
         </section>
+      </section>
+
+      <section id="extensions-options-view" class="options-view" aria-labelledby="extensions-options-heading" hidden>
+        <h2 id="extensions-options-heading" class="options-view-heading" data-i18n="extensionsManagementTitle">Gerenciar extensões</h2>
+        <p data-i18n="extensionsManagementIntro">Ative, desative e reinicie extensões por aqui. A página Extensões fica reservada à descoberta e às informações detalhadas.</p>
+        <div class="ds-extension-management-actions">
+          <button id="extensions-import-button" type="button" data-i18n="installExtension">Instalar extensão</button>
+          <button id="extensions-import-folder-button" type="button" data-i18n="installExtensionFolder">Instalar pasta da extensão</button>
+          <button id="extensions-panic-button" type="button" aria-pressed="false" data-i18n="extensionsDisableAll">Desativar todas as extensões</button>
+          <button id="extensions-restart-all-button" type="button" data-i18n="extensionsRestartAll">Reiniciar todas</button>
+        </div>
+        <input id="extensions-file-input" type="file" accept=".dsx.json,application/json,.json" hidden />
+        <input id="extensions-folder-input" type="file" webkitdirectory directory multiple hidden aria-label="Selecionar pasta da extensão" />
+        <section id="extensions-options-integrated" aria-labelledby="extensions-options-integrated-heading">
+          <h3 id="extensions-options-integrated-heading" data-i18n="integratedExtensions">Extensões integradas</h3>
+          <div id="extensions-options-integrated-list" aria-live="polite"></div>
+        </section>
+        <section id="extensions-options-installed" aria-labelledby="extensions-options-installed-heading">
+          <h3 id="extensions-options-installed-heading" data-i18n="installedExtensions">Extensões instaladas</h3>
+          <p id="extensions-empty" data-i18n="noExtensions">Nenhuma extensão instalada.</p>
+          <div id="extensions-options-list" aria-live="polite"></div>
+        </section>
+        <a href="Extras/Extensions/Community/API.md" target="_blank" rel="noopener" data-i18n="extensionsDocs">API e comandos de extensões</a>
       </section>
     </div>
 

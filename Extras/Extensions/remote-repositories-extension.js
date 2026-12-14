@@ -1,8 +1,6 @@
 // Bundled extension card for the remote GitHub workspace.
 import {
   createExtensionIcon,
-  createLearnMoreLink,
-  createOptionsDetails,
   createVerifiedBadge,
 } from "./extension-ui.js";
 
@@ -58,78 +56,45 @@ export async function setRemoteRepositoriesEnabled(enabled) {
   return true;
 }
 
-export function registerRemoteRepositoriesExtension({ list } = {}) {
-  if (!list) return null;
+export function registerRemoteRepositoriesExtension({ list, optionsList } = {}) {
+  if (!list || !optionsList) return null;
+  const card=document.createElement("article"); card.className="ds-extension-card ds-bundled-extension ds-extension-catalog-card"; card.dataset.extensionId=EXTENSION_ID;
+  const info=document.createElement("div"); info.className="ds-extension-info";
+  const titleRow=document.createElement("div"); titleRow.className="ds-extension-title-row";
+  titleRow.append(createExtensionIcon(ICON,""),Object.assign(document.createElement("h2"),{textContent:t("remoteRepositoriesName")}));
+  const description=document.createElement("p"); description.className="ds-extension-description"; description.textContent=t("remoteRepositoriesDescription");
+  const detailed=document.createElement("p"); detailed.className="ds-extension-detailed-description"; detailed.textContent=t("remoteRepositoriesDetailedDescription");
+  const author=document.createElement("p"); author.className="ds-extension-author"; author.append(createVerifiedBadge(t("extensionVerified")));
+  const authorLink=document.createElement("a"); authorLink.textContent=OWNER; authorLink.href=`mailto:${OWNER_EMAIL}`; author.append(authorLink,document.createTextNode(` · ${OWNER_EMAIL}`));
+  const gallery=document.createElement("div"); gallery.className="ds-extension-gallery"; gallery.setAttribute("aria-label",t("extensionsScreenshots"));
+  const noShots=document.createElement("p"); noShots.className="ds-extension-gallery-empty"; noShots.textContent=t("extensionsNoScreenshots"); gallery.appendChild(noShots);
+  info.append(titleRow,description,detailed,author,gallery); card.appendChild(info); list.appendChild(card);
 
-  const card = document.createElement("article");
-  card.className = "ds-extension-card ds-bundled-extension";
-  card.dataset.extensionId = EXTENSION_ID;
-
-  const info = document.createElement("div");
-  info.className = "ds-extension-info";
-
-  const titleRow = document.createElement("div");
-  titleRow.className = "ds-extension-title-row";
-  titleRow.append(
-    createExtensionIcon(ICON, ""),
-    Object.assign(document.createElement("h2"), { textContent: t("remoteRepositoriesName") }),
-  );
-
-  const description = document.createElement("p");
-  description.textContent = t("remoteRepositoriesDescription");
-
-  const author = document.createElement("p");
-  author.className = "ds-extension-author";
-  author.append(createVerifiedBadge(t("extensionVerified")));
-  const authorLink = document.createElement("a");
-  authorLink.textContent = OWNER;
-  authorLink.href = `mailto:${OWNER_EMAIL}`;
-  author.append(authorLink, document.createTextNode(` · ${OWNER_EMAIL}`));
-
-  const status = document.createElement("p");
-  status.className = "ds-extension-status";
-
-  const { details, body } = createOptionsDetails(t("extensionOptions"));
-  const controls = document.createElement("div");
-  controls.className = "ds-extension-controls";
-  const toggle = document.createElement("md-switch");
-  toggle.setAttribute("aria-label", t("remoteRepositoriesToggle"));
-  const optionsHint = document.createElement("span");
-  optionsHint.className = "ds-extension-options-hint";
-  optionsHint.textContent = t("extensionOptionsHint");
-  controls.append(toggle, optionsHint);
-  body.append(controls, createLearnMoreLink("Extras/Extensions/Community/API.md", t("extensionLearnMore")));
-
-  info.append(titleRow, description, author, status, details);
-  card.append(info);
-
-  const render = () => {
-    const enabled = isRemoteRepositoriesEnabled();
-    const panic = localStorage.getItem("darkstudio.extensions.panic.v1") === "1";
-    toggle.selected = enabled;
-    toggle.disabled = panic;
-    toggle.setAttribute("aria-label", t("remoteRepositoriesToggle"));
-    status.textContent = panic ? t("extensionStatusPaused")
-      : enabled ? t("extensionStatusEnabled") : t("extensionStatusDisabled");
-    status.dataset.state = panic ? "paused" : enabled ? "enabled" : "disabled";
-    card.classList.toggle("is-extension-disabled", !enabled);
+  const optionsCard=document.createElement("article"); optionsCard.className="ds-extension-card ds-extension-control-card ds-bundled-extension"; optionsCard.dataset.extensionId=EXTENSION_ID;
+  const optionsInfo=document.createElement("div"); optionsInfo.className="ds-extension-info";
+  const optionsTitle=document.createElement("h3"),status=document.createElement("p"); status.className="ds-extension-status";
+  const controls=document.createElement("div"); controls.className="ds-extension-controls";
+  const toggle=document.createElement("md-switch"); toggle.setAttribute("aria-label",t("remoteRepositoriesToggle"));
+  const hint=document.createElement("span"); hint.className="ds-extension-options-hint"; hint.textContent=t("extensionOptionsHint");
+  controls.append(toggle,hint); optionsInfo.append(optionsTitle,status); optionsCard.append(optionsInfo,controls); optionsList.appendChild(optionsCard);
+  const render=()=>{
+    const enabled=isRemoteRepositoriesEnabled(),panic=localStorage.getItem("darkstudio.extensions.panic.v1")==="1";
+    optionsTitle.textContent=t("remoteRepositoriesName"); toggle.selected=enabled; toggle.disabled=panic; toggle.setAttribute("aria-label",t("remoteRepositoriesToggle"));
+    status.textContent=panic?t("extensionStatusPaused"):enabled?t("extensionStatusEnabled"):t("extensionStatusDisabled");
+    status.dataset.state=panic?"paused":enabled?"enabled":"disabled"; optionsCard.classList.toggle("is-extension-disabled",!enabled);
   };
-
-  toggle.addEventListener("change", async () => {
-    if (!await setRemoteRepositoriesEnabled(toggle.selected)) render();
-  });
-  window.addEventListener("darkstudio:remote-repositories-change", render);
-  window.addEventListener("darkstudio:extension-panic", async (event) => {
-    const api = window.darkStudioRemoteRepositoriesExtension;
-    if (event.detail?.active) await api?.setEnabled?.(false, { force: true });
-    else if (isRemoteRepositoriesConfigured()) {
-      try { await window.darkStudioLoadRemoteRepositories?.(); } catch {}
-      await window.darkStudioRemoteRepositoriesExtension?.setEnabled?.(true);
-    }
+  toggle.addEventListener("change",async()=>{if(!await setRemoteRepositoriesEnabled(toggle.selected))render();});
+  window.addEventListener("darkstudio:remote-repositories-change",render);
+  window.addEventListener("darkstudio:extension-panic",async(event)=>{
+    const api=window.darkStudioRemoteRepositoriesExtension;
+    if(event.detail?.active)await api?.setEnabled?.(false,{force:true});
+    else if(isRemoteRepositoriesConfigured()){try{await window.darkStudioLoadRemoteRepositories?.();}catch{} await window.darkStudioRemoteRepositoriesExtension?.setEnabled?.(true);}
     render();
   });
-  window.addEventListener("darkstudio:languagechange", render);
-  render();
-  list.appendChild(card);
-  return card;
+  window.addEventListener("darkstudio:languagechange",()=>{
+    titleRow.querySelector("h2").textContent=t("remoteRepositoriesName"); description.textContent=t("remoteRepositoriesDescription");
+    detailed.textContent=t("remoteRepositoriesDetailedDescription"); gallery.setAttribute("aria-label",t("extensionsScreenshots"));
+    noShots.textContent=t("extensionsNoScreenshots"); hint.textContent=t("extensionOptionsHint"); render();
+  });
+  render(); return card;
 }

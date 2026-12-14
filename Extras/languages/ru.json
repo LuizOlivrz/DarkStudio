@@ -248,5 +248,12 @@
   "extensionVerified": "Проверено",
   "extensionOptions": "Параметры",
   "integratedExtensions": "Встроенные расширения",
-  "installedExtensions": "Установленные расширения"
+  "installedExtensions": "Установленные расширения",
+  "extensionsCatalogIntro": "Изучайте расширения DarkStudio, их возможности и наглядные примеры работы.",
+  "extensionsManagementTitle": "Управление расширениями",
+  "extensionsManagementIntro": "Здесь можно включать, отключать и перезапускать расширения. Страница «Расширения» предназначена только для ознакомления и подробной информации.",
+  "extensionsScreenshots": "Снимки экрана",
+  "extensionsNoScreenshots": "Снимки экрана пока не добавлены.",
+  "extensionCatalogEmpty": "Пользовательские расширения не установлены.",
+  "remoteRepositoriesDetailedDescription": "Подключите аккаунт GitHub, чтобы просматривать репозитории и ветки, открывать файлы в Monaco Editor, проверять изменения и отправлять коммиты. Локальная рабочая область сохраняется при переключении."
 }
