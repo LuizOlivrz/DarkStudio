@@ -13,7 +13,7 @@ export function createVerifiedBadge(label = "") {
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("focusable", "false");
   const use = document.createElementNS(SVG_NS, "use");
-  use.setAttribute("href", "#ds-verified-check");
+  use.setAttribute("href", "#svgrepo-520627");
   svg.appendChild(use);
   badge.appendChild(svg);
   return badge;

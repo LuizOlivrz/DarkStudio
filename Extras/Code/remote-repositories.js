@@ -1,5 +1,14 @@
 const API = "/.netlify/functions/github-api";
 const AUTH = "/.netlify/functions/github-auth";
+
+const REMOTE_EXTENSION_ENABLED_KEY = "darkstudio.bundled-extension.remote-repositories.enabled";
+const EXTENSIONS_PANIC_KEY = "darkstudio.extensions.panic.v1";
+function isRemoteExtensionEnabled() {
+  try {
+    return localStorage.getItem(REMOTE_EXTENSION_ENABLED_KEY) !== "0" &&
+      localStorage.getItem(EXTENSIONS_PANIC_KEY) !== "1";
+  } catch { return true; }
+}
 const root = document.getElementById("remote-repositories");
 
 if (root) {
@@ -40,6 +49,7 @@ if (root) {
   }
 
   async function api(url, options) {
+    if (!isRemoteExtensionEnabled()) throw new Error("A extensão Repositórios remotos está desativada.");
     const response = await fetch(url, {
       credentials: "same-origin",
       cache: "no-store",
@@ -86,7 +96,7 @@ if (root) {
   // Chamado pelo Workspace quando um nó remoto ainda precisa do conteúdo do
   // GitHub. Depois disso o arquivo é aberto normalmente, como qualquer outro.
   window.darkStudioLoadRemoteNode = async (node) => {
-    if (!node?.isRemote) return false;
+    if (!isRemoteExtensionEnabled() || !node?.isRemote) return false;
     const repo = node.remoteRepo || state.repo;
     const branch = node.remoteBranch || state.branch;
     if (!repo || !branch) return false;
@@ -628,8 +638,28 @@ if (root) {
     if (commitMessage.value.trim()) void commit();
   }, true);
 
+  window.darkStudioRemoteRepositoriesExtension = {
+    async setEnabled(enabled, { force = false } = {}) {
+      if (enabled) return true;
+      if (state.dirty && !force) {
+        const confirmed = await window.darkStudioNotify.confirm(
+          "Desativar Repositórios remotos? As alterações ainda não enviadas serão preservadas nas abas remotas."
+        );
+        if (!confirmed) return false;
+      }
+      if (state.active) {
+        const hadPendingChanges = state.dirty;
+        state.dirty = false;
+        await returnToLocalWorkspace();
+        state.dirty = hadPendingChanges;
+        syncControls();
+      }
+      return true;
+    },
+  };
+
   window.addEventListener("darkstudio:editor-ready", bindEditor);
   bindEditor();
   syncControls();
-  void initialize();
+  if (isRemoteExtensionEnabled()) void initialize();
 }

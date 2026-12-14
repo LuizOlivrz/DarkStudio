@@ -229,5 +229,11 @@
   "notificationConfirm": "확인",
   "notificationCancel": "취소",
   "notificationDismiss": "알겠습니다",
-  "remoteWorkspaceConfirm": "현재 Explorer를 {repo} 저장소로 바꾸시겠습니까?\n\n로컬 파일은 유지되며 언제든 로컬 작업 공간으로 돌아갈 수 있습니다."
+  "remoteWorkspaceConfirm": "현재 Explorer를 {repo} 저장소로 바꾸시겠습니까?\n\n로컬 파일은 유지되며 언제든 로컬 작업 공간으로 돌아갈 수 있습니다.",
+  "extensionUnverified": "인증되지 않음",
+  "extensionLearnMore": "자세히 알아보기",
+  "extensionOptionsHint": "확장 프로그램 활성화 또는 비활성화",
+  "remoteRepositoriesName": "원격 저장소",
+  "remoteRepositoriesDescription": "GitHub에 연결하고 저장소와 브랜치를 탐색하고 Monaco Editor에서 파일을 열고 커밋을 푸시합니다.",
+  "remoteRepositoriesToggle": "원격 저장소 확장 프로그램 활성화"
 }

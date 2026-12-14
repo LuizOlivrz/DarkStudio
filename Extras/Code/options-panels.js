@@ -16,6 +16,34 @@ const debuggerToggle = document.getElementById("debugger-toggle");
 const debuggerRunButton = document.getElementById("debugger-run-button");
 const unsupportedOverlay = document.getElementById("debugger-unsupported-overlay");
 let activeView = null;
+const REMOTE_EXTENSION_ENABLED_KEY = "darkstudio.bundled-extension.remote-repositories.enabled";
+const EXTENSIONS_PANIC_KEY = "darkstudio.extensions.panic.v1";
+let remoteRepositoriesModulePromise = null;
+
+function isRemoteRepositoriesEnabled() {
+  try {
+    return localStorage.getItem(REMOTE_EXTENSION_ENABLED_KEY) !== "0" &&
+      localStorage.getItem(EXTENSIONS_PANIC_KEY) !== "1";
+  } catch { return true; }
+}
+function syncRemoteRepositoriesLauncher() {
+  const enabled = isRemoteRepositoriesEnabled();
+  if (remoteLauncher) remoteLauncher.hidden = !enabled;
+  if (!enabled && activeView === "remote") setActiveView("files");
+}
+function loadRemoteRepositories() {
+  if (!isRemoteRepositoriesEnabled()) return Promise.resolve(false);
+  if (!remoteRepositoriesModulePromise) {
+    remoteRepositoriesModulePromise = import("./remote-repositories.js").then(() => true).catch(error => {
+      remoteRepositoriesModulePromise = null;
+      console.error("DarkStudio: não foi possível carregar Repositórios remotos.", error);
+      throw error;
+    });
+  }
+  return remoteRepositoriesModulePromise;
+}
+window.darkStudioLoadRemoteRepositories = loadRemoteRepositories;
+
 const ACTIVE_WORKBENCH_VIEW_KEY = "darkstudio-active-workbench-view";
 
 function persistActiveWorkbenchView(view) {
@@ -128,6 +156,10 @@ function clearUnsupportedState() {
 }
 
 function setActiveView(view) {
+  if (view === "remote" && !isRemoteRepositoriesEnabled()) view = "files";
+  if (view === "remote") void loadRemoteRepositories().catch(() => {
+    if (activeView === "remote") setActiveView("files");
+  });
   if (view === activeView) {
     // Extensões permanece como tela ativa mesmo quando o SVG é clicado novamente.
     // Manter activeView como "map" permite que o próximo atalho restaure o editor.
@@ -236,6 +268,7 @@ mapLauncher?.addEventListener("click", () => {
   syncMobileOptionsSpace();
 });
 remoteLauncher?.addEventListener("click", () => {
+  if (!isRemoteRepositoriesEnabled()) return;
   const wasActive = activeView === "remote";
   setActiveView("remote");
   if (isCompactLayout.matches) {
@@ -283,6 +316,9 @@ container?.addEventListener("pointerdown", (event) => {
   container.classList.remove("mobile-options-open");
   syncMobileOptionsSpace();
 });
+
+window.addEventListener("darkstudio:remote-repositories-change", syncRemoteRepositoriesLauncher);
+window.addEventListener("darkstudio:extension-panic", syncRemoteRepositoriesLauncher);
 
 debuggerToggle?.addEventListener("click", () => {
   const isOpen = debuggerSection?.classList.toggle("debugger-open") ?? false;
@@ -348,7 +384,11 @@ try {
   if (["files", "debugger", "extensions", "settings", "remote"].includes(savedView)) startupView = savedView;
 } catch {}
 if (startupView === "settings") activeView = null;
-else setActiveView(startupView === "extensions" ? "map" : startupView);
+else {
+  if (startupView === "remote" && !isRemoteRepositoriesEnabled()) startupView = "files";
+  setActiveView(startupView === "extensions" ? "map" : startupView);
+}
+syncRemoteRepositoriesLauncher();
 if (isCompactLayout.matches) {
   container?.classList.add("mobile-layout");
   container?.classList.remove("mobile-options-open");

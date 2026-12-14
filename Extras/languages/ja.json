@@ -229,5 +229,11 @@
   "notificationConfirm": "確認",
   "notificationCancel": "キャンセル",
   "notificationDismiss": "了解",
-  "remoteWorkspaceConfirm": "現在の Explorer をリポジトリ {repo} に置き換えますか？\n\nローカルファイルは保持され、いつでもローカルのワークスペースに戻せます。"
+  "remoteWorkspaceConfirm": "現在の Explorer をリポジトリ {repo} に置き換えますか？\n\nローカルファイルは保持され、いつでもローカルのワークスペースに戻せます。",
+  "extensionUnverified": "未確認",
+  "extensionLearnMore": "詳細を見る",
+  "extensionOptionsHint": "拡張機能を有効または無効にする",
+  "remoteRepositoriesName": "リモートリポジトリ",
+  "remoteRepositoriesDescription": "GitHub に接続し、リポジトリとブランチを参照して、Monaco Editor でファイルを開き、コミットを送信します。",
+  "remoteRepositoriesToggle": "リモートリポジトリ拡張機能を有効にする"
 }

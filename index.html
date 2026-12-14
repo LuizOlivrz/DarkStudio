@@ -39,7 +39,7 @@
 <body>
   <!-- Shared verification mark: a cookielike container around the project's verified check. -->
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
-    <symbol id="ds-verified-check" viewBox="0 -0.5 25 25" fill="none">
+    <symbol id="svgrepo-520627" viewBox="0 -0.5 25 25" fill="none">
       <path fill-rule="evenodd" clip-rule="evenodd" d="M5.5 12.0002C5.50024 8.66068 7.85944 5.78639 11.1348 5.1351C14.4102 4.48382 17.6895 6.23693 18.9673 9.32231C20.2451 12.4077 19.1655 15.966 16.3887 17.8212C13.6119 19.6764 9.91127 19.3117 7.55 16.9502C6.23728 15.6373 5.49987 13.8568 5.5 12.0002Z" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M9 12.0002L11.333 14.3332L16 9.66724" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
@@ -293,11 +293,11 @@
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3" focusable="false" aria-hidden="true"><path d="M12,19q1.65,0 2.83-1.18T16,15V11q0-1.65-1.17-2.83T12,7T9.18,8.17T8,11v4q0,1.65 1.18,2.82T12,19Zm-2-3h4V14H10v2Zm0-4h4V10H10v2Zm2,1Zm0,8q-1.63,0-3.01-0.8T6.8,18H4V16H6.1q-0.08-0.5-0.09-1T6,14H4V12H6q0-0.5 0.01-1T6.1,10H4V8H6.8Q7.15,7.43 7.59,6.93T8.6,6.05L7,4.4L8.4,3l2.15,2.15q0.7-0.22 1.43-0.22T13.4,5.15L15.6,3L17,4.4L15.35,6.05q0.57,0.38 1.04,0.86T17.2,8H20v2H17.9q0.07,0.5 0.09,1T18,12h2v2H18q0,0.5-0.01,1T17.9,16H20v2H17.2q-0.8,1.4-2.19,2.2T12,21Z"/></svg>
         <span class="workspace-launcher-label" data-i18n="debuggerHeading">Depuração</span>
       </button>
-      <!-- Ícone temporário: substituir pelo SVG oficial quando o usuário o fornecer. -->
-      <button id="remote-repositories-launcher" class="workspace-launcher" type="button" draggable="true"
-        aria-label="Repositórios remotos" aria-pressed="false" title="Repositórios remotos">
+      <button id="remote-repositories-launcher" class="workspace-launcher" type="button" draggable="true" hidden
+        aria-label="Repositórios remotos" data-i18n-aria-label="remoteRepositoriesName" aria-pressed="false"
+        title="Repositórios remotos" data-i18n-title="remoteRepositoriesName">
         <span class="workspace-launcher-icon" aria-hidden="true">🔗</span>
-        <span class="workspace-launcher-label">Repositórios</span>
+        <span class="workspace-launcher-label" data-i18n="remoteRepositoriesName">Repositórios remotos</span>
       </button>
       <button id="nightcoder-launcher" class="workspace-launcher" type="button" aria-label="NightCoder"
         aria-pressed="false" title="NightCoder">
@@ -395,7 +395,7 @@
         <span id="signature-text">LUIZzz</span>
         <span class="ds-verified-cookie" role="img" aria-label="Perfil verificado" title="Perfil verificado"
           data-i18n-aria-label="verifiedProfile" data-i18n-title="verifiedProfile">
-          <svg aria-hidden="true" focusable="false"><use href="#ds-verified-check"></use></svg>
+          <svg aria-hidden="true" focusable="false"><use href="#svgrepo-520627"></use></svg>
         </span>
       </h1>
 
@@ -437,7 +437,6 @@
     <script src="Extras/Code/mindmap.js" type="module"></script>
     <script src="Extras/Code/html-events.js" type="module"></script>
     <script src="Extras/Code/options-panels.js" type="module"></script>
-    <script src="Extras/Code/remote-repositories.js" type="module"></script>
   </div>
 </body>
 

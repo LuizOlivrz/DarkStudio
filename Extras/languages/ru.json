@@ -238,5 +238,11 @@
   "notificationConfirm": "Подтвердить",
   "notificationCancel": "Отмена",
   "notificationDismiss": "Понятно",
-  "remoteWorkspaceConfirm": "Заменить текущий Explorer репозиторием {repo}?\n\nЛокальные файлы будут сохранены. Вы сможете вернуться к локальному рабочему пространству в любое время."
+  "remoteWorkspaceConfirm": "Заменить текущий Explorer репозиторием {repo}?\n\nЛокальные файлы будут сохранены. Вы сможете вернуться к локальному рабочему пространству в любое время.",
+  "extensionUnverified": "Не проверено",
+  "extensionLearnMore": "Подробнее",
+  "extensionOptionsHint": "Включить или отключить расширение",
+  "remoteRepositoriesName": "Удалённые репозитории",
+  "remoteRepositoriesDescription": "Подключите GitHub, просматривайте репозитории и ветки, открывайте файлы в Monaco Editor и отправляйте коммиты.",
+  "remoteRepositoriesToggle": "Включить расширение удалённых репозиториев"
 }

@@ -43,9 +43,9 @@ Entre as linguagens reconhecidas estão HTML, JavaScript, Python, Java, C, C++, 
 
 O suporte à execução varia conforme a linguagem: o reconhecimento e o realce de sintaxe não significam que todas as linguagens possam ser compiladas ou executadas pelo DarkStudio.
 
-### Workspace com repositórios remotos
+### Extensão Repositórios remotos
 
-Na área de Repositórios remotos, conecte sua conta GitHub e selecione um repositório e uma branch. Ao confirmar, o Explorer passa a exibir os arquivos remotos, que são abertos no Monaco Editor. As alterações podem ser enviadas em commits pelo painel do Explorer ou com `Ctrl+S`. O workspace local não é apagado e pode ser restaurado pelo controle **Voltar ao workspace local**.
+**Repositórios remotos** é uma extensão integrada, identificada como verificada pelo DarkStudio. Ela pode ser ativada ou desativada na aba **Extensões**, em **Opções**. Quando ativada, permite conectar sua conta GitHub, navegar por repositórios e branches, abrir arquivos no Monaco Editor e enviar commits. O workspace local é preservado ao alternar entre os ambientes.
 
 ### NightCoder — assistente de IA
 

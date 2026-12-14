@@ -229,5 +229,11 @@
   "notificationConfirm": "确认",
   "notificationCancel": "取消",
   "notificationDismiss": "知道了",
-  "remoteWorkspaceConfirm": "要用仓库 {repo} 替换当前 Explorer 吗？\n\n本地文件会保留，你可以随时切回本地工作区。"
+  "remoteWorkspaceConfirm": "要用仓库 {repo} 替换当前 Explorer 吗？\n\n本地文件会保留，你可以随时切回本地工作区。",
+  "extensionUnverified": "未经验证",
+  "extensionLearnMore": "了解更多",
+  "extensionOptionsHint": "启用或停用此扩展程序",
+  "remoteRepositoriesName": "远程仓库",
+  "remoteRepositoriesDescription": "连接 GitHub，浏览仓库和分支，在 Monaco Editor 中打开文件并推送提交。",
+  "remoteRepositoriesToggle": "启用远程仓库扩展程序"
 }

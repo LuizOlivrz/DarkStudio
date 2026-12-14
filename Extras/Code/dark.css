@@ -5350,10 +5350,6 @@ html:not(.desktop-app) #system-now-playing-option {
     pointer-events: none;
   }
 
-  #workspace-footer.has-now-playing #code-language:hover ~ #ds-now-playing .ds-now-playing-copy,
-  #workspace-footer.has-now-playing #code-language:focus-within ~ #ds-now-playing .ds-now-playing-copy {
-    filter: blur(var(--bg-blur, 10px));
-  }
 
   #ds-now-playing .ds-now-playing-artwork {
     flex-basis: 44px;
@@ -5481,10 +5477,6 @@ html:not(.desktop-app) #system-now-playing-option {
     align-self: center;
   }
 
-  #workspace-footer.has-now-playing #code-language:hover ~ #ds-now-playing .ds-now-playing-copy,
-  #workspace-footer.has-now-playing #code-language:focus-within ~ #ds-now-playing .ds-now-playing-copy {
-    filter: blur(var(--bg-blur, 10px));
-  }
 }
 
 #explorer-context-menu,
@@ -5562,3 +5554,34 @@ html:not(.desktop-app) #system-now-playing-option {
 
 /* Os rótulos textuais da barra são exibidos apenas no layout mobile. */
 .workspace-launcher-label { display: none; }
+
+
+/* Selo de perfil verificado: SVG oficial sobre a silhueta Cookie7Sided. */
+#workspace-footer #signature { display:inline-flex; align-items:center; gap:.28em; }
+#workspace-footer .ds-verified-cookie {
+  position:relative; isolation:isolate; display:inline-grid; width:1.18em; height:1.18em;
+  flex:0 0 auto; place-items:center; vertical-align:middle;
+}
+#workspace-footer .ds-verified-cookie::before,
+#workspace-footer .ds-verified-cookie::after { content:""; position:absolute; inset:0; pointer-events:none; }
+#workspace-footer .ds-verified-cookie::before {
+  background:var(--secondary-color,#a855f7);
+  -webkit-mask:var(--ds-cookie7-fill) center / 100% 100% no-repeat;
+  mask:var(--ds-cookie7-fill) center / 100% 100% no-repeat;
+}
+#workspace-footer .ds-verified-cookie::after {
+  inset:-1px; background:var(--primary-color,#fff);
+  -webkit-mask:var(--ds-cookie7-outline) center / 100% 100% no-repeat;
+  mask:var(--ds-cookie7-outline) center / 100% 100% no-repeat;
+}
+#workspace-footer .ds-verified-cookie svg { position:relative; z-index:1; display:block; width:62%; height:62%; }
+.ds-extension-preview {
+  display:block; width:min(100%,180px); max-height:112px; margin:0 0 10px;
+  border:1px solid rgba(var(--secondary-rgb,93,0,255),.28); border-radius:10px;
+  background:rgba(0,0,0,.24); object-fit:contain;
+}
+.ds-extension-preview[hidden] { display:none; }
+.ds-extension-trust { display:flex; align-items:center; gap:6px; margin:8px 0 !important; font-size:12px !important; opacity:.82; }
+.ds-extension-options-body .ds-extension-controls { margin:10px 0; }
+.ds-extension-options-body .ds-extension-learn { display:inline-block; margin-top:8px; }
+#remote-repositories-launcher[hidden] { display:none !important; }

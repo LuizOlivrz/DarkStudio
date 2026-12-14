@@ -14,37 +14,46 @@ const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewB
 
 const t = (key) => window.darkStudioTranslate?.(key) || key;
 
+function isRemoteRepositoriesConfigured() {
+  try { return localStorage.getItem(ENABLED_KEY) !== "0"; }
+  catch { return true; }
+}
 export function isRemoteRepositoriesEnabled() {
   try {
-    return localStorage.getItem(ENABLED_KEY) !== "0";
+    return isRemoteRepositoriesConfigured() && localStorage.getItem("darkstudio.extensions.panic.v1") !== "1";
   } catch {
-    return true;
+    return isRemoteRepositoriesConfigured();
   }
 }
 
-export function setRemoteRepositoriesEnabled(enabled) {
+export async function setRemoteRepositoriesEnabled(enabled) {
   const next = Boolean(enabled);
-  try {
-    localStorage.setItem(ENABLED_KEY, next ? "1" : "0");
-  } catch { /* Storage can be unavailable; the UI still updates for this session. */ }
+  if (next && localStorage.getItem("darkstudio.extensions.panic.v1") === "1") return false;
 
-  const api = window.darkStudioRemoteRepositoriesExtension;
-  if (api?.setEnabled) {
-    void api.setEnabled(next);
-    return next;
+  if (!next) {
+    const api = window.darkStudioRemoteRepositoriesExtension;
+    if (api?.setEnabled && !(await api.setEnabled(false))) return false;
+    try { localStorage.setItem(ENABLED_KEY, "0"); } catch {}
+  } else {
+    try { localStorage.setItem(ENABLED_KEY, "1"); }
+    catch { return false; }
+    try {
+      const loaded = await window.darkStudioLoadRemoteRepositories?.();
+      if (loaded === false) throw new Error("A extensão não pôde ser carregada.");
+      const api = window.darkStudioRemoteRepositoriesExtension;
+      if (api?.setEnabled && !(await api.setEnabled(true))) throw new Error("A extensão não pôde ser ativada.");
+    } catch (error) {
+      try { localStorage.setItem(ENABLED_KEY, "0"); } catch {}
+      console.error("DarkStudio: falha ao ativar Repositórios remotos.", error);
+      return false;
+    }
   }
 
   const launcher = document.getElementById("remote-repositories-launcher");
-  const view = document.getElementById("remote-repositories");
   if (launcher) launcher.hidden = !next;
-  if (view && !next) {
-    view.hidden = true;
-    window.darkStudioSetActiveView?.("files");
-  }
-  window.dispatchEvent(new CustomEvent("darkstudio:remote-repositories-change", {
-    detail: { enabled: next },
-  }));
-  return next;
+  if (!next) window.darkStudioSetActiveView?.("files");
+  window.dispatchEvent(new CustomEvent("darkstudio:remote-repositories-change", { detail: { enabled: next } }));
+  return true;
 }
 
 export function registerRemoteRepositoriesExtension({ list } = {}) {
@@ -61,11 +70,11 @@ export function registerRemoteRepositoriesExtension({ list } = {}) {
   titleRow.className = "ds-extension-title-row";
   titleRow.append(
     createExtensionIcon(ICON, ""),
-    Object.assign(document.createElement("h2"), { textContent: "Repositórios remotos" }),
+    Object.assign(document.createElement("h2"), { textContent: t("remoteRepositoriesName") }),
   );
 
   const description = document.createElement("p");
-  description.textContent = "Acesse, edite e envie alterações aos repositórios GitHub aos quais sua conta tem acesso. O painel e o atalho ficam disponíveis apenas enquanto esta extensão estiver ativa.";
+  description.textContent = t("remoteRepositoriesDescription");
 
   const author = document.createElement("p");
   author.className = "ds-extension-author";
@@ -82,10 +91,10 @@ export function registerRemoteRepositoriesExtension({ list } = {}) {
   const controls = document.createElement("div");
   controls.className = "ds-extension-controls";
   const toggle = document.createElement("md-switch");
-  toggle.setAttribute("aria-label", "Ativar Repositórios remotos");
+  toggle.setAttribute("aria-label", t("remoteRepositoriesToggle"));
   const optionsHint = document.createElement("span");
   optionsHint.className = "ds-extension-options-hint";
-  optionsHint.textContent = "Ativar/desativar a extensão";
+  optionsHint.textContent = t("extensionOptionsHint");
   controls.append(toggle, optionsHint);
   body.append(controls, createLearnMoreLink("Extras/Extensions/Community/API.md", t("extensionLearnMore")));
 
@@ -94,15 +103,29 @@ export function registerRemoteRepositoriesExtension({ list } = {}) {
 
   const render = () => {
     const enabled = isRemoteRepositoriesEnabled();
+    const panic = localStorage.getItem("darkstudio.extensions.panic.v1") === "1";
     toggle.selected = enabled;
-    toggle.setAttribute("aria-label", `${t(enabled ? "extensionDisable" : "extensionEnable")} Repositórios remotos`);
-    status.textContent = enabled ? t("extensionStatusEnabled") : t("extensionStatusDisabled");
-    status.dataset.state = enabled ? "enabled" : "disabled";
+    toggle.disabled = panic;
+    toggle.setAttribute("aria-label", t("remoteRepositoriesToggle"));
+    status.textContent = panic ? t("extensionStatusPaused")
+      : enabled ? t("extensionStatusEnabled") : t("extensionStatusDisabled");
+    status.dataset.state = panic ? "paused" : enabled ? "enabled" : "disabled";
     card.classList.toggle("is-extension-disabled", !enabled);
   };
 
-  toggle.addEventListener("change", () => setRemoteRepositoriesEnabled(toggle.selected));
+  toggle.addEventListener("change", async () => {
+    if (!await setRemoteRepositoriesEnabled(toggle.selected)) render();
+  });
   window.addEventListener("darkstudio:remote-repositories-change", render);
+  window.addEventListener("darkstudio:extension-panic", async (event) => {
+    const api = window.darkStudioRemoteRepositoriesExtension;
+    if (event.detail?.active) await api?.setEnabled?.(false, { force: true });
+    else if (isRemoteRepositoriesConfigured()) {
+      try { await window.darkStudioLoadRemoteRepositories?.(); } catch {}
+      await window.darkStudioRemoteRepositoriesExtension?.setEnabled?.(true);
+    }
+    render();
+  });
   window.addEventListener("darkstudio:languagechange", render);
   render();
   list.appendChild(card);

@@ -240,5 +240,11 @@
   "notificationConfirm": "Confirmar",
   "notificationCancel": "Cancelar",
   "notificationDismiss": "Entendi",
-  "remoteWorkspaceConfirm": "Substituir o Explorer atual pelo repositório {repo}?\n\nOs arquivos locais serão preservados. Você poderá voltar ao workspace local quando quiser."
+  "remoteWorkspaceConfirm": "Substituir o Explorer atual pelo repositório {repo}?\n\nOs arquivos locais serão preservados. Você poderá voltar ao workspace local quando quiser.",
+  "extensionUnverified": "Não verificada",
+  "extensionLearnMore": "Saiba mais",
+  "extensionOptionsHint": "Ativar ou desativar esta extensão",
+  "remoteRepositoriesName": "Repositórios remotos",
+  "remoteRepositoriesDescription": "Conecte ao GitHub, navegue por repositórios e branches, abra arquivos no Monaco Editor e envie commits.",
+  "remoteRepositoriesToggle": "Ativar extensão Repositórios remotos"
 }

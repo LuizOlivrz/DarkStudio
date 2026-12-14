@@ -34,6 +34,21 @@ const fileInput = document.getElementById("extensions-file-input");
 const folderInput = document.getElementById("extensions-folder-input");
 const records = new Map();
 let nextElementHandle = 0;
+let bundledRemoteExtensionCard = null;
+
+function getExtensionPreview(assets = {}) {
+  const candidates = [
+    "Assets/demo/preview.webp", "Assets/demo/preview.png", "Assets/demo/preview.jpg",
+    "Assets/demo/preview.jpeg", "Assets/demo/preview.gif", "Assets/demo/demo.ico",
+  ];
+  for (const path of candidates) {
+    const value = assets[path];
+    if (typeof value === "string" &&
+        /^data:image\/(?:png|jpeg|webp|gif|x-icon|vnd\.microsoft\.icon);base64,/i.test(value)) return value;
+  }
+  return "";
+}
+
 let extensionsDBPromise = null;
 
 function openExtensionsDB() {
@@ -546,7 +561,7 @@ async function setExtensionEnabled(extension, enabled) {
 
 function renderExtensions() {
   if (!list || !emptyState) return;
-  emptyState.hidden = records.size > 0;
+  emptyState.hidden = records.size > 0 || Boolean(bundledRemoteExtensionCard);
   const panic = localStorage.getItem(PANIC_KEY) === "1";
   const restartAllButton = document.getElementById("extensions-restart-all-button");
   const panicButton = document.getElementById("extensions-panic-button");
@@ -566,6 +581,14 @@ function renderExtensions() {
       status.className = "ds-extension-status";
       const author = document.createElement("p");
       author.className = "ds-extension-author";
+      const preview = document.createElement("img");
+      preview.className = "ds-extension-preview";
+      preview.loading = "lazy";
+      preview.decoding = "async";
+      preview.hidden = true;
+      const trust = document.createElement("p");
+      trust.className = "ds-extension-trust";
+      const { details: optionsDetails, body: optionsBody } = createOptionsDetails(t("extensionOptions"));
       const controls = document.createElement("div");
       controls.className = "ds-extension-controls";
       const toggle = document.createElement("md-switch");
@@ -580,16 +603,23 @@ function renderExtensions() {
         if (restartExtension(extension)) renderExtensions();
       });
       controls.append(toggle, restart);
+      optionsBody.append(controls, createLearnMoreLink("Extras/Extensions/Community/API.md", t("extensionLearnMore")));
       const titleText = document.createTextNode("");
       const detailText = document.createTextNode("");
       title.appendChild(titleText);
       detail.appendChild(detailText);
-      info.append(title, detail, status, author);
-      card.append(info, controls);
+      info.append(preview, title, detail, status, author, trust, optionsDetails);
+      card.append(info);
       list.appendChild(card);
-      extension.card = { card, titleText, detailText, status, author, toggle, restart };
+      extension.card = { card, preview, titleText, detailText, status, author, trust, toggle, restart, optionsDetails };
     }
     const demoMetadata = getDemoMetadata(extension.manifest.assets?.["Assets/demo/demo.txt"]);
+    const previewURL = getExtensionPreview(extension.manifest.assets);
+    extension.card.preview.hidden = !previewURL;
+    extension.card.preview.alt = `Prévia de ${extension.manifest.name}`;
+    if (previewURL) extension.card.preview.src = previewURL;
+    else extension.card.preview.removeAttribute("src");
+    extension.card.trust.textContent = t("extensionUnverified");
     extension.card.titleText.data = demoMetadata.title || extension.manifest.name;
     extension.card.detailText.data = extension.manifest.broken
       ? `${t("extensionBroken")}: ${extension.manifest.error || "faltam arquivos obrigatórios"}`
@@ -602,7 +632,6 @@ function renderExtensions() {
       : panic && extension.enabled ? "paused" : extension.enabled ? "enabled" : "disabled";
     extension.card.author.replaceChildren();
     if (extension.manifest.author) {
-      if (extension.manifest.verified === true) extension.card.author.append(document.createTextNode("✓ "));
       const email = String(extension.manifest.authorEmail || "");
       const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
       if (validEmail) {
@@ -797,6 +826,7 @@ async function renderBundledCatalog() {
 }
 
 window.addEventListener("message", handleExtensionMessage);
+bundledRemoteExtensionCard = registerRemoteRepositoriesExtension({ list });
 renderExtensions();
 renderBundledCatalog();
 
