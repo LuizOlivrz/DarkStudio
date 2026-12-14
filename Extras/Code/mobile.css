@@ -4742,10 +4742,14 @@ html:not(.desktop-app) #system-now-playing-option {
   }
 
   #workspace-footer.has-now-playing {
-    grid-template-columns: minmax(0, 1fr) 44px minmax(0, clamp(140px, 22vw, 260px)) max-content 58px;
-    grid-template-rows: 58px;
-    column-gap: 12px;
+    /* The artwork is anchored to the page's bottom-left corner, outside the
+       footer flow. The footer itself only stacks the track text above the
+       language tab. */
+    grid-template-columns: minmax(0, 1fr) max-content 58px;
+    grid-template-rows: 48px 10px;
+    column-gap: 10px;
     row-gap: 0;
+    align-items: center;
   }
 
   #workspace-footer.has-now-playing #ds-now-playing {
@@ -4754,40 +4758,45 @@ html:not(.desktop-app) #system-now-playing-option {
 
   #workspace-footer.has-now-playing #code-language {
     grid-column: 1;
-    grid-row: 1;
-  }
-
-  #workspace-footer.has-now-playing #signature {
-    grid-column: 4;
-    grid-row: 1;
-  }
-
-  #workspace-footer.has-now-playing #config-toggle {
-    grid-column: 5;
-    grid-row: 1;
-  }
-
-  #workspace-footer.has-now-playing .ds-now-playing-copy {
-    grid-column: 3;
-    grid-row: 1;
+    grid-row: 1 / span 2;
+    align-self: end;
     width: 100%;
     height: 58px;
     min-width: 0;
   }
 
-  #workspace-footer.has-now-playing .ds-now-playing-artwork {
+  #workspace-footer.has-now-playing #signature {
     grid-column: 2;
-    grid-row: 1;
-    flex: none;
-    width: 44px;
-    height: 44px;
+    grid-row: 1 / span 2;
     align-self: center;
-    justify-self: center;
-    border-radius: 8px;
+  }
+
+  #workspace-footer.has-now-playing #config-toggle {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
   }
 
   #workspace-footer.has-now-playing .ds-now-playing-copy {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: stretch;
+    justify-content: center;
+    width: 100%;
+    height: auto;
+    min-width: 0;
     transition: filter 0.2s ease;
+  }
+
+  #workspace-footer.has-now-playing .ds-now-playing-artwork {
+    position: fixed;
+    left: 5px;
+    bottom: 6px;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    object-fit: cover;
+    pointer-events: none;
   }
 
   #workspace-footer.has-now-playing #code-language:hover ~ #ds-now-playing .ds-now-playing-copy,
@@ -4852,15 +4861,27 @@ html:not(.desktop-app) #system-now-playing-option {
   #ds-now-playing .is-overflowing {
     animation: none !important;
   }
+
+  /* Sem marquee, o texto longo precisa terminar em reticências em vez de
+     ser cortado no limite da coluna. */
+  #ds-now-playing .ds-now-playing-title,
+  #ds-now-playing .ds-now-playing-artist {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 @media (max-width: 700px) {
   #workspace-footer.has-now-playing {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 44px minmax(72px, 22vw) max-content 58px;
-    grid-template-rows: 58px;
+    grid-template-columns: minmax(0, 1fr) max-content 58px;
+    grid-template-rows: 42px 10px;
     align-items: center;
     column-gap: 6px;
+    row-gap: 0;
   }
 
   #workspace-footer.has-now-playing #ds-now-playing {
@@ -4869,36 +4890,45 @@ html:not(.desktop-app) #system-now-playing-option {
 
   #workspace-footer.has-now-playing #code-language {
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 1 / span 2;
+    align-self: end;
+    width: 100%;
+    height: 52px;
+    min-width: 0;
   }
 
   #workspace-footer.has-now-playing .ds-now-playing-artwork {
-    grid-column: 2;
-    grid-row: 1;
+    position: fixed;
+    left: 5px;
+    bottom: 6px;
     width: 44px;
     height: 44px;
-    align-self: center;
-    justify-self: center;
     border-radius: 8px;
+    object-fit: cover;
+    pointer-events: none;
   }
 
   #workspace-footer.has-now-playing .ds-now-playing-copy {
-    grid-column: 3;
+    grid-column: 1;
     grid-row: 1;
+    align-self: stretch;
+    justify-content: center;
     width: 100%;
-    height: 58px;
+    height: auto;
     min-width: 0;
     transition: filter 0.2s ease;
   }
 
   #workspace-footer.has-now-playing #signature {
-    grid-column: 4;
-    grid-row: 1;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
   }
 
   #workspace-footer.has-now-playing #config-toggle {
-    grid-column: 5;
-    grid-row: 1;
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    align-self: center;
   }
 
   #workspace-footer.has-now-playing #code-language:hover ~ #ds-now-playing .ds-now-playing-copy,

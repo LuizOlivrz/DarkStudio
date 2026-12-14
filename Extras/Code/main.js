@@ -2383,11 +2383,17 @@ ${code}
     });
   });
 
+  function renderSignatureText(text) {
+    const label = signatureElement?.querySelector("#signature-text");
+    if (label) label.textContent = text;
+    else if (signatureElement) signatureElement.textContent = text;
+  }
+
   function setSignature(text) {
     text = text.substring(0, 22);
 
     if (signatureInput) signatureInput.value = text;
-    if (signatureElement) signatureElement.textContent = text;
+    renderSignatureText(text);
 
     localStorage.setItem("signature", text);
   }
@@ -2403,9 +2409,7 @@ ${code}
     signatureInput.addEventListener("input", (event) => {
       const value = event.target.value.substring(0, 22);
 
-      if (signatureElement) {
-        signatureElement.textContent = value || DEFAULT_SIGNATURE;
-      }
+      renderSignatureText(value || DEFAULT_SIGNATURE);
     });
 
     signatureInput.addEventListener("blur", () => {
@@ -2625,11 +2629,26 @@ ${code}
   window.addEventListener("load", () => {
     checkScreenWidth();
     syncWorkspacePanelHeight();
+    // Fonts and late panel styles can still change the footer height after
+    // load; re-run once the layout settles so the content never overlaps it.
+    requestAnimationFrame(() => {
+      syncWorkspacePanelHeight();
+      requestAnimationFrame(syncWorkspacePanelHeight);
+    });
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => syncWorkspacePanelHeight()).catch(() => {});
+    }
   });
   window.addEventListener("resize", () => {
     checkScreenWidth();
     syncWorkspacePanelHeight();
   });
+  // The boot animation and the desktop Now Playing widget can change the
+  // footer geometry after load, so re-measure whenever the layout settles.
+  window.addEventListener(
+    "darkstudio:workspace-layout",
+    syncWorkspacePanelHeight,
+  );
   const optionsResizeObserver = new ResizeObserver(syncWorkspacePanelHeight);
   const optionsPanel = document.getElementById("options");
   [

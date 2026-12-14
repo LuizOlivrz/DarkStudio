@@ -1,5 +1,12 @@
 // DarkStudio extension host. Extension code executes in an opaque-origin sandbox.
 import { registerDesktopTools } from "../Extensions/desktop-tools.js";
+import {
+  createExtensionIcon,
+  createLearnMoreLink,
+  createOptionsDetails,
+  createVerifiedBadge,
+} from "../Extensions/extension-ui.js";
+import { registerRemoteRepositoriesExtension } from "../Extensions/remote-repositories-extension.js";
 import "@material/web/switch/switch.js";
 const STORAGE_KEY = "darkstudio.extensions.v1";
 const PANIC_KEY = "darkstudio.extensions.panic.v1";

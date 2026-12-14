@@ -671,6 +671,24 @@ async function hasBinaryContent(file) {
   const nowPlayingArtwork = nowPlaying.querySelector(".ds-now-playing-artwork");
   const nowPlayingTitle = nowPlaying.querySelector(".ds-now-playing-title");
   const nowPlayingArtist = nowPlaying.querySelector(".ds-now-playing-artist");
+  let nowPlayingArtworkFailed = false;
+  nowPlayingArtwork.decoding = "async";
+  nowPlayingArtwork.addEventListener("load", () => {
+    // Ignore a late load from a thumbnail that was already cleared.
+    if (!nowPlayingArtwork.getAttribute("src")) return;
+    nowPlayingArtworkFailed = false;
+    nowPlayingArtwork.hidden = false;
+    requestAnimationFrame(syncNowPlayingMarquees);
+    refreshWorkspaceLayout();
+  });
+  nowPlayingArtwork.addEventListener("error", () => {
+    // A malformed or unreachable thumbnail must not leave a broken image in
+    // the footer; hide it and let the music text use the footer.
+    nowPlayingArtworkFailed = true;
+    nowPlayingArtwork.hidden = true;
+    requestAnimationFrame(syncNowPlayingMarquees);
+    refreshWorkspaceLayout();
+  });
   const nowPlayingMarqueeLines = [
     {
       viewport: nowPlaying.querySelector(".ds-now-playing-title-viewport"),
@@ -708,6 +726,17 @@ async function hasBinaryContent(file) {
     nowPlayingMarqueeObserver.observe(viewport);
     nowPlayingMarqueeObserver.observe(content);
   });
+  // The main process owns the workspace height. Ask it to re-measure whenever
+  // the footer gains or loses the player, so the content never sits under it.
+  let layoutRefreshQueued = false;
+  const refreshWorkspaceLayout = () => {
+    if (layoutRefreshQueued) return;
+    layoutRefreshQueued = true;
+    requestAnimationFrame(() => {
+      layoutRefreshQueued = false;
+      window.dispatchEvent(new Event("darkstudio:workspace-layout"));
+    });
+  };
   const renderNowPlaying = (snapshot) => {
     const hasTrack = Boolean(
       snapshot &&
@@ -717,20 +746,30 @@ async function hasBinaryContent(file) {
     nowPlaying.hidden = !hasTrack;
     workspaceFooter?.classList.toggle("has-now-playing", hasTrack);
     if (!hasTrack) {
+      nowPlayingArtworkFailed = false;
       nowPlayingArtwork.removeAttribute("src");
+      nowPlayingArtwork.hidden = true;
+      refreshWorkspaceLayout();
       return;
     }
     nowPlayingTitle.textContent = snapshot.title;
     nowPlayingArtist.textContent = snapshot.artist || "Artista desconhecido";
-    if (snapshot.artwork && snapshot.artwork !== nowPlayingArtwork.src) {
-      nowPlayingArtwork.src = snapshot.artwork;
-      nowPlayingArtwork.hidden = false;
-    } else if (!snapshot.artwork) {
+    const artwork = typeof snapshot.artwork === "string" ? snapshot.artwork : "";
+    if (artwork) {
+      if (artwork !== nowPlayingArtwork.getAttribute("src")) {
+        nowPlayingArtworkFailed = false;
+        nowPlayingArtwork.src = artwork;
+      }
+      // The error listener hides the image again if it cannot be decoded.
+      nowPlayingArtwork.hidden = nowPlayingArtworkFailed;
+    } else {
+      nowPlayingArtworkFailed = false;
       nowPlayingArtwork.removeAttribute("src");
       nowPlayingArtwork.hidden = true;
     }
     nowPlaying.title = [snapshot.title, snapshot.artist, snapshot.album].filter(Boolean).join(" — ");
     requestAnimationFrame(syncNowPlayingMarquees);
+    refreshWorkspaceLayout();
   };
   const nowPlayingPreference = document.getElementById("system-now-playing-checkbox");
   const NOW_PLAYING_PREFERENCE_KEY = "darkstudio-system-now-playing-enabled";

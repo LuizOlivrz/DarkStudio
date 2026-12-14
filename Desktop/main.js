@@ -491,6 +491,12 @@ ipcMain.handle("darkstudio:media-session:start", async (event) => {
   const senderId = event.sender.id;
   mediaSessionSubscribers.set(senderId, (mediaSessionSubscribers.get(senderId) || 0) + 1);
   await ensureMediaSessionMonitor();
+  // A renderer that reloads while a track is already playing misses the last
+  // broadcast because the monitor only emits on changes. Hand it the current
+  // snapshot so the player renders immediately.
+  if (latestMediaSessionSnapshot && !event.sender.isDestroyed()) {
+    event.sender.send("darkstudio:media-session", latestMediaSessionSnapshot);
+  }
   return latestMediaSessionSnapshot;
 });
 

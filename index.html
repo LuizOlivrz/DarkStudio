@@ -37,6 +37,14 @@
 </head>
 
 <body>
+  <!-- Shared verification mark: a cookielike container around the project's verified check. -->
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="ds-verified-check" viewBox="0 -0.5 25 25" fill="none">
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M5.5 12.0002C5.50024 8.66068 7.85944 5.78639 11.1348 5.1351C14.4102 4.48382 17.6895 6.23693 18.9673 9.32231C20.2451 12.4077 19.1655 15.966 16.3887 17.8212C13.6119 19.6764 9.91127 19.3117 7.55 16.9502C6.23728 15.6373 5.49987 13.8568 5.5 12.0002Z" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M9 12.0002L11.333 14.3332L16 9.66724" stroke="#000000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+
   <div id="Website-Container" class="no-chat">
 
     <!-- Full-page background element (controlled from Settings) -->
@@ -233,7 +241,7 @@
           aria-label="Select extension folder" />
         <p id="extensions-empty" data-i18n="noExtensions">No extensions installed.</p>
         <div id="extensions-list" aria-live="polite"></div>
-        <a href="Extras/Extensions/API.md" target="_blank" rel="noopener" data-i18n="extensionsDocs">Extension API and
+        <a href="Extras/Extensions/Community/API.md" target="_blank" rel="noopener" data-i18n="extensionsDocs">Extension API and
           commands</a>
 
       </section>
@@ -383,7 +391,13 @@
         <h4 data-i18n="startWriting">Comece a escrever ou desenvolver suas ideias depois confira as informações aqui...
         </h4>
       </div>
-      <h1 id="signature" data-action="focus-signature">LUIZzz</h1>
+      <h1 id="signature" data-action="focus-signature">
+        <span id="signature-text">LUIZzz</span>
+        <span class="ds-verified-cookie" role="img" aria-label="Perfil verificado" title="Perfil verificado"
+          data-i18n-aria-label="verifiedProfile" data-i18n-title="verifiedProfile">
+          <svg aria-hidden="true" focusable="false"><use href="#ds-verified-check"></use></svg>
+        </span>
+      </h1>
 
       <!-- ====== CONFIGURATION ICON / ÍCONE DE CONFIGURAÇÃO ====== -->
       <div id="config-toggle" role="button" tabindex="0" aria-label="Open settings" data-i18n-aria-label="settings"

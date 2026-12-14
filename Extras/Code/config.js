@@ -600,6 +600,9 @@ if (!block) {
       root.classList.add("ds-reload-visible");
     }
     root.classList.add("ds-boot-complete");
+    // The boot animations transform the footer, so measurements taken before
+    // this point are wrong. Ask the workspace to measure the settled layout.
+    window.dispatchEvent(new Event("darkstudio:workspace-layout"));
     flushBootLogs();
   })();
 }

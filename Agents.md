@@ -352,6 +352,7 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 
 | Data e hora | Modelo | Resumo | Referência |
 | --- | --- | --- | --- |
+| 2026/12/13 23:18 -03:00 | Big Pickle [opencode - big-pickle] | Corrigiu a capa vazia do Now Playing, moveu a arte para o canto inferior esquerdo da página e as informações para a faixa livre acima da aba de linguagem, sem sobreposições; estabilizou o espaçamento pós-inicialização do rodapé. | Branch `Fix-no-reprodutor-de-musica` |
 | 2026/12/13 17:33 -03:00 | GPT [6 - GPT-6] | Corrigiu a coluna do painel de avisos para posicioná-lo abaixo do conteúdo principal no desktop; removeu regra condicional conflitante. | Branch `Padronizar-alertas`; commit 6c020e4 |
 | 2026/12/12 11:01 -03:00 | Big Pickle [opencode - big-pickle] | Corrigiu a exibição e o posicionamento do painel de avisos no desktop, mobile e layout compacto; estabilizou a confirmação de pull dos repositórios remotos. | Branch `Padronizar-alertas` |
 | 2026/12/12 10:52 -03:00 | GPT [6 - GPT-6] | Integra os repositórios remotos ao Explorer e ao Monaco Editor, com confirmação para alternar o workspace e commits pelo editor. | Branch `Repositórios-Remotos` |
@@ -360,5 +361,3 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 | 2026/12/12 09:18 -03:00 | GPT [6 - GPT-6] | Moveu os controles de repositórios remotos para Options, adicionou launcher com ícone temporário e corrigiu a inicialização do módulo remoto. | Branch `melhoria/centralizar-versao-assets`; PR #70 |
 | 2026/12/12 06:33 -03:00 | GPT [6 - GPT-6] | Corrigiu navegação mobile da Estação de Arquivos, rótulos da barra, abas e montagem do NightCoder. | Branch `melhoria/centralizar-versao-assets` |
 | 2026/12/11 23:40 -03:00 | GPT [6 - GPT-6] | Aprimorou o manual operacional de agentes, incluindo autonomia, plataformas, segurança, NightCoder, extensões, Git e validação. | Branch `melhoria/centralizar-versao-assets`; commit nesta branch |
-| 2026/12/11 23:00 -03:00 | ChatGPT [6 - GPT-6] | Iniciou a extensão universal de repositórios remotos com OAuth seguro, navegação de arquivos e commits GitHub via backend Netlify. | Branch `melhoria/centralizar-versao-assets`; PR #70 |
-| 2026/12/11 22:43 -03:00 | ChatGPT [6 - GPT-6] | Manteve Options aberto em Extensões, adicionou ativação/desativação e reinício individual/global com Material Web e preservou a rotação Cookie7Sided. | Branch `melhoria/centralizar-versao-assets`; PR #70 |
