@@ -514,6 +514,35 @@ function getDemoMetadata(asset) {
   }
 }
 
+
+function getExtensionPreview(manifest) {
+  const assets = manifest?.assets || {};
+  const candidates = ["Assets/demo/preview.webp","Assets/demo/preview.png","Assets/demo/preview.jpg","Assets/demo/preview.jpeg","Assets/demo/preview.gif","Assets/demo/screenshot.png","Assets/demo/demo.png","Assets/demo/demo.ico"];
+  for (const path of candidates) {
+    const preview = safeURL(assets[path], true);
+    if (preview) return preview;
+  }
+  return "";
+}
+function createVerifiedIcon() {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 -0.5 25 25");
+  svg.setAttribute("aria-hidden", "true");
+  svg.classList.add("ds-extension-verified-icon");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", "#svgrepo-520627");
+  svg.append(use);
+  return svg;
+}
+function getExtensionLearnMoreURL(manifest) {
+  const candidate = safeURL(manifest?.homepage || manifest?.repository || "", false);
+  if (!candidate) return "Extras/Extensions/Community/API.md";
+  try {
+    const url = new URL(candidate, location.href);
+    return ["http:","https:"].includes(url.protocol) ? url.href : "Extras/Extensions/Community/API.md";
+  } catch { return "Extras/Extensions/Community/API.md"; }
+}
+
 async function setExtensionEnabled(extension, enabled) {
   if (!extension || extension.manifest.broken || localStorage.getItem(PANIC_KEY) === "1") return;
   const previous = extension.enabled;
@@ -553,12 +582,22 @@ function renderExtensions() {
       card.className = "ds-extension-card";
       const info = document.createElement("div");
       info.className = "ds-extension-info";
+      const preview = document.createElement("img");
+      preview.className = "ds-extension-preview";
+      preview.loading = "lazy";
+      preview.hidden = true;
       const title = document.createElement("h2");
       const detail = document.createElement("p");
       const status = document.createElement("p");
       status.className = "ds-extension-status";
       const author = document.createElement("p");
       author.className = "ds-extension-author";
+      const trust = document.createElement("p");
+      trust.className = "ds-extension-trust";
+      const more = document.createElement("a");
+      more.className = "ds-extension-more";
+      more.target = "_blank";
+      more.rel = "noopener noreferrer";
       const controls = document.createElement("div");
       controls.className = "ds-extension-controls";
       const toggle = document.createElement("md-switch");
@@ -577,13 +616,24 @@ function renderExtensions() {
       const detailText = document.createTextNode("");
       title.appendChild(titleText);
       detail.appendChild(detailText);
-      info.append(title, detail, status, author);
+      info.append(preview, title, detail, status, author, trust, more);
       card.append(info, controls);
       list.appendChild(card);
-      extension.card = { card, titleText, detailText, status, author, toggle, restart };
+      extension.card = { card, preview, titleText, detailText, status, author, trust, more, toggle, restart };
     }
     const demoMetadata = getDemoMetadata(extension.manifest.assets?.["Assets/demo/demo.txt"]);
     extension.card.titleText.data = demoMetadata.title || extension.manifest.name;
+    const previewURL = getExtensionPreview(extension.manifest);
+    extension.card.preview.hidden = !previewURL;
+    extension.card.preview.alt = `Prévia de ${extension.manifest.name}`;
+    if (previewURL) extension.card.preview.src = previewURL;
+    else extension.card.preview.removeAttribute("src");
+    extension.card.more.href = getExtensionLearnMoreURL(extension.manifest);
+    extension.card.more.textContent = t("extensionLearnMore");
+    extension.card.trust.replaceChildren();
+    const verified = extension.manifest.verified === true && extension.manifest.source === "darkstudio";
+    if (verified) extension.card.trust.append(createVerifiedIcon(), document.createTextNode(t("extensionVerified")));
+    else extension.card.trust.textContent = t("extensionUnverified");
     extension.card.detailText.data = extension.manifest.broken
       ? `${t("extensionBroken")}: ${extension.manifest.error || "faltam arquivos obrigatórios"}`
       : demoMetadata.description || extension.manifest.description || "";
@@ -595,7 +645,6 @@ function renderExtensions() {
       : panic && extension.enabled ? "paused" : extension.enabled ? "enabled" : "disabled";
     extension.card.author.replaceChildren();
     if (extension.manifest.author) {
-      if (extension.manifest.verified === true) extension.card.author.append(document.createTextNode("✓ "));
       const email = String(extension.manifest.authorEmail || "");
       const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
       if (validEmail) {
@@ -624,6 +673,7 @@ async function installManifest(manifest, { requireFolderPackage = false } = {}) 
     name: manifest.name.trim(),
     author: typeof manifest.author === "string" ? manifest.author.slice(0, 120) : "",
     authorEmail: typeof manifest.authorEmail === "string" ? manifest.authorEmail.slice(0, 254) : "",
+    verified: false,
     packageFormat: isCompleteFolderPackage ? "folder" : "legacy",
     broken: !isCompleteFolderPackage || Boolean(manifest.broken),
     error: isCompleteFolderPackage ? String(manifest.error || "") : "Pacote incompleto: use uma pasta com manifest.json, main.ds, Assets/demo/demo.txt e Assets/demo/demo.ico.",
@@ -658,6 +708,7 @@ async function initializeExtensions() {
       ...manifest,
       assets,
       styles: manifest.styles || "",
+      verified: false,
       broken: isBroken,
       error: isBroken
         ? String(manifest.error || "Pacote incompleto: são obrigatórios manifest.json, main.ds, Assets/demo/demo.txt e Assets/demo/demo.ico.")
@@ -679,8 +730,12 @@ async function initializeExtensions() {
     panicButton.textContent = panic ? t("extensionsReenableAll") : t("extensionsDisableAll");
     panicButton.setAttribute("aria-pressed", String(panic));
     panicButton.classList.toggle("is-panic-active", panic);
-    panicButton.addEventListener("click", () => {
+    panicButton.addEventListener("click", async () => {
       const next = localStorage.getItem(PANIC_KEY) !== "1";
+      if (next && typeof window.darkStudioPrepareRemoteRepositoriesDisable === "function") {
+        const canDisableRemote = await window.darkStudioPrepareRemoteRepositoriesDisable();
+        if (!canDisableRemote) return;
+      }
       localStorage.setItem(PANIC_KEY, next ? "1" : "0");
       for (const extension of records.values()) {
         if (next) {

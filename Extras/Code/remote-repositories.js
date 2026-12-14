@@ -628,6 +628,17 @@ if (root) {
     if (commitMessage.value.trim()) void commit();
   }, true);
 
+
+  window.darkStudioPrepareRemoteRepositoriesDisable = async () => {
+    if (!state.active) return true;
+    const canLeave = await discardPendingChanges();
+    if (!canLeave) return false;
+    setActiveExplorer(false);
+    updateDiff();
+    syncControls();
+    return true;
+  };
+
   window.addEventListener("darkstudio:editor-ready", bindEditor);
   bindEditor();
   syncControls();

@@ -24,3 +24,20 @@ Os métodos assíncronos retornam Promises. Use os handles retornados por `DS.qu
 - O campo `styles` do manifesto pode apontar para um arquivo CSS relativo, como `styles.css`. Recursos de `Assets/` são disponibilizados em `DS.assets` como URLs de dados.
 - Se um pacote estiver incompleto ou inválido, ele é mantido na lista como quebrado, mas permanece desativado e não pode ser ativado até que os arquivos obrigatórios sejam corrigidos.
 - Toda proposta deve passar por revisão de segurança antes de ser aprovada.
+
+
+## Informações exibidas no gerenciador
+
+O gerenciador pode exibir uma imagem de exemplo embutida no pacote. Use um destes caminhos opcionais dentro de `Assets/demo/`:
+
+- `preview.webp`
+- `preview.png`
+- `preview.jpg`
+- `preview.jpeg`
+- `preview.gif`
+- `screenshot.png`
+- `demo.png`
+
+Se nenhum deles existir, o ícone obrigatório `demo.ico` será usado como prévia. O manifesto também pode informar `homepage` ou `repository` para fornecer um link de detalhes.
+
+O status **Verificada** é reservado às extensões integradas e reconhecidas pelo DarkStudio. Um manifesto importado não pode conceder esse status a si próprio.

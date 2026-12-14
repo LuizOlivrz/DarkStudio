@@ -43,9 +43,9 @@ Entre as linguagens reconhecidas estão HTML, JavaScript, Python, Java, C, C++, 
 
 O suporte à execução varia conforme a linguagem: o reconhecimento e o realce de sintaxe não significam que todas as linguagens possam ser compiladas ou executadas pelo DarkStudio.
 
-### Workspace com repositórios remotos
+### Extensão Repositórios remotos
 
-Na área de Repositórios remotos, conecte sua conta GitHub e selecione um repositório e uma branch. Ao confirmar, o Explorer passa a exibir os arquivos remotos, que são abertos no Monaco Editor. As alterações podem ser enviadas em commits pelo painel do Explorer ou com `Ctrl+S`. O workspace local não é apagado e pode ser restaurado pelo controle **Voltar ao workspace local**.
+**Repositórios remotos** é uma extensão integrada e verificada pelo DarkStudio, independente do Explorer local. Ela pode ser ativada ou desativada na aba **Extensões**. Quando ativada, permite conectar sua conta GitHub, selecionar repositórios e branches, abrir arquivos no Monaco Editor e enviar commits. O workspace local é preservado e pode ser restaurado pelo controle **Voltar ao workspace local**.
 
 ### NightCoder — assistente de IA
 
@@ -71,17 +71,17 @@ Esse recurso complementa o editor tradicional e ajuda a organizar elementos de u
 
 ### Sistema de extensões
 
-O DarkStudio permite importar extensões personalizadas no formato `.dsx.json`.
+A aba **Extensões** centraliza o gerenciamento e a consulta das extensões disponíveis.
 
-- Instalação de extensões pela própria interface.
-- Ativação e desativação individual.
-- Personalização de partes da interface.
-- API de comandos documentada para desenvolvedores de extensões.
-- Execução em um `iframe` isolado, com permissões restritas.
+- A extensão integrada **Repositórios remotos** pode ser ativada ou desativada individualmente e é identificada como verificada pelo DarkStudio.
+- Extensões personalizadas podem ser importadas no formato `.dsx.json` ou por pasta.
+- Cada extensão instalada exibe descrição, imagem de exemplo quando fornecida, autor, status de verificação e opção para saber mais.
+- Extensões personalizadas podem ser ativadas, desativadas e reiniciadas individualmente.
+- O código de extensões é executado em um `iframe` isolado, com permissões restritas.
 
-O sistema foi projetado para limitar o acesso das extensões ao editor, ao seu conteúdo e ao armazenamento local do aplicativo. Ainda assim, revise o código de toda extensão antes de instalá-la.
+Extensões importadas pelo usuário não são consideradas verificadas apenas por declararem esse status no próprio manifesto. Revise o código antes de instalar qualquer pacote.
 
-Documentação: [API de extensões](https://github.com/LuizOlivrz/DarkStudio/blob/main/Extras/Extensions/API.md).
+Documentação: [API de extensões](https://github.com/LuizOlivrz/DarkStudio/blob/main/Extras/Extensions/Community/API.md).
 
 ### Personalização da interface
 

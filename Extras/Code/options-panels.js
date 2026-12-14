@@ -16,6 +16,63 @@ const debuggerToggle = document.getElementById("debugger-toggle");
 const debuggerRunButton = document.getElementById("debugger-run-button");
 const unsupportedOverlay = document.getElementById("debugger-unsupported-overlay");
 let activeView = null;
+
+const REMOTE_EXTENSION_KEY = "darkstudio.extension.remote-repositories.enabled";
+const EXTENSIONS_PANIC_KEY = "darkstudio.extensions.panic.v1";
+let remoteExtensionPromise = null;
+function isRemoteExtensionConfigured() {
+  try { return localStorage.getItem(REMOTE_EXTENSION_KEY) !== "false"; } catch { return true; }
+}
+function isRemoteExtensionEnabled() {
+  try { return isRemoteExtensionConfigured() && localStorage.getItem(EXTENSIONS_PANIC_KEY) !== "1"; }
+  catch { return isRemoteExtensionConfigured(); }
+}
+function syncRemoteExtensionVisibility() {
+  const configured = isRemoteExtensionConfigured();
+  const enabled = isRemoteExtensionEnabled();
+  const toggle = document.getElementById("remote-extension-toggle");
+  if (remoteLauncher) remoteLauncher.hidden = !enabled;
+  if (remoteView) remoteView.hidden = !enabled || activeView !== "remote";
+  if (toggle) {
+    toggle.toggleAttribute("selected", configured);
+    try { toggle.disabled = localStorage.getItem(EXTENSIONS_PANIC_KEY) === "1"; }
+    catch { toggle.disabled = false; }
+  }
+}
+function loadRemoteRepositoriesExtension() {
+  if (!isRemoteExtensionEnabled()) return Promise.resolve(false);
+  if (!remoteExtensionPromise) {
+    remoteExtensionPromise = import("./remote-repositories.js").catch(error => {
+      remoteExtensionPromise = null;
+      console.error("DarkStudio: não foi possível carregar a extensão Repositórios remotos.", error);
+      throw error;
+    });
+  }
+  return remoteExtensionPromise;
+}
+window.darkStudioSetRemoteRepositoriesEnabled = async enabled => {
+  const next = Boolean(enabled);
+  const previous = isRemoteExtensionConfigured();
+  if (next === previous) return true;
+  if (!next && typeof window.darkStudioPrepareRemoteRepositoriesDisable === "function") {
+    if (!await window.darkStudioPrepareRemoteRepositoriesDisable()) return false;
+  }
+  try { localStorage.setItem(REMOTE_EXTENSION_KEY, next ? "true" : "false"); }
+  catch (error) { console.error("DarkStudio: não foi possível salvar a preferência da extensão remota.", error); return false; }
+  if (!next && activeView === "remote") setActiveView("files");
+  syncRemoteExtensionVisibility();
+  if (next) {
+    try { await loadRemoteRepositoriesExtension(); }
+    catch {
+      try { localStorage.setItem(REMOTE_EXTENSION_KEY, previous ? "true" : "false"); } catch {}
+      syncRemoteExtensionVisibility();
+      return false;
+    }
+  }
+  window.dispatchEvent(new CustomEvent("darkstudio:remote-extension-changed", { detail: { enabled: next } }));
+  return true;
+};
+
 const ACTIVE_WORKBENCH_VIEW_KEY = "darkstudio-active-workbench-view";
 
 function persistActiveWorkbenchView(view) {
@@ -128,6 +185,7 @@ function clearUnsupportedState() {
 }
 
 function setActiveView(view) {
+  if (view === "remote" && !isRemoteExtensionEnabled()) { setActiveView("files"); return; }
   if (view === activeView) {
     // Extensões permanece como tela ativa mesmo quando o SVG é clicado novamente.
     // Manter activeView como "map" permite que o próximo atalho restaure o editor.
@@ -164,7 +222,7 @@ function setActiveView(view) {
   if (optionsPanel) optionsPanel.hidden = false;
   if (fileView) fileView.hidden = view !== "files";
   if (debuggerView) debuggerView.hidden = !showDebugger;
-  if (remoteView) remoteView.hidden = !showRemote;
+  if (remoteView) remoteView.hidden = !showRemote || !isRemoteExtensionEnabled();
 
   fileLauncher?.classList.toggle("is-active", view === "files");
   fileLauncher?.setAttribute("aria-pressed", String(view === "files"));
@@ -192,6 +250,8 @@ function setActiveView(view) {
   }
 
   activeView = view;
+  if (showRemote) void loadRemoteRepositoriesExtension().catch(() => { if (activeView === "remote") setActiveView("files"); });
+  syncRemoteExtensionVisibility();
   persistActiveWorkbenchView(showMap ? "extensions" : showDebugger ? "debugger" : showRemote ? "remote" : "files");
   if (!showMap && !showRemote && !window.darkStudioSettingsTransition &&
       !container?.classList.contains("settings-active") &&
@@ -236,6 +296,7 @@ mapLauncher?.addEventListener("click", () => {
   syncMobileOptionsSpace();
 });
 remoteLauncher?.addEventListener("click", () => {
+  if (!isRemoteExtensionEnabled()) return;
   const wasActive = activeView === "remote";
   setActiveView("remote");
   if (isCompactLayout.matches) {
@@ -243,6 +304,17 @@ remoteLauncher?.addEventListener("click", () => {
   }
   syncMobileOptionsSpace();
 });
+
+document.getElementById("remote-extension-toggle")?.addEventListener("change", async event => {
+  const toggle = event.currentTarget;
+  const success = await window.darkStudioSetRemoteRepositoriesEnabled?.(toggle.selected);
+  if (!success) toggle.toggleAttribute("selected", isRemoteExtensionConfigured());
+});
+window.addEventListener("darkstudio:extension-panic", () => {
+  syncRemoteExtensionVisibility();
+  if (!isRemoteExtensionEnabled() && activeView === "remote") setActiveView("files");
+});
+
 debuggerLauncher?.addEventListener("click", () => {
   const wasActive = activeView === "debugger";
   setActiveView("debugger");
@@ -348,7 +420,11 @@ try {
   if (["files", "debugger", "extensions", "settings", "remote"].includes(savedView)) startupView = savedView;
 } catch {}
 if (startupView === "settings") activeView = null;
-else setActiveView(startupView === "extensions" ? "map" : startupView);
+else {
+  if (startupView === "remote" && !isRemoteExtensionEnabled()) startupView = "files";
+  setActiveView(startupView === "extensions" ? "map" : startupView);
+}
+syncRemoteExtensionVisibility();
 if (isCompactLayout.matches) {
   container?.classList.add("mobile-layout");
   container?.classList.remove("mobile-options-open");

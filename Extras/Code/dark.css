@@ -5337,14 +5337,7 @@ html:not(.desktop-app) #system-now-playing-option {
     border-radius: 8px;
   }
 
-  #workspace-footer.has-now-playing .ds-now-playing-copy {
-    transition: filter 0.2s ease;
-  }
 
-  #workspace-footer.has-now-playing #code-language:hover ~ #ds-now-playing .ds-now-playing-copy,
-  #workspace-footer.has-now-playing #code-language:focus-within ~ #ds-now-playing .ds-now-playing-copy {
-    filter: blur(var(--bg-blur, 10px));
-  }
 
   #ds-now-playing .ds-now-playing-artwork {
     flex-basis: 52px;
@@ -5452,10 +5445,7 @@ html:not(.desktop-app) #system-now-playing-option {
     grid-row: 1;
   }
 
-  #workspace-footer.has-now-playing #code-language:hover ~ #ds-now-playing .ds-now-playing-copy,
-  #workspace-footer.has-now-playing #code-language:focus-within ~ #ds-now-playing .ds-now-playing-copy {
-    filter: blur(var(--bg-blur, 10px));
-  }
+
 }
 
 #explorer-context-menu,
@@ -5533,3 +5523,54 @@ html:not(.desktop-app) #system-now-playing-option {
 
 /* Os rótulos textuais da barra são exibidos apenas no layout mobile. */
 .workspace-launcher-label { display: none; }
+
+
+/* Gerenciamento de extensões: cards informativos e prévias opcionais. */
+#extensions-panel .extensions-toolbar { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 22px; }
+#extensions-panel .extensions-toolbar > button {
+  width:auto; min-width:104px; padding:8px 12px; border:1px solid var(--primary-color);
+  border-radius:8px; color:var(--text); background:#171717; cursor:pointer;
+}
+#extensions-panel h2 { margin:24px 0 12px; color:var(--secondary-color); }
+.ds-extension-featured { grid-template-columns:72px minmax(0,1fr) auto; }
+.ds-extension-preview {
+  display:block; width:min(100%,112px); max-height:76px; aspect-ratio:16/10; object-fit:contain;
+  border:1px solid rgba(var(--secondary-rgb,93,0,255),.24); border-radius:8px; background:rgba(0,0,0,.22);
+}
+.ds-extension-preview[hidden] { display:none; }
+.ds-extension-featured-preview { display:grid; width:64px; height:64px; place-items:center; aspect-ratio:1; }
+.ds-extension-featured-preview img { display:block; width:42px; height:42px; object-fit:contain; }
+.ds-extension-info { min-width:0; }
+.ds-extension-info h3 { margin:0 0 6px; font-size:16px; }
+.ds-extension-trust { display:flex; align-items:center; gap:6px; margin-top:8px !important; }
+.ds-extension-verified-icon { display:inline-block; width:17px; height:17px; flex:0 0 auto; color:var(--secondary-color,#a855f7); }
+.ds-extension-more { display:inline-block; margin-top:8px; font-size:12px; }
+.ds-extension-featured .ds-extension-controls { align-self:center; }
+#remote-repositories-launcher[hidden] { display:none !important; }
+
+/* O selo da assinatura usa a mesma silhueta Cookie7Sided dos atalhos. */
+.ds-svg-definitions { position:absolute; width:0; height:0; overflow:hidden; }
+#workspace-footer #signature { display:inline-flex; align-items:center; gap:.28em; }
+#signature-name { display:inline-block; }
+.signature-verified-cookie {
+  position:relative; isolation:isolate; display:inline-grid; width:1.2em; height:1.2em;
+  flex:0 0 auto; place-items:center; vertical-align:middle;
+}
+.signature-verified-cookie::before,
+.signature-verified-cookie::after { content:""; position:absolute; inset:0; pointer-events:none; }
+.signature-verified-cookie::before {
+  background:var(--secondary-color,#a855f7);
+  -webkit-mask:var(--ds-cookie7-fill) center / 100% 100% no-repeat;
+  mask:var(--ds-cookie7-fill) center / 100% 100% no-repeat;
+}
+.signature-verified-cookie::after {
+  inset:-1px; background:var(--primary-color,#fff);
+  -webkit-mask:var(--ds-cookie7-outline) center / 100% 100% no-repeat;
+  mask:var(--ds-cookie7-outline) center / 100% 100% no-repeat;
+}
+.signature-verified-cookie svg { position:relative; z-index:1; display:block; width:62%; height:62%; color:#fff; }
+@media (max-width:700px) {
+  .ds-extension-featured { grid-template-columns:56px minmax(0,1fr); }
+  .ds-extension-featured .ds-extension-controls { grid-column:1 / -1; }
+  .ds-extension-featured-preview { width:52px; height:52px; }
+}
