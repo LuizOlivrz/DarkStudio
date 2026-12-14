@@ -246,5 +246,7 @@
   "extensionOptionsHint": "Enable or disable this extension",
   "remoteRepositoriesName": "Remote repositories",
   "remoteRepositoriesDescription": "Connect GitHub, browse repositories and branches, open files in the Monaco Editor, and push commits.",
-  "remoteRepositoriesToggle": "Enable the Remote repositories extension"
+  "remoteRepositoriesToggle": "Enable the Remote repositories extension",
+  "extensionVerified": "Verified",
+  "extensionOptions": "Options"
 }

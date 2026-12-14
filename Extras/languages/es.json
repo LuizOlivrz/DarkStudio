@@ -235,5 +235,7 @@
   "extensionOptionsHint": "Activar o desactivar la extensión",
   "remoteRepositoriesName": "Repositorios remotos",
   "remoteRepositoriesDescription": "Conecta GitHub, explora repositorios y ramas, abre archivos en Monaco Editor y envía commits.",
-  "remoteRepositoriesToggle": "Activar la extensión de repositorios remotos"
+  "remoteRepositoriesToggle": "Activar la extensión de repositorios remotos",
+  "extensionVerified": "Verificada",
+  "extensionOptions": "Opciones"
 }

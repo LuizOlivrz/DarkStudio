@@ -244,5 +244,7 @@
   "extensionOptionsHint": "Включить или отключить расширение",
   "remoteRepositoriesName": "Удалённые репозитории",
   "remoteRepositoriesDescription": "Подключите GitHub, просматривайте репозитории и ветки, открывайте файлы в Monaco Editor и отправляйте коммиты.",
-  "remoteRepositoriesToggle": "Включить расширение удалённых репозиториев"
+  "remoteRepositoriesToggle": "Включить расширение удалённых репозиториев",
+  "extensionVerified": "Проверено",
+  "extensionOptions": "Параметры"
 }
