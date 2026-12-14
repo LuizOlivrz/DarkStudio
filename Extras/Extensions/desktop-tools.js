@@ -84,7 +84,7 @@ export async function registerDesktopTools({ list, catalogList, panicButton, cus
     const card = el("article", null, "ds-extension-card ds-bundled-extension");
     const info = el("div");
     const title = el("h2", definition.name);
-    const description = el("p", definition.description);
+    const description = el("p", t(definition.descriptionKey));
     const author = el("p", null, "ds-extension-author");
     author.append(createVerifiedBadge(t("extensionVerified")));
     const authorLink = el("a", OWNER);
