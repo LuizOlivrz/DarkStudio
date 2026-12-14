@@ -257,5 +257,15 @@
   "extensionsScreenshots": "Screenshots",
   "extensionsNoScreenshots": "No screenshots have been added yet.",
   "extensionCatalogEmpty": "No custom extensions installed.",
-  "remoteRepositoriesDetailedDescription": "Connect your GitHub account to browse repositories and branches, open files in Monaco Editor, review changes, and push commits. Your local workspace remains preserved when switching environments."
+  "remoteRepositoriesDetailedDescription": "Connect your GitHub account to browse repositories and branches, open files in Monaco Editor, review changes, and push commits. Your local workspace remains preserved when switching environments.",
+  "darkLensDescription": "Git operations, commit history, file diffs, synchronization, and local repository graph.",
+  "darkLensDetails": "Inspect repository status, stage files, review diffs, create commits, and synchronize branches with GitHub from the Desktop panel.",
+  "serialMonitorExtensionDescription": "Monitor serial ports, detect boards, and follow live communication. Includes data transmission and Arduino CLI integration for sketch uploads.",
+  "serialMonitorExtensionDetails": "Select a port and baud rate, send commands, read the serial stream, and upload the open sketch after confirmation.",
+  "circuitStudioDescription": "Build 2D prototypes for Arduino Uno, ESP32, and Nano; add, move, rotate, and connect components to inspect circuits and statically analyze sketches.",
+  "circuitStudioDetails": "Provides 2D drawing and wiring, not a full electrical simulation or firmware execution.",
+  "extensionDesktopOnly": "Available only in the Desktop app.",
+  "copyNowPlaying": "Copy details",
+  "nowPlayingCopied": "Copied",
+  "nowPlayingCopyFailed": "Copy failed"
 }
