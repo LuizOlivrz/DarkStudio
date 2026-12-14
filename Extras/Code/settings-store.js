@@ -26,6 +26,11 @@ let settings=structuredClone(DEFAULT_SETTINGS), keys=structuredClone(DEFAULT_KEY
 let draft=null, draftKeys=null, editing=false, dirty=false, initialized=false, writeQueue=Promise.resolve();
 let lastSettingsText="", lastKeysText="";
 
+function validTemplate(value,allowed) {
+  if(typeof value!=="string"||value.length>300)return false;
+  const tokens=[...value.matchAll(/\{([^{}]+)\}/g)].map(match=>match[1]);
+  return !tokens.some(token=>!allowed.includes(token))&&allowed.every(token=>tokens.filter(item=>item===token).length===1);
+}
 function normalizeSettings(value) {
   if (!value || typeof value!=="object" || Array.isArray(value)) throw new Error("settings.json inválido.");
   const source=value.preferences && typeof value.preferences==="object" && !Array.isArray(value.preferences) ? value.preferences : {};
@@ -38,16 +43,21 @@ function normalizeSettings(value) {
   }
   const language=value.codeLanguage && typeof value.codeLanguage==="object" ? value.codeLanguage : {};
   return {...value,$schemaVersion:1,preferences,codeLanguage:{
-    code:typeof language.code==="string"?language.code:DEFAULT_SETTINGS.codeLanguage.code,
-    text:typeof language.text==="string"?language.text:DEFAULT_SETTINGS.codeLanguage.text,
+    code:validTemplate(language.code,["problems","language","lines"])?language.code:DEFAULT_SETTINGS.codeLanguage.code,
+    text:validTemplate(language.text,["characters","filename","lines"])?language.text:DEFAULT_SETTINGS.codeLanguage.text,
   }};
 }
 function normalizeKeys(value) {
   if (!value || typeof value!=="object" || Array.isArray(value)) throw new Error("keys.json inválido.");
   const shortcuts=value.shortcuts && typeof value.shortcuts==="object" && !Array.isArray(value.shortcuts)?value.shortcuts:{};
   const valid={};
+  const used=new Set();
   for (const [action,shortcut] of Object.entries(shortcuts)) {
-    if (/^[a-z][a-zA-Z0-9._-]{0,79}$/.test(action) && typeof shortcut==="string" && shortcut.length<=80) valid[action]=shortcut;
+    if (!/^[a-z][a-zA-Z0-9._-]{0,79}$/.test(action) || typeof shortcut!=="string" || shortcut.length>80) continue;
+    const normalized=shortcut.trim().toLowerCase();
+    if(normalized&&used.has(normalized))continue;
+    if(normalized)used.add(normalized);
+    valid[action]=shortcut.trim();
   }
   return {...value,$schemaVersion:1,shortcuts:valid};
 }
@@ -202,13 +212,26 @@ window.darkStudioSettingsFiles = Object.freeze({
 });
 export async function replaceSettingsFromJson(text) {
   if(typeof text!=="string"||text.length>20_000_000)throw new Error("settings.json excede o limite permitido.");
-  const parsed=normalizeSettings(JSON.parse(text));
+  const raw=JSON.parse(text);
+  const language=raw?.codeLanguage||{};
+  if(language.code!==undefined&&!validTemplate(language.code,["problems","language","lines"]))throw new Error("O modelo de código precisa conter {problems}, {language} e {lines}, uma vez cada.");
+  if(language.text!==undefined&&!validTemplate(language.text,["characters","filename","lines"]))throw new Error("O modelo de texto precisa conter {characters}, {filename} e {lines}, uma vez cada.");
+  const parsed=normalizeSettings(raw);
   if(editing){draft=parsed;dirty=true;}else{settings=parsed;await writeFiles();}
   dispatchChange("json-editor");
 }
 export async function replaceKeysFromJson(text) {
   if(typeof text!=="string"||text.length>250_000)throw new Error("keys.json excede o limite permitido.");
-  const parsed=normalizeKeys(JSON.parse(text));
+  const raw=JSON.parse(text);
+  const shortcuts=raw?.shortcuts&&typeof raw.shortcuts==="object"?raw.shortcuts:{};
+  const seen=new Map();
+  for(const [action,shortcut] of Object.entries(shortcuts)){
+    if(typeof shortcut!=="string"||!shortcut.trim())continue;
+    const normalized=shortcut.trim().toLowerCase();
+    if(seen.has(normalized))throw new Error(`O atalho "${shortcut}" está repetido em "${seen.get(normalized)}" e "${action}".`);
+    seen.set(normalized,action);
+  }
+  const parsed=normalizeKeys(raw);
   if(editing){draftKeys=parsed;dirty=true;}else{keys=parsed;await writeFiles();}
   dispatchChange("keys-editor");
 }
