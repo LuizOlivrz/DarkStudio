@@ -2219,7 +2219,7 @@ body {
   }
 
   #config {
-    padding: 12px !important;
+    padding: 18px 14px 28px !important;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -5097,3 +5097,7 @@ html:not(.desktop-app) #system-now-playing-option {
     ) !important;
   }
 }
+
+
+/* Texto selecionável nas áreas informativas do layout mobile. */
+#messages, #messages *, #extensions-panel, #extensions-panel *, #config, #config *, #code-language, #code-language * { -webkit-user-select:text !important; user-select:text !important; }
