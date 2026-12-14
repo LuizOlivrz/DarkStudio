@@ -723,7 +723,7 @@ async function initializeExtensions() {
     });
   }
   void registerDesktopTools({
-    list: optionsList,
+    list: optionsIntegratedList,
     catalogList: integratedList,
     panicButton: null,
     customExtensions: (panic) => {
