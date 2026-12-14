@@ -866,7 +866,6 @@ async function hasBinaryContent(file) {
       // The error listener hides the image again if it cannot be decoded.
       nowPlayingArtwork.hidden = nowPlayingArtworkFailed;
     } else {
-      analyzedArtwork = "";
       resetNowPlayingColors();
       nowPlayingArtworkFailed = false;
       nowPlayingArtwork.removeAttribute("src");
