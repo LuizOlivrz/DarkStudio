@@ -11,10 +11,11 @@ if (!blockWeb) {
 
   const select = document.getElementById("theme-select");
   const savedTheme = localStorage.getItem("theme");
-  if (savedTheme && select?.querySelector(`option[value="${CSS.escape(savedTheme)}"]`)) select.value = savedTheme;
+  const validSavedTheme = savedTheme && select?.querySelector(`option[value="${CSS.escape(savedTheme)}"]`) ? savedTheme : "dark";
+  if (select) select.value = validSavedTheme;
   let fontSize = 14; // Fonte padrão do editor / Default font size
   let initialTheme = "dark"; // Tema inicial / Default theme
-  let theme = "dark"; // Tema selecionado no dropdown / Selected theme from dropdown
+  let theme = validSavedTheme; // Tema selecionado no dropdown / Selected theme from dropdown
   let autoTheme = true; // Detectar tema automaticamente / Auto-detect theme
   let themeLoadRequest = 0;
   const inlineChat = document.getElementById("inline-chat");

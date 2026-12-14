@@ -245,7 +245,7 @@ if (!blockWeb) {
       characters: characterCount,
       filename: fileName,
     };
-    const displayText = template.replace(/\\{(problems|language|lines|characters|filename)\\}/g, (_, key) => String(values[key]));
+    const displayText = template.replace(/\{(problems|language|lines|characters|filename)\}/g, (_, key) => String(values[key]));
 
     if (display && display.textContent !== displayText)
       display.textContent = displayText;
@@ -2235,6 +2235,7 @@ ${code}
     const background=document.getElementById("page-bg-img");
     if(background&&preferences.bgImageData&&background.src!==preferences.bgImageData)background.src=preferences.bgImageData;
     document.getElementById("page-bg")?.classList.toggle("enabled",Boolean(preferences.bgEnabled));
+    if (currentDetectedLanguage) updateLanguageDisplay(currentDetectedLanguage);
     if(detail.source==="external"||detail.source==="discarded"||detail.source==="json-editor"){
       if(preferences["darkstudio-language"]&&preferences["darkstudio-language"]!==getCurrentLanguage()){
         void loadLanguage(preferences["darkstudio-language"]).then(()=>window.applyDarkStudioTranslations?.());

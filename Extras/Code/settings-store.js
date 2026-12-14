@@ -159,7 +159,7 @@ export function getSettingsSnapshot(){return {settings:structuredClone(activeSet
 export function updateCodeLanguage(kind,template){
   const allowed={code:["problems","language","lines"],text:["characters","filename","lines"]};
   if(!Object.prototype.hasOwnProperty.call(allowed,kind)||typeof template!=="string"||template.length>300)throw new Error("Modelo Code Language inválido.");
-  const tokens=[...template.matchAll(/\\{([^{}]+)\\}/g)].map(match=>match[1]);
+  const tokens=[...template.matchAll(/\{([^{}]+)\}/g)].map(match=>match[1]);
   if(tokens.some(token=>!allowed[kind].includes(token))||allowed[kind].some(token=>tokens.filter(item=>item===token).length!==1)){
     throw new Error("Mantenha cada variável obrigatória exatamente uma vez e use as chaves em inglês.");
   }
