@@ -20,16 +20,16 @@ protocol.registerSchemesAsPrivileged([{
 
 // Public update manifest; the desktop client never accesses the private source repository.
 const UPDATE_MANIFEST_URLS = [
-  "https://raw.githubusercontent.com/LuizOlivrz/DarkStudio/main/assets/version.json",
-  "https://cdn.jsdelivr.net/gh/LuizOlivrz/DarkStudio@main/assets/version.json",
+  "https://raw.githubusercontent.com/LuizOlivrz/DarkStudio/main/Extras/assets/version.json",
+  "https://cdn.jsdelivr.net/gh/LuizOlivrz/DarkStudio@main/Extras/assets/version.json",
 ];
 const UPDATE_ROOT = () => path.join(app.getPath("userData"), "official-updates");
 const ACTIVE_VERSION_FILE = () => path.join(UPDATE_ROOT(), "active.json");
 const PROJECT_ROOT = path.resolve(__dirname, "..");
-const VERSION_MANIFEST_PATH = path.join(PROJECT_ROOT, "assets", "version.json");
+const VERSION_MANIFEST_PATH = path.join(PROJECT_ROOT, "Extras", "assets", "version.json");
 
 async function readVersionManifest(root = PROJECT_ROOT) {
-  const manifestPath = root === PROJECT_ROOT ? VERSION_MANIFEST_PATH : path.join(root, "assets", "version.json");
+  const manifestPath = root === PROJECT_ROOT ? VERSION_MANIFEST_PATH : path.join(root, "Extras", "assets", "version.json");
   const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
   if (
     manifest?.product !== "DarkStudio" ||
@@ -656,7 +656,7 @@ app.whenReady().then(async () => {
     process.env.DARKSTUDIO_VERSION = (await readVersionManifest()).version;
   } catch (error) {
     process.env.DARKSTUDIO_VERSION = "0.0.0";
-    console.error("DarkStudio: não foi possível carregar assets/version.json.", error);
+    console.error("DarkStudio: não foi possível carregar Extras/assets/version.json.", error);
   }
 
   await protocol.handle("app", async (request) => {

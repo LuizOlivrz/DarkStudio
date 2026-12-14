@@ -436,3 +436,4 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 | 2026/12/13 17:33 -03:00 | GPT [6 - GPT-6] | Corrigiu a coluna do painel de avisos para posicioná-lo abaixo do conteúdo principal no desktop; removeu regra condicional conflitante. | Branch `Padronizar-alertas`; commit 6c020e4 |
 | 2026/12/14 11:00 -03:00 | ChatGPT [GPT-6] | Tornou a detecção automática de CSS dependente de seletores e declarações válidas, evitando classificar textos comuns como CSS. | Branch `chatgpt-ajustes-funcionais` |
 | 2026/12/14 | ChatGPT [GPT-6] | Amplia o indicador Code Language com contagem de problemas, linguagem, caracteres, arquivo e linhas, usando rótulos traduzidos nos catálogos disponíveis. | Branch `chatgpt-ajustes-funcionais` |
+| 2026/12/14 | ChatGPT [GPT-6] | Moveu o manifesto de versão para `Extras/assets/version.json` e preparou os arquivos canônicos `settings.json` e `keys.json` em `Extras/settings/`. | Branch `chatgpt-ajustes-funcionais` |

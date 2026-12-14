@@ -1,0 +1,33 @@
+{
+  "$schemaVersion": 1,
+  "preferences": {
+    "darkstudio-language": "en-US",
+    "theme": "dark",
+    "autoTheme": true,
+    "wallpaperColorsEnabled": false,
+    "borderColor": "#5d00ff",
+    "accentColor": "#5d00ff",
+    "borderColorCustomized": false,
+    "accentColorCustomized": false,
+    "wallpaperPrimaryColor": "#5d00ff",
+    "wallpaperSecondaryColor": "#5d00ff",
+    "bgEnabled": false,
+    "bgImageData": "",
+    "bgBlur": 10,
+    "autoBackground": false,
+    "signature": "LUIZzz",
+    "signatureFontUrl": "",
+    "darkstudio-mini-players-enabled": true,
+    "system-now-playing-enabled": false,
+    "empty-file-auto-delete-enabled": false,
+    "empty-file-auto-delete-minutes": 15,
+    "show-ghost-files": false,
+    "devMode": false,
+    "nightcoder_system_prompt": "",
+    "nightcoder_terminal_auto_approve": false
+  },
+  "codeLanguage": {
+    "code": "Problemas encontrados: {problems} ● {language} ● Linhas: {lines}",
+    "text": "Caracteres: {characters} ● {filename} ● Linhas: {lines}"
+  }
+}
