@@ -739,8 +739,8 @@ async function hasBinaryContent(file) {
   };
   // Palette extraction runs locally from the album artwork; no service or library is required.
   const resetNowPlayingColors = () => {
-    nowPlayingTitle.style.removeProperty("color");
-    nowPlayingArtist.style.removeProperty("color");
+    nowPlaying.style.removeProperty("--ds-now-playing-title-color");
+    nowPlaying.style.removeProperty("--ds-now-playing-artist-color");
   };
   const colorLuminance = ([r, g, b]) => {
     const channel = (value) => {
@@ -807,8 +807,8 @@ async function hasBinaryContent(file) {
     try {
       const palette = extractArtworkPalette(image);
       if (!palette) { resetNowPlayingColors(); return; }
-      nowPlayingTitle.style.color = colorToCss(palette.title);
-      nowPlayingArtist.style.color = colorToCss(palette.artist);
+      nowPlaying.style.setProperty("--ds-now-playing-title-color", colorToCss(palette.title));
+      nowPlaying.style.setProperty("--ds-now-playing-artist-color", colorToCss(palette.artist));
     } catch (error) {
       // Cross-origin artwork can be displayed but may not allow canvas sampling.
       resetNowPlayingColors();
