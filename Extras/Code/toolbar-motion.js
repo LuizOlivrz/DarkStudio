@@ -7,6 +7,13 @@ if (rail) {
     element.matches("button, a, [role='button']");
 
   const controls = () => [...rail.children].filter(isToolbarControl);
+  const findToolbarControl = (node) => {
+    if (!(node instanceof Element)) return null;
+    const control = isToolbarControl(node)
+      ? node
+      : node.closest("button, a, [role='button']");
+    return control?.parentElement === rail ? control : null;
+  };
 
   function refreshOrder() {
     let order = 0;
@@ -39,11 +46,12 @@ if (rail) {
   refreshOrder();
 
   const observer = new MutationObserver((mutations) => {
-    const added = [];
+    const added = new Set();
     for (const mutation of mutations) {
       if (mutation.type === "childList") {
         for (const node of mutation.addedNodes) {
-          if (isToolbarControl(node) && node.parentElement === rail) added.push(node);
+          const control = findToolbarControl(node);
+          if (control) added.add(control);
         }
       } else if (
         mutation.type === "attributes" &&
@@ -51,16 +59,17 @@ if (rail) {
         mutation.target.parentElement === rail &&
         !mutation.target.hidden
       ) {
-        added.push(mutation.target);
+        added.add(mutation.target);
       }
     }
 
     refreshOrder();
-    added.forEach((control, index) => enterControl(control, index));
+    [...added].forEach((control, index) => enterControl(control, index));
   });
 
   observer.observe(rail, {
     childList: true,
+    subtree: true,
     attributes: true,
     attributeFilter: ["hidden"],
   });
