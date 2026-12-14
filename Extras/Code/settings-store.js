@@ -68,7 +68,7 @@ async function writeWebFiles(settingsText,keysText) {
 }
 async function writeFiles() {
   const settingsText=JSON.stringify(settings,null,2)+"\n", keysText=JSON.stringify(keys,null,2)+"\n";
-  writeQueue=writeQueue.then(async()=>{
+  writeQueue=writeQueue.catch(()=>{}).then(async()=>{
     if (window.darkStudioDesktop?.isDesktop) {
       const result=await window.darkStudioDesktop.writeSettingsFiles({settings,keys});
       if (!result?.ok) throw new Error(result?.message||"Falha ao salvar arquivos de configuração.");
