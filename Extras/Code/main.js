@@ -61,7 +61,6 @@ if (!blockWeb) {
   const signatureFontStatus = document.getElementById("signature-font-status");
   const resetSignatureButton = document.getElementById("reset-signature");
   const signatureElement = document.getElementById("signature");
-  const signatureName = document.getElementById("signature-name");
   const debuggerLauncher = document.getElementById("debugger-launcher");
   const WebsiteContainer = document.getElementById("Website-Container");
   const inlineChat = document.getElementById("inline-chat");
@@ -2388,8 +2387,7 @@ ${code}
     text = text.substring(0, 22);
 
     if (signatureInput) signatureInput.value = text;
-    if (signatureName) signatureName.textContent = text;
-    else if (signatureElement) signatureElement.textContent = text;
+    if (signatureElement) signatureElement.textContent = text;
 
     localStorage.setItem("signature", text);
   }
@@ -2405,8 +2403,9 @@ ${code}
     signatureInput.addEventListener("input", (event) => {
       const value = event.target.value.substring(0, 22);
 
-      if (signatureName) signatureName.textContent = value || DEFAULT_SIGNATURE;
-      else if (signatureElement) signatureElement.textContent = value || DEFAULT_SIGNATURE;
+      if (signatureElement) {
+        signatureElement.textContent = value || DEFAULT_SIGNATURE;
+      }
     });
 
     signatureInput.addEventListener("blur", () => {

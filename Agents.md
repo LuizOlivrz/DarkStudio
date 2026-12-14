@@ -17,7 +17,7 @@ O **DarkStudio** é um ambiente de desenvolvimento com experiências para navega
 - **Aplicação publicada:** https://darkstudio-code.netlify.app/
 - **Branch estável:** `main`
 - **Documentação geral:** [README.md](README.md)
-- **API de extensões:** [Extras/Extensions/Community/API.md](Extras/Extensions/Community/API.md)
+- **API de extensões:** [Extras/Extensions/API.md](Extras/Extensions/API.md)
 
 A missão é tornar o DarkStudio confiável, seguro, acessível, rápido, consistente e fácil de manter, sem descaracterizar o produto nem perder funcionalidades existentes.
 
@@ -133,7 +133,7 @@ Reconhecimento de sintaxe não significa capacidade de executar ou compilar uma 
 
 ### Extensões
 
-- Respeite o contrato de `Extras/Extensions/Community/API.md`, se aplicável.
+- Respeite o contrato de `Extras/Extensions/API.md`, se aplicável.
 - Verifique permissões e capacidades antes de ativar uma extensão.
 - Propostas comunitárias em `Extras/Extensions/Community` não devem executar nem instalar automaticamente antes da revisão e aprovação do mantenedor.
 - Preserve ativação, desativação, isolamento e compatibilidade.
@@ -172,7 +172,7 @@ Caminhos conhecidos; confirme sua existência antes de confiar nesta lista.
 | `Extras/Code/extensions.js` | Gerenciamento de extensões |
 | `Extras/Code/dark.css` | Estilos principais |
 | `Extras/Code/mobile.css` | Estilos responsivos |
-| `Extras/Extensions/Community/API.md` | Contrato da API de extensões |
+| `Extras/Extensions/API.md` | Contrato da API de extensões |
 | `Extras/languages/` | Traduções |
 | `Extras/Themes/` | Temas |
 
@@ -352,7 +352,6 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 
 | Data e hora | Modelo | Resumo | Referência |
 | --- | --- | --- | --- |
-| 2026/12/13 23:45 -03:00 | GPT [6 - GPT-6] | Separou Repositórios remotos como extensão controlável, aprimorou cartões e verificação de extensões e adicionou selo SVG Cookie7Sided à assinatura; removeu blur aplicado ao texto. | Branch `main` |
 | 2026/12/13 17:33 -03:00 | GPT [6 - GPT-6] | Corrigiu a coluna do painel de avisos para posicioná-lo abaixo do conteúdo principal no desktop; removeu regra condicional conflitante. | Branch `Padronizar-alertas`; commit 6c020e4 |
 | 2026/12/12 11:01 -03:00 | Big Pickle [opencode - big-pickle] | Corrigiu a exibição e o posicionamento do painel de avisos no desktop, mobile e layout compacto; estabilizou a confirmação de pull dos repositórios remotos. | Branch `Padronizar-alertas` |
 | 2026/12/12 10:52 -03:00 | GPT [6 - GPT-6] | Integra os repositórios remotos ao Explorer e ao Monaco Editor, com confirmação para alternar o workspace e commits pelo editor. | Branch `Repositórios-Remotos` |
@@ -360,3 +359,6 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 | 2026/12/12 10:12 -03:00 | Big Pickle [opencode - big-pickle] | Corrigiu sintaxe da API GitHub, callback OAuth por origem permitida, pull/trava de concorrência nos repositórios remotos e pequenos ajustes de UI. | Branch `main` |
 | 2026/12/12 09:18 -03:00 | GPT [6 - GPT-6] | Moveu os controles de repositórios remotos para Options, adicionou launcher com ícone temporário e corrigiu a inicialização do módulo remoto. | Branch `melhoria/centralizar-versao-assets`; PR #70 |
 | 2026/12/12 06:33 -03:00 | GPT [6 - GPT-6] | Corrigiu navegação mobile da Estação de Arquivos, rótulos da barra, abas e montagem do NightCoder. | Branch `melhoria/centralizar-versao-assets` |
+| 2026/12/11 23:40 -03:00 | GPT [6 - GPT-6] | Aprimorou o manual operacional de agentes, incluindo autonomia, plataformas, segurança, NightCoder, extensões, Git e validação. | Branch `melhoria/centralizar-versao-assets`; commit nesta branch |
+| 2026/12/11 23:00 -03:00 | ChatGPT [6 - GPT-6] | Iniciou a extensão universal de repositórios remotos com OAuth seguro, navegação de arquivos e commits GitHub via backend Netlify. | Branch `melhoria/centralizar-versao-assets`; PR #70 |
+| 2026/12/11 22:43 -03:00 | ChatGPT [6 - GPT-6] | Manteve Options aberto em Extensões, adicionou ativação/desativação e reinício individual/global com Material Web e preservou a rotação Cookie7Sided. | Branch `melhoria/centralizar-versao-assets`; PR #70 |

@@ -220,35 +220,22 @@
       </div>
 
       <section id="extensions-panel" aria-labelledby="extensions-heading" hidden>
-        <h1 id="extensions-heading" data-i18n="extensions">Extensões</h1>
-        <p data-i18n="extensionsIntro">Gerencie extensões, confira descrições, imagens de exemplo e o status de verificação antes de ativá-las.</p>
-        <div class="extensions-toolbar">
-          <button id="extensions-import-button" type="button" data-i18n="installExtension">Instalar extensão</button>
-          <button id="extensions-import-folder-button" type="button" data-i18n="installExtensionFolder">Instalar pasta da extensão</button>
-          <button id="extensions-panic-button" type="button" aria-pressed="false" data-i18n="extensionsDisableAll">Desativar todas as extensões</button>
-          <button id="extensions-restart-all-button" type="button" data-i18n="extensionsRestartAll">Reiniciar todas</button>
-        </div>
+        <h1 id="extensions-heading" data-i18n="extensions">Extensions</h1>
+        <p data-i18n="extensionsIntro">Install isolated extensions that can inspect and customize the DarkStudio
+          interface, without access to editor contents.</p>
+        <button id="extensions-import-button" type="button" data-i18n="installExtension">Install extension file</button>
+        <button id="extensions-import-folder-button" type="button" data-i18n="installExtensionFolder">Install extension
+          folder</button>
+        <button id="extensions-panic-button" type="button" aria-pressed="false" data-i18n="extensionsDisableAll">Desativar todas as extensões</button>
+        <button id="extensions-restart-all-button" type="button" data-i18n="extensionsRestartAll">Reiniciar todas</button>
         <input id="extensions-file-input" type="file" accept=".dsx.json,application/json,.json" hidden />
-        <input id="extensions-folder-input" type="file" webkitdirectory directory multiple hidden aria-label="Selecionar pasta da extensão" />
-        <section id="extensions-integrated" aria-labelledby="extensions-integrated-heading">
-          <h2 id="extensions-integrated-heading" data-i18n="integratedExtensions">Extensões integradas</h2>
-          <article class="ds-extension-card ds-extension-featured" data-extension-id="darkstudio.remote-repositories">
-            <div class="ds-extension-preview ds-extension-featured-preview"><img src="Extras/Assets/github-mark-white.svg" alt="GitHub" loading="lazy" /></div>
-            <div class="ds-extension-info">
-              <h3 data-i18n="remoteExtensionName">Repositórios remotos</h3>
-              <p data-i18n="remoteExtensionDescription">Conecte sua conta GitHub, navegue por repositórios e branches e abra arquivos diretamente no Monaco Editor.</p>
-              <p class="ds-extension-trust"><svg class="ds-extension-verified-icon" viewBox="0 -0.5 25 25" aria-hidden="true"><use href="#svgrepo-520627"></use></svg><span data-i18n="remoteExtensionVerified">Verificada pelo DarkStudio</span></p>
-              <a class="ds-extension-more" href="https://github.com/LuizOlivrz/DarkStudio#extens%C3%A3o-reposit%C3%B3rios-remotos" target="_blank" rel="noopener noreferrer" data-i18n="extensionLearnMore">Saiba mais</a>
-            </div>
-            <div class="ds-extension-controls"><md-switch id="remote-extension-toggle" selected aria-label="Ativar extensão Repositórios remotos" data-i18n-aria-label="remoteExtensionToggle"></md-switch></div>
-          </article>
-        </section>
-        <section id="extensions-installed" aria-labelledby="extensions-installed-heading">
-          <h2 id="extensions-installed-heading" data-i18n="installedExtensions">Extensões instaladas</h2>
-          <p id="extensions-empty" data-i18n="noExtensions">Nenhuma extensão instalada.</p>
-          <div id="extensions-list" aria-live="polite"></div>
-        </section>
-        <a href="Extras/Extensions/Community/API.md" target="_blank" rel="noopener noreferrer" data-i18n="extensionsDocs">Documentação das extensões</a>
+        <input id="extensions-folder-input" type="file" webkitdirectory directory multiple hidden
+          aria-label="Select extension folder" />
+        <p id="extensions-empty" data-i18n="noExtensions">No extensions installed.</p>
+        <div id="extensions-list" aria-live="polite"></div>
+        <a href="Extras/Extensions/API.md" target="_blank" rel="noopener" data-i18n="extensionsDocs">Extension API and
+          commands</a>
+
       </section>
     </div>
 
@@ -298,13 +285,11 @@
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3" focusable="false" aria-hidden="true"><path d="M12,19q1.65,0 2.83-1.18T16,15V11q0-1.65-1.17-2.83T12,7T9.18,8.17T8,11v4q0,1.65 1.18,2.82T12,19Zm-2-3h4V14H10v2Zm0-4h4V10H10v2Zm2,1Zm0,8q-1.63,0-3.01-0.8T6.8,18H4V16H6.1q-0.08-0.5-0.09-1T6,14H4V12H6q0-0.5 0.01-1T6.1,10H4V8H6.8Q7.15,7.43 7.59,6.93T8.6,6.05L7,4.4L8.4,3l2.15,2.15q0.7-0.22 1.43-0.22T13.4,5.15L15.6,3L17,4.4L15.35,6.05q0.57,0.38 1.04,0.86T17.2,8H20v2H17.9q0.07,0.5 0.09,1T18,12h2v2H18q0,0.5-0.01,1T17.9,16H20v2H17.2q-0.8,1.4-2.19,2.2T12,21Z"/></svg>
         <span class="workspace-launcher-label" data-i18n="debuggerHeading">Depuração</span>
       </button>
+      <!-- Ícone temporário: substituir pelo SVG oficial quando o usuário o fornecer. -->
       <button id="remote-repositories-launcher" class="workspace-launcher" type="button" draggable="true"
-        hidden aria-label="Repositórios remotos" data-i18n-aria-label="remoteExtensionName" aria-pressed="false"
-        title="Repositórios remotos" data-i18n-title="remoteExtensionName">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" focusable="false" aria-hidden="true">
-          <path d="M8 7h8M8 17h8M6 7a2 2 0 1 0 0 .01M18 17a2 2 0 1 0 0 .01M18 7a2 2 0 1 0 0 .01M6 17a2 2 0 1 0 0 .01M8 7l8 10M16 7 8 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="workspace-launcher-label" data-i18n="remoteExtensionName">Repositórios remotos</span>
+        aria-label="Repositórios remotos" aria-pressed="false" title="Repositórios remotos">
+        <span class="workspace-launcher-icon" aria-hidden="true">🔗</span>
+        <span class="workspace-launcher-label">Repositórios</span>
       </button>
       <button id="nightcoder-launcher" class="workspace-launcher" type="button" aria-label="NightCoder"
         aria-pressed="false" title="NightCoder">
@@ -392,25 +377,13 @@
     </div>
 
     <!-- Stable, non-resizable footer controls -->
-    <svg class="ds-svg-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-      <symbol id="svgrepo-520627" viewBox="0 -0.5 25 25" fill="none">
-        <path fill-rule="evenodd" clip-rule="evenodd" d="M5.5 12.0002C5.50024 8.66068 7.85944 5.78639 11.1348 5.1351C14.4102 4.48382 17.6895 6.23693 18.9673 9.32231C20.2451 12.4077 19.1655 15.966 16.3887 17.8212C13.6119 19.6764 9.91127 19.3117 7.55 16.9502C6.23728 15.6373 5.49987 13.8568 5.5 12.0002Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M9 12.0002L11.333 14.3332L16 9.66724" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </symbol>
-    </svg>
-
     <div id="workspace-footer">
       <!-- ====== CODE LANGUAGE DISPLAY / EXIBIÇÃO DA LINGUAGEM ====== -->
       <div id="code-language">
         <h4 data-i18n="startWriting">Comece a escrever ou desenvolver suas ideias depois confira as informações aqui...
         </h4>
       </div>
-      <h1 id="signature" data-action="focus-signature">
-        <span id="signature-name">LUIZzz</span>
-        <span class="signature-verified-cookie" role="img" aria-label="Perfil verificado" data-i18n-aria-label="signatureVerified" title="Perfil verificado" data-i18n-title="signatureVerified">
-          <svg viewBox="0 -0.5 25 25" aria-hidden="true"><use href="#svgrepo-520627"></use></svg>
-        </span>
-      </h1>
+      <h1 id="signature" data-action="focus-signature">LUIZzz</h1>
 
       <!-- ====== CONFIGURATION ICON / ÍCONE DE CONFIGURAÇÃO ====== -->
       <div id="config-toggle" role="button" tabindex="0" aria-label="Open settings" data-i18n-aria-label="settings"
@@ -450,6 +423,7 @@
     <script src="Extras/Code/mindmap.js" type="module"></script>
     <script src="Extras/Code/html-events.js" type="module"></script>
     <script src="Extras/Code/options-panels.js" type="module"></script>
+    <script src="Extras/Code/remote-repositories.js" type="module"></script>
   </div>
 </body>
 
