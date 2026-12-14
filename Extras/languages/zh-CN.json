@@ -246,5 +246,15 @@
   "extensionsScreenshots": "截图",
   "extensionsNoScreenshots": "尚未添加截图。",
   "extensionCatalogEmpty": "尚未安装自定义扩展。",
-  "remoteRepositoriesDetailedDescription": "连接 GitHub 帐户以浏览仓库和分支、在 Monaco Editor 中打开文件、查看更改并推送提交。切换环境时，本地工作区会得到保留。"
+  "remoteRepositoriesDetailedDescription": "连接 GitHub 帐户以浏览仓库和分支、在 Monaco Editor 中打开文件、查看更改并推送提交。切换环境时，本地工作区会得到保留。",
+  "darkLensDescription": "Git 操作、提交历史、文件差异、同步和本地仓库图。",
+  "darkLensDetails": "在 Desktop 面板中查看仓库状态、暂存文件、检查差异、创建提交并与 GitHub 同步分支。",
+  "serialMonitorExtensionDescription": "监控串口、检测开发板并查看实时通信。支持发送数据以及通过 Arduino CLI 上传草图。",
+  "serialMonitorExtensionDetails": "选择端口和波特率、发送命令、读取串口数据，并在确认后上传当前打开的草图。",
+  "circuitStudioDescription": "为 Arduino Uno、ESP32 和 Nano 创建 2D 原型，添加、拖动、旋转组件并连接引脚，以检查电路和静态分析草图。",
+  "circuitStudioDetails": "提供 2D 绘制和连线功能，不等同于完整电气仿真，也不会执行固件。",
+  "extensionDesktopOnly": "仅在 Desktop 桌面应用中可用。",
+  "copyNowPlaying": "复制数据",
+  "nowPlayingCopied": "已复制",
+  "nowPlayingCopyFailed": "复制失败"
 }
