@@ -1,6 +1,16 @@
 const API = "/.netlify/functions/github-api";
 const AUTH = "/.netlify/functions/github-auth";
 const root = document.getElementById("remote-repositories");
+const REMOTE_EXTENSION_KEY = "darkstudio.extension.remote-repositories.enabled";
+const EXTENSIONS_PANIC_KEY = "darkstudio.extensions.panic.v1";
+function isExtensionEnabled() {
+  try {
+    return localStorage.getItem(REMOTE_EXTENSION_KEY) !== "false" &&
+      localStorage.getItem(EXTENSIONS_PANIC_KEY) !== "1";
+  } catch {
+    return true;
+  }
+}
 
 if (root) {
   const state = {
@@ -40,6 +50,7 @@ if (root) {
   }
 
   async function api(url, options) {
+    if (!isExtensionEnabled()) throw new Error("A extensão Repositórios remotos está desativada.");
     const response = await fetch(url, {
       credentials: "same-origin",
       cache: "no-store",
@@ -86,7 +97,7 @@ if (root) {
   // Chamado pelo Workspace quando um nó remoto ainda precisa do conteúdo do
   // GitHub. Depois disso o arquivo é aberto normalmente, como qualquer outro.
   window.darkStudioLoadRemoteNode = async (node) => {
-    if (!node?.isRemote) return false;
+    if (!isExtensionEnabled() || !node?.isRemote) return false;
     const repo = node.remoteRepo || state.repo;
     const branch = node.remoteBranch || state.branch;
     if (!repo || !branch) return false;
@@ -108,6 +119,7 @@ if (root) {
 
   // Sincroniza a trilha de alterações ao abrir/trocar de aba remota.
   window.darkStudioOnRemoteNodeOpened = (node) => {
+    if (!isExtensionEnabled()) return;
     syncRemoteNodeState(node);
     updateDiff();
     syncControls();
@@ -502,7 +514,7 @@ if (root) {
   }
 
   function updateDirty() {
-    if (state.loadingEditor) return;
+    if (!isExtensionEnabled() || state.loadingEditor) return;
     const node = currentRemoteNode();
     if (!state.active || !node) {
       if (state.dirty) {
@@ -618,6 +630,7 @@ if (root) {
   });
 
   document.addEventListener("keydown", (event) => {
+    if (!isExtensionEnabled()) return;
     const node = currentRemoteNode();
     if (!state.active || !node || !(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "s") return;
     event.preventDefault();
