@@ -2421,7 +2421,7 @@ ${code}
     const key = tokens.find((part) => !["ctrl", "control", "alt", "shift", "meta", "cmd"].includes(part));
     if (!key) return false;
     const expected = { ctrl: tokens.includes("ctrl") || tokens.includes("control"), alt: tokens.includes("alt"), shift: tokens.includes("shift"), meta: tokens.includes("meta") || tokens.includes("cmd") };
-    const actualKey = event.key === " " ? "space" : event.key.toLowerCase();
+    const actualKey = key === "`" && event.code === "Backquote" ? "`" : event.key === " " ? "space" : event.key.toLowerCase();
     const normalizedKey = key === "comma" ? "," : key === "plus" ? "+" : key;
     const shiftMatches = allowShiftVariant && !expected.shift ? true : event.shiftKey === expected.shift;
     return actualKey === normalizedKey && event.ctrlKey === expected.ctrl && event.altKey === expected.alt && shiftMatches && event.metaKey === expected.meta;
