@@ -2118,18 +2118,18 @@ ${code}
   async function config() {
     const opening = !WebsiteContainer.classList.contains("settings-active");
     if (opening) beginSettingsSession();
-    else if (hasPendingSettingsChanges()) {
+    else if (hasSettingsPendingChanges()) {
       const choice = await window.darkStudioNotify?.choose?.("Existem alterações pendentes nas configurações. O que deseja fazer?", [
         { label: "Salvar", value: "save", className: "is-primary" },
         { label: "Descartar", value: "discard", className: "is-secondary" },
         { label: "Continuar editando", value: "cancel", className: "is-secondary" },
       ], "save");
       if (choice === "save") {
-        try { await saveSettingsSession(); }
+        try { await applyPendingJsonEditors(); await saveSettingsSession(); }
         catch (error) { window.darkStudioNotify?.alert?.(`Falha ao salvar settings.json: ${error.message}`); return; }
-      } else if (choice === "discard") discardSettingsSession();
+      } else if (choice === "discard") { jsonEditorsDirty = false; discardSettingsSession(); }
       else return;
-    } else if (!opening) discardSettingsSession();
+    } else if (!opening) { jsonEditorsDirty = false; discardSettingsSession(); }
     if (opening) {
       void import("./donations.js").catch((error) => {
         console.error("DarkStudio: não foi possível carregar as doações.", error);
@@ -2231,15 +2231,21 @@ ${code}
     assign("#code-language-text-template",detail.settings.codeLanguage?.text);
     const settingsJsonEditor=document.getElementById("settings-json-editor");
     const keysJsonEditor=document.getElementById("keys-json-editor");
-    if(settingsJsonEditor)settingsJsonEditor.value=JSON.stringify(detail.settings,null,2);
-    if(keysJsonEditor)keysJsonEditor.value=JSON.stringify(detail.keys||{},null,2);
-    document.getElementById("settings-json-apply")?.addEventListener("click",async()=>{
+    if(!jsonEditorsDirty){
+      if(settingsJsonEditor)settingsJsonEditor.value=JSON.stringify(detail.settings,null,2);
+      if(keysJsonEditor)keysJsonEditor.value=JSON.stringify(detail.keys||{},null,2);
+    }
+    document.getElementById("settings-json-editor")?.addEventListener("input",()=>{jsonEditorsDirty=true;window.darkStudioDesktop?.setSettingsDirty?.(true);});
+  document.getElementById("keys-json-editor")?.addEventListener("input",()=>{jsonEditorsDirty=true;window.darkStudioDesktop?.setSettingsDirty?.(true);});
+  document.getElementById("settings-json-apply")?.addEventListener("click",async()=>{
+    jsonEditorsDirty=false;
     try{await replaceSettingsFromJson(document.getElementById("settings-json-editor")?.value||"");}
-    catch(error){window.darkStudioNotify?.alert?.(`settings.json inválido: ${error.message}`);}
+    catch(error){jsonEditorsDirty=true;window.darkStudioDesktop?.setSettingsDirty?.(true);window.darkStudioNotify?.alert?.(`settings.json inválido: ${error.message}`);}
   });
   document.getElementById("keys-json-apply")?.addEventListener("click",async()=>{
+    jsonEditorsDirty=false;
     try{await replaceKeysFromJson(document.getElementById("keys-json-editor")?.value||"");}
-    catch(error){window.darkStudioNotify?.alert?.(`keys.json inválido: ${error.message}`);}
+    catch(error){jsonEditorsDirty=true;window.darkStudioDesktop?.setSettingsDirty?.(true);window.darkStudioNotify?.alert?.(`keys.json inválido: ${error.message}`);}
   });
   for (const field of document.querySelectorAll("[data-shortcut]")) {
       const action=field.dataset.shortcut;
@@ -2276,7 +2282,7 @@ ${code}
 
   window.darkStudioDesktop?.onSettingsCloseRequested?.(async () => {
     let choice = "discard";
-    if (hasPendingSettingsChanges()) {
+    if (hasSettingsPendingChanges()) {
       choice = await window.darkStudioNotify?.choose?.("O DarkStudio não pode ser fechado enquanto houver alterações pendentes nas configurações.", [
         { label: "Salvar e fechar", value: "save", className: "is-primary" },
         { label: "Descartar e fechar", value: "discard", className: "is-secondary" },
@@ -2284,9 +2290,9 @@ ${code}
       ], "save");
     }
     if (choice === "save") {
-      try { await saveSettingsSession(); }
+      try { await applyPendingJsonEditors(); await saveSettingsSession(); }
       catch (error) { window.darkStudioNotify?.alert?.(`Falha ao salvar settings.json: ${error.message}`); return; }
-    } else if (choice === "discard") discardSettingsSession();
+    } else if (choice === "discard") { jsonEditorsDirty = false; discardSettingsSession(); }
     else return;
     await window.darkStudioDesktop.resolveSettingsClose?.();
   });
@@ -2334,7 +2340,7 @@ ${code}
     }
   });
 
-  function matchesShortcut(event, shortcut) {
+  function matchesShortcut(event, shortcut, allowShiftVariant = false) {
     if (!shortcut) return false;
     const tokens = shortcut.split("+").map((part) => part.trim().toLowerCase());
     const key = tokens.find((part) => !["ctrl", "control", "alt", "shift", "meta", "cmd"].includes(part));
@@ -2342,7 +2348,8 @@ ${code}
     const expected = { ctrl: tokens.includes("ctrl") || tokens.includes("control"), alt: tokens.includes("alt"), shift: tokens.includes("shift"), meta: tokens.includes("meta") || tokens.includes("cmd") };
     const actualKey = event.key === " " ? "space" : event.key.toLowerCase();
     const normalizedKey = key === "comma" ? "," : key === "plus" ? "+" : key;
-    return actualKey === normalizedKey && event.ctrlKey === expected.ctrl && event.altKey === expected.alt && event.shiftKey === expected.shift && event.metaKey === expected.meta;
+    const shiftMatches = allowShiftVariant && !expected.shift ? true : event.shiftKey === expected.shift;
+    return actualKey === normalizedKey && event.ctrlKey === expected.ctrl && event.altKey === expected.alt && shiftMatches && event.metaKey === expected.meta;
   }
 
   // Ctrl+K U fecha somente as abas cujo conteúdo já está salvo.
