@@ -260,7 +260,7 @@ Quando uma solicitação for dividida entre os dois agentes, mantenha uma branch
 - **OpenCode:** `opencode-ajustes-visuais`.
 
 Regras para esse fluxo:
-1. As duas branches devem partir do mesmo commit de `Fix-Design), depois do registro do escopo compartilhado.
+1. As duas branches devem partir do mesmo commit de `Fix-Design`, depois do registro do escopo compartilhado.
 2. ChatGPT implementa lógica, arquitetura, persistência, integrações, tratamento de erros e funcionalidades que possam ser verificadas por código/testes, sem assumir validação visual.
 3. OpenCode implementa os ajustes de apresentação e interação visual e é responsável por validar visualmente posições, dimensões, alinhamentos, cores, animações, responsividade e sobreposições.
 4. Respeite os limites de responsabilidade definidos em cada pedido. Se uma mudança exigir trabalho dos dois agentes, documente o contrato entre a lógica e a interface antes de integrar.
