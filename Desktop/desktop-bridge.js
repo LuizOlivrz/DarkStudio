@@ -831,7 +831,11 @@ async function hasBinaryContent(file) {
       resetNowPlayingColors();
     }
   };
-  nowPlayingArtwork.addEventListener("load", () => updateNowPlayingPalette(nowPlayingArtwork));
+  let requestedNowPlayingArtwork = "";
+  nowPlayingArtwork.addEventListener("load", () => {
+    if (nowPlayingArtwork.getAttribute("src") !== requestedNowPlayingArtwork) return;
+    updateNowPlayingPalette(nowPlayingArtwork);
+  });
 
   const renderNowPlaying = (snapshot) => {
     latestNowPlayingSnapshot = snapshot && typeof snapshot === "object" ? snapshot : null;
@@ -859,6 +863,7 @@ async function hasBinaryContent(file) {
     const artwork = typeof snapshot.artwork === "string" ? snapshot.artwork : "";
     if (artwork) {
       if (artwork !== nowPlayingArtwork.getAttribute("src")) {
+        requestedNowPlayingArtwork = artwork;
         resetNowPlayingColors();
         nowPlayingArtworkFailed = false;
         nowPlayingArtwork.src = artwork;
