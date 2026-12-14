@@ -700,6 +700,20 @@ window.darkStudioCloseEditorTabs = (all = false) => {
   if (activeEditorTabId) closeEditorTab(activeEditorTabId);
 };
 
+window.darkStudioCloseSavedEditorTabs = () => {
+  // O Workspace salva automaticamente o conteúdo local; arquivos remotos só
+  // são considerados salvos quando seu conteúdo coincide com a versão remota.
+  if (currentEditingNode) syncCurrentEditorToMap();
+  const savedIds = openEditorTabIds.filter((id) => {
+    if (!String(id).startsWith("remote::")) return true;
+    const node = getNode(id);
+    if (!node || !node.remoteLoaded) return true;
+    return (node.content || "") === (node.remoteOriginal || "");
+  });
+  for (const id of savedIds) closeEditorTab(id);
+  return savedIds.length;
+};
+
 window.darkStudioCycleEditorTab = (direction = 1) => {
   if (!openEditorTabIds.length) return false;
   const currentIndex = openEditorTabIds.indexOf(activeEditorTabId);

@@ -2207,12 +2207,37 @@ ${code}
     }
   });
 
+  // Ctrl+K U fecha somente as abas cujo conteúdo já está salvo.
+  let editorShortcutChordArmed = false;
+  let editorShortcutChordTimer = null;
+
   // Shortcuts used by the user's VS Code profile plus file-tab controls.
   document.addEventListener(
     "keydown",
     (e) => {
       if (e.repeat) return;
       const key = e.key.toLowerCase();
+
+      if (editorShortcutChordArmed) {
+        editorShortcutChordArmed = false;
+        clearTimeout(editorShortcutChordTimer);
+        if (!e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey && key === "u") {
+          e.preventDefault();
+          e.stopPropagation();
+          window.darkStudioCloseSavedEditorTabs?.();
+        }
+        return;
+      }
+
+      if (e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && key === "k") {
+        editorShortcutChordArmed = true;
+        e.preventDefault();
+        e.stopPropagation();
+        editorShortcutChordTimer = window.setTimeout(() => {
+          editorShortcutChordArmed = false;
+        }, 1400);
+        return;
+      }
       if (
         e.ctrlKey &&
         !e.altKey &&
