@@ -246,5 +246,15 @@
   "extensionsScreenshots": "Capturas de pantalla",
   "extensionsNoScreenshots": "Todavía no se han añadido capturas.",
   "extensionCatalogEmpty": "No hay extensiones personalizadas instaladas.",
-  "remoteRepositoriesDetailedDescription": "Conecta tu cuenta de GitHub para explorar repositorios y ramas, abrir archivos en Monaco Editor, revisar cambios y enviar commits. El espacio de trabajo local se conserva al cambiar de entorno."
+  "remoteRepositoriesDetailedDescription": "Conecta tu cuenta de GitHub para explorar repositorios y ramas, abrir archivos en Monaco Editor, revisar cambios y enviar commits. El espacio de trabajo local se conserva al cambiar de entorno.",
+  "darkLensDescription": "Operaciones Git, historial de commits, diferencias de archivos, sincronización y grafo del repositorio local.",
+  "darkLensDetails": "Consulta el estado del repositorio, prepara archivos, revisa diferencias, crea commits y sincroniza ramas con GitHub desde el panel Desktop.",
+  "serialMonitorExtensionDescription": "Supervisa puertos serie, detecta placas y sigue la comunicación en directo. Incluye envío de datos e integración con Arduino CLI para cargar sketches.",
+  "serialMonitorExtensionDetails": "Selecciona el puerto y la velocidad, envía comandos, lee el flujo serie y carga el sketch abierto tras confirmar.",
+  "circuitStudioDescription": "Crea prototipos 2D para Arduino Uno, ESP32 y Nano; añade, mueve, gira y conecta componentes para inspeccionar circuitos y analizar sketches estáticamente.",
+  "circuitStudioDetails": "Ofrece dibujo y conexiones 2D; no sustituye una simulación eléctrica completa ni ejecuta firmware.",
+  "extensionDesktopOnly": "Disponible solo en la aplicación Desktop.",
+  "copyNowPlaying": "Copiar datos",
+  "nowPlayingCopied": "Copiado",
+  "nowPlayingCopyFailed": "Error al copiar"
 }
