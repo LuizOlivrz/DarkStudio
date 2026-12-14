@@ -2127,9 +2127,9 @@ ${code}
       if (choice === "save") {
         try { await applyPendingJsonEditors(); await saveSettingsSession(); }
         catch (error) { window.darkStudioNotify?.alert?.(`Falha ao salvar settings.json: ${error.message}`); return; }
-      } else if (choice === "discard") { jsonEditorsDirty = false; discardSettingsSession(); }
+      } else if (choice === "discard") { settingsJsonDirty = false; keysJsonDirty = false; discardSettingsSession(); }
       else return;
-    } else if (!opening) { jsonEditorsDirty = false; discardSettingsSession(); }
+    } else if (!opening) { settingsJsonDirty = false; keysJsonDirty = false; discardSettingsSession(); }
     if (opening) {
       void import("./donations.js").catch((error) => {
         console.error("DarkStudio: não foi possível carregar as doações.", error);
@@ -2231,21 +2231,19 @@ ${code}
     assign("#code-language-text-template",detail.settings.codeLanguage?.text);
     const settingsJsonEditor=document.getElementById("settings-json-editor");
     const keysJsonEditor=document.getElementById("keys-json-editor");
-    if(!jsonEditorsDirty){
-      if(settingsJsonEditor)settingsJsonEditor.value=JSON.stringify(detail.settings,null,2);
-      if(keysJsonEditor)keysJsonEditor.value=JSON.stringify(detail.keys||{},null,2);
-    }
-    document.getElementById("settings-json-editor")?.addEventListener("input",()=>{jsonEditorsDirty=true;window.darkStudioDesktop?.setSettingsDirty?.(true);});
-  document.getElementById("keys-json-editor")?.addEventListener("input",()=>{jsonEditorsDirty=true;window.darkStudioDesktop?.setSettingsDirty?.(true);});
+    if(!settingsJsonDirty&&settingsJsonEditor)settingsJsonEditor.value=JSON.stringify(detail.settings,null,2);
+    if(!keysJsonDirty&&keysJsonEditor)keysJsonEditor.value=JSON.stringify(detail.keys||{},null,2);
+    document.getElementById("settings-json-editor")?.addEventListener("input",()=>{settingsJsonDirty=true;window.darkStudioDesktop?.setSettingsDirty?.(true);});
+  document.getElementById("keys-json-editor")?.addEventListener("input",()=>{keysJsonDirty=true;window.darkStudioDesktop?.setSettingsDirty?.(true);});
   document.getElementById("settings-json-apply")?.addEventListener("click",async()=>{
-    jsonEditorsDirty=false;
+    settingsJsonDirty=false;
     try{await replaceSettingsFromJson(document.getElementById("settings-json-editor")?.value||"");}
-    catch(error){jsonEditorsDirty=true;window.darkStudioDesktop?.setSettingsDirty?.(true);window.darkStudioNotify?.alert?.(`settings.json inválido: ${error.message}`);}
+    catch(error){settingsJsonDirty=true;window.darkStudioDesktop?.setSettingsDirty?.(true);window.darkStudioNotify?.alert?.(`settings.json inválido: ${error.message}`);}
   });
   document.getElementById("keys-json-apply")?.addEventListener("click",async()=>{
-    jsonEditorsDirty=false;
+    keysJsonDirty=false;
     try{await replaceKeysFromJson(document.getElementById("keys-json-editor")?.value||"");}
-    catch(error){jsonEditorsDirty=true;window.darkStudioDesktop?.setSettingsDirty?.(true);window.darkStudioNotify?.alert?.(`keys.json inválido: ${error.message}`);}
+    catch(error){keysJsonDirty=true;window.darkStudioDesktop?.setSettingsDirty?.(true);window.darkStudioNotify?.alert?.(`keys.json inválido: ${error.message}`);}
   });
   for (const field of document.querySelectorAll("[data-shortcut]")) {
       const action=field.dataset.shortcut;
