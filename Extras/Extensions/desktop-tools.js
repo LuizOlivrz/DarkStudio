@@ -74,14 +74,22 @@ export async function registerDesktopTools({ list, catalogList, panicButton, cus
 
   const renderCard = (id, card) => {
     const enabled = Boolean(state[id]);
-    const toggle = card.querySelector("button");
-    toggle.textContent = !isDesktop ? t("extensionDesktopOnly") : enabled ? t("extensionDisable") : t("extensionEnable");
-    toggle.disabled = panic || !isDesktop;
+    const toggle = card.querySelector("md-switch");
+    const status = card.querySelector(".ds-extension-status");
+    if (toggle) {
+      toggle.selected = enabled;
+      toggle.disabled = panic || !isDesktop;
+      toggle.setAttribute("aria-label", t(enabled ? "extensionDisable" : "extensionEnable") + " extensão " + (definitions.find((item) => item.id === id)?.name || id));
+    }
+    if (status) {
+      status.textContent = !isDesktop ? t("extensionDesktopOnly") : panic ? t("extensionStatusPaused") : enabled ? t("extensionStatusEnabled") : t("extensionStatusDisabled");
+      status.dataset.state = !isDesktop ? "unavailable" : panic ? "paused" : enabled ? "enabled" : "disabled";
+    }
     card.classList.toggle("is-disabled-by-panic", panic);
   };
 
   for (const definition of definitions) {
-    const card = el("article", null, "ds-extension-card ds-bundled-extension");
+    const card = el("article", null, "ds-extension-card ds-extension-control-card ds-bundled-extension");
     const info = el("div");
     const title = el("h2", definition.name);
     const description = el("p", t(definition.descriptionKey));
@@ -91,16 +99,24 @@ export async function registerDesktopTools({ list, catalogList, panicButton, cus
     authorLink.href = `mailto:${OWNER_EMAIL}`;
     author.append(authorLink, document.createTextNode(` · ${OWNER_EMAIL}`));
     info.append(title, description, author);
-    const toggle = button(t("extensionEnable"), async () => {
-      if (!isDesktop) return;
-      state[definition.id] = !state[definition.id];
+    const status = el("p", "", "ds-extension-status");
+    const controls = el("div", null, "ds-extension-controls");
+    const toggle = document.createElement("md-switch");
+    toggle.addEventListener("change", async () => {
+      if (!isDesktop || panic) {
+        renderCard(definition.id, card);
+        return;
+      }
+      state[definition.id] = Boolean(toggle.selected);
       saveState(state);
       renderCard(definition.id, card);
       syncToolTabs();
-      if (panic) return;
-      if (state[definition.id]) await tool.start(); else tool.stop();
+      if (state[definition.id]) await tool.start();
+      else tool.stop();
     });
-    card.append(info, toggle);
+    controls.appendChild(toggle);
+    info.appendChild(status);
+    card.append(info, controls);
     list.appendChild(card);
     if (catalogList) {
       const showcase = el("article", null, "ds-extension-card ds-extension-catalog-card");

@@ -131,6 +131,28 @@ Reconhecimento de sintaxe não significa capacidade de executar ou compilar uma 
 - Preserve fallback e limites definidos pelo backend.
 - Nunca exponha chaves de API no cliente.
 
+### Internacionalização e futura migração para Crowdin
+
+A integração com Crowdin está planejada, mas ainda não deve alterar o motor de tradução.
+
+**Estado atual a preservar**
+- Os catálogos são arquivos JSON em `Extras/languages/`.
+- `Extras/languages/index.json` lista os idiomas disponíveis.
+- `Extras/Code/config.js` implementa `loadLanguage()`, `t()` e a leitura do manifesto de idiomas.
+- `Extras/Code/language-init.js` contém a lista inicial de idiomas aceitos durante a inicialização.
+- Os atributos `data-i18n*` e as chamadas a `t()` são contratos de interface e não devem ser removidos.
+
+**Quando a integração real com Crowdin for iniciada**
+1. Defina o idioma de origem, os idiomas de destino, os caminhos de origem/saída e o formato JSON no projeto Crowdin.
+2. Adicione a configuração e o fluxo de sincronização do Crowdin; mantenha tokens somente em secrets do CI, nunca no repositório.
+3. Faça os arquivos gerados pelo Crowdin continuarem compatíveis com `Extras/languages/*.json`, se possível. Assim, `loadLanguage()` e `t()` podem permanecer intactos.
+4. Remova a lista manual de idiomas de `language-init.js` somente se ela passar a ser gerada pelo catálogo sincronizado.
+5. Remova ou substitua o fallback manual de idiomas em `config.js` e o manifesto `Extras/languages/index.json` somente se o Crowdin/CI passar a fornecer essa descoberta de forma confiável.
+6. Migre o processo de edição manual dos catálogos para o fluxo Crowdin e documente como importar, traduzir, revisar e sincronizar.
+7. Não remova `loadLanguage()`, `t()`, os atributos `data-i18n*` nem os catálogos JSON sem uma substituição funcional validada.
+
+**Até essa etapa:** não adicionar `crowdin.yml`, dependências, tokens, chamadas de API ou automações do Crowdin; não modificar o carregamento, fallback, seleção ou aplicação das traduções atuais.
+
 ### Extensões
 
 - Respeite o contrato de `Extras/Extensions/API.md`, se aplicável.
@@ -352,16 +374,10 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 
 | Data e hora | Modelo | Resumo | Referência |
 | --- | --- | --- | --- |
+| 2026/12/14 11:00 -03:00 | GPT [6 - GPT-6] | Padronizou os controles de extensões com Material Web, generalizou a entrada sequencial da barra de ferramentas e documentou a preparação para Crowdin sem alterar o motor i18n. | Branch `Fix-Design` |
 | 2026/12/14 00:05 -03:00 | GPT [6 - GPT-6] | Separou extensões integradas das instaladas pelo usuário, finalizou a extensão remota controlável, adicionou prévias e status de verificação, preservou o Cookie7Sided com o SVG solicitado e removeu o blur do texto. | Branch `Fix-Design` |
 | 2026/12/14 11:00 -03:00 | GPT [6 - GPT-6] | Separou catálogo informativo de extensões e gerenciamento em Options; adicionou suporte a descrições detalhadas e galerias de capturas. | Branch `Fix-Design` |
 | 2026/12/14 00:36 -03:00 | GPT [6 - GPT-6] | Adiciona extração local de paleta da capa do Now Playing e ajuste condicional de contraste para o título e artista. | Branch `Fix-Design` |
 | 2026/12/14 00:36 -03:00 | GPT [6 - GPT-6] | Renomeia GitLens para DarkLens, trata ferramentas internas como extensões, remove o selo da assinatura, libera seleção de texto, adiciona cópia dos dados de mídia e melhora o espaçamento das configurações. | Branch `Fix-Design` |
 | 2026/12/13 23:18 -03:00 | Big Pickle [opencode - big-pickle] | Corrigiu a capa vazia do Now Playing, moveu a arte para o canto inferior esquerdo da página e as informações para a faixa livre acima da aba de linguagem, sem sobreposições; estabilizou o espaçamento pós-inicialização do rodapé. | Branch `Fix-no-reprodutor-de-musica` |
 | 2026/12/13 17:33 -03:00 | GPT [6 - GPT-6] | Corrigiu a coluna do painel de avisos para posicioná-lo abaixo do conteúdo principal no desktop; removeu regra condicional conflitante. | Branch `Padronizar-alertas`; commit 6c020e4 |
-| 2026/12/12 11:01 -03:00 | Big Pickle [opencode - big-pickle] | Corrigiu a exibição e o posicionamento do painel de avisos no desktop, mobile e layout compacto; estabilizou a confirmação de pull dos repositórios remotos. | Branch `Padronizar-alertas` |
-| 2026/12/12 10:52 -03:00 | GPT [6 - GPT-6] | Integra os repositórios remotos ao Explorer e ao Monaco Editor, com confirmação para alternar o workspace e commits pelo editor. | Branch `Repositórios-Remotos` |
-| 2026/12/12 10:37 -03:00 | GPT [6 - GPT-6] | Padronizou alertas e confirmações em um painel integrado abaixo do conteúdo principal, com ações assíncronas e traduções. | Branch `Padronizar-alertas` |
-| 2026/12/12 10:12 -03:00 | Big Pickle [opencode - big-pickle] | Corrigiu sintaxe da API GitHub, callback OAuth por origem permitida, pull/trava de concorrência nos repositórios remotos e pequenos ajustes de UI. | Branch `main` |
-| 2026/12/12 09:18 -03:00 | GPT [6 - GPT-6] | Moveu os controles de repositórios remotos para Options, adicionou launcher com ícone temporário e corrigiu a inicialização do módulo remoto. | Branch `melhoria/centralizar-versao-assets`; PR #70 |
-| 2026/12/12 06:33 -03:00 | GPT [6 - GPT-6] | Corrigiu navegação mobile da Estação de Arquivos, rótulos da barra, abas e montagem do NightCoder. | Branch `melhoria/centralizar-versao-assets` |
-| 2026/12/11 23:40 -03:00 | GPT [6 - GPT-6] | Aprimorou o manual operacional de agentes, incluindo autonomia, plataformas, segurança, NightCoder, extensões, Git e validação. | Branch `melhoria/centralizar-versao-assets`; commit nesta branch |

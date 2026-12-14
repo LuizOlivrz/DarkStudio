@@ -461,12 +461,20 @@ html.ds-boot-building body #workspace-launcher-rail {
   animation: ds-build-from-left 720ms cubic-bezier(.16, 1, .3, 1) 480ms both;
 }
 html.ds-boot-building body #workspace-launcher-rail > * {
-  animation: ds-build-icon 520ms cubic-bezier(.2, .8, .2, 1) both;
+  animation: ds-build-icon 520ms cubic-bezier(.2, .8, .2, 1) var(--ds-toolbar-delay, 620ms) both;
 }
-html.ds-boot-building body #workspace-launcher-rail > :nth-child(1) { animation-delay: 620ms; }
-html.ds-boot-building body #workspace-launcher-rail > :nth-child(2) { animation-delay: 740ms; }
-html.ds-boot-building body #workspace-launcher-rail > :nth-child(3) { animation-delay: 860ms; }
-html.ds-boot-building body #workspace-launcher-rail > :nth-child(4) { animation-delay: 980ms; }
+
+/* Elementos adicionados à barra depois da inicialização repetem a mesma entrada. */
+#workspace-launcher-rail > .ds-toolbar-entering {
+  animation: ds-build-icon 520ms cubic-bezier(.2, .8, .2, 1) var(--ds-toolbar-enter-delay, 0ms) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.ds-boot-building body #workspace-launcher-rail > *,
+  #workspace-launcher-rail > .ds-toolbar-entering {
+    animation: none;
+  }
+}
 
 html.ds-boot-building body #options {
   animation: ds-build-from-left 820ms cubic-bezier(.16, 1, .3, 1) 760ms both;
