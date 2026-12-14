@@ -2117,8 +2117,10 @@ ${code}
         { label: "Descartar", value: "discard", className: "is-secondary" },
         { label: "Continuar editando", value: "cancel", className: "is-secondary" },
       ], "save");
-      if (choice === "save") await saveSettingsSession();
-      else if (choice === "discard") discardSettingsSession();
+      if (choice === "save") {
+        try { await saveSettingsSession(); }
+        catch (error) { window.darkStudioNotify?.alert?.(`Falha ao salvar settings.json: ${error.message}`); return; }
+      } else if (choice === "discard") discardSettingsSession();
       else return;
     } else if (!opening) discardSettingsSession();
     if (opening) {
@@ -2241,8 +2243,10 @@ ${code}
         { label: "Continuar no aplicativo", value: "cancel", className: "is-secondary" },
       ], "save");
     }
-    if (choice === "save") await saveSettingsSession();
-    else if (choice === "discard") discardSettingsSession();
+    if (choice === "save") {
+      try { await saveSettingsSession(); }
+      catch (error) { window.darkStudioNotify?.alert?.(`Falha ao salvar settings.json: ${error.message}`); return; }
+    } else if (choice === "discard") discardSettingsSession();
     else return;
     await window.darkStudioDesktop.resolveSettingsClose?.();
   });

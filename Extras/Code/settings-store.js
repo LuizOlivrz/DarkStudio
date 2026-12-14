@@ -138,13 +138,29 @@ export async function initializeSettingsStore() {
 export function beginSettingsSession() {if(!initialized||editing)return;draft=structuredClone(settings);draftKeys=structuredClone(keys);editing=true;dirty=false;dispatchChange("session-start");}
 export async function saveSettingsSession() {
   if (!editing)return;
-  settings=normalizeSettings(draft||settings);keys=normalizeKeys(draftKeys||keys);draft=null;draftKeys=null;editing=false;dirty=false;
-  await writeFiles();dispatchChange("saved");
+  const previousSettings=settings, previousKeys=keys;
+  settings=normalizeSettings(draft||settings);
+  keys=normalizeKeys(draftKeys||keys);
+  try {
+    await writeFiles();
+  } catch(error) {
+    settings=previousSettings;
+    keys=previousKeys;
+    dirty=true;
+    dispatchChange("save-error");
+    throw error;
+  }
+  draft=null;draftKeys=null;editing=false;dirty=false;
+  dispatchChange("saved");
 }
 export function discardSettingsSession() {if(!editing)return;draft=null;draftKeys=null;editing=false;dirty=false;dispatchChange("discarded");}
 export function hasPendingSettingsChanges(){return dirty;}
 export function getSettingsSnapshot(){return {settings:structuredClone(activeSettings()),keys:structuredClone(activeKeys())};}
-export function getShortcut(action){return activeKeys().shortcuts[action]||DEFAULT_KEYS.shortcuts[action]||"";}
+export function getShortcut(action){
+  return Object.prototype.hasOwnProperty.call(activeKeys().shortcuts,action)
+    ? activeKeys().shortcuts[action]
+    : DEFAULT_KEYS.shortcuts[action]||"";
+}
 export function setShortcut(action,shortcut){
   if(!/^[a-z][a-zA-Z0-9._-]{0,79}$/.test(action)||typeof shortcut!=="string"||shortcut.length>80)throw new Error("Atalho inválido.");
   const value=shortcut.trim();

@@ -129,9 +129,9 @@ if (!blockWeb) {
   });
   window.addEventListener("darkstudio:settingschange", (event) => {
     const nextTheme = event.detail?.settings?.preferences?.theme;
-    if (typeof nextTheme === "string" && select.value !== nextTheme) {
-      select.value = nextTheme;
-      select.dispatchEvent(new Event("change"));
+    if (typeof nextTheme === "string") {
+      theme = nextTheme;
+      if (select.value !== nextTheme) select.value = nextTheme;
     }
   });
 
