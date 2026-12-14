@@ -11,6 +11,9 @@
     "openMindMap": "Ctrl+Alt+E",
     "openGitLens": "Ctrl+Alt+C",
     "openDebugger": "Ctrl+Alt+D",
-    "openMapAlternative": "Ctrl+Shift+X"
+    "openMapAlternative": "Ctrl+Shift+X",
+    "executeCode": "Ctrl+`",
+    "toggleTerminal": "Ctrl+Shift+`",
+    "toggleNightCoder": "Ctrl+I"
   }
 }

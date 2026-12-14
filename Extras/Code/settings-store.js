@@ -15,7 +15,7 @@ const DEFAULT_SETTINGS = {
     text:"Caracteres: {characters} ● {filename} ● Linhas: {lines}",
   },
 };
-const DEFAULT_KEYS = {$schemaVersion:1,shortcuts:{toggleSettings:"Ctrl+,",closeSavedTabs:"Ctrl+K U",gotoLine:"Ctrl+L",cycleEditorTab:"Ctrl+Tab",closeAllTabs:"Ctrl+Shift+W",closeTab:"Ctrl+W",saveCode:"Ctrl+S",openMindMap:"Ctrl+Alt+E",openGitLens:"Ctrl+Alt+C",openDebugger:"Ctrl+Alt+D",openMapAlternative:"Ctrl+Shift+X"}};
+const DEFAULT_KEYS = {$schemaVersion:1,shortcuts:{toggleSettings:"Ctrl+,",closeSavedTabs:"Ctrl+K U",gotoLine:"Ctrl+L",cycleEditorTab:"Ctrl+Tab",closeAllTabs:"Ctrl+Shift+W",closeTab:"Ctrl+W",saveCode:"Ctrl+S",openMindMap:"Ctrl+Alt+E",openGitLens:"Ctrl+Alt+C",openDebugger:"Ctrl+Alt+D",openMapAlternative:"Ctrl+Shift+X",executeCode:"Ctrl+`",toggleTerminal:"Ctrl+Shift+`",toggleNightCoder:"Ctrl+I"}};
 const preferenceKeys = new Set(Object.keys(DEFAULT_PREFERENCES));
 const nativeStorage = {
   getItem:localStorage.getItem.bind(localStorage),

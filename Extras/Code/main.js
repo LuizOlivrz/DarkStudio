@@ -2521,10 +2521,7 @@ ${code}
     }
 
     if (
-      e.ctrlKey &&
-      e.shiftKey &&
-      !e.altKey &&
-      e.code === "Backquote" &&
+      matchesShortcut(e, getShortcut("toggleTerminal")) &&
       window.darkStudioDesktop?.isDesktop
     ) {
       e.preventDefault();
@@ -2533,7 +2530,7 @@ ${code}
       return;
     }
 
-    if (e.ctrlKey && !e.shiftKey && (e.key === "`" || e.code === "Backquote")) {
+    if (matchesShortcut(e, getShortcut("executeCode"))) {
       e.preventDefault();
       execute();
     }
@@ -2550,7 +2547,7 @@ ${code}
     )
       return;
 
-    if (e.ctrlKey && e.key.toLowerCase() === "i") {
+    if (matchesShortcut(e, getShortcut("toggleNightCoder"))) {
       e.preventDefault();
 
       if (chat?.classList.contains("inline-mode")) {
