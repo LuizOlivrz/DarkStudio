@@ -281,13 +281,12 @@ img {
   transition: opacity 0.3s ease;
   box-sizing: border-box;
   background-color: #090909;
-  padding: 2px;
+  padding: clamp(18px, 2vw, 28px);
   border-radius: 8px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
   align-items: flex-start;
   justify-content: flex-start;
   z-index: 1;
-  padding: 3px;
   transition:
     background-color 0.5s ease-in-out,
     0.2s ease-in-out;
@@ -5623,3 +5622,9 @@ html:not(.desktop-app) #system-now-playing-option {
   .ds-extension-control-card .ds-extension-controls { justify-content:space-between; }
   .ds-extension-management-actions { display:grid; grid-template-columns:1fr 1fr; }
 }
+
+
+/* Texto selecionável nas áreas informativas do aplicativo. */
+#messages, #messages *, #extensions-panel, #extensions-panel *, #config, #config *, #code-language, #code-language * { -webkit-user-select:text !important; user-select:text !important; }
+#ds-now-playing .ds-now-playing-copy-button { position:absolute; top:0; right:0; z-index:4; width:auto; min-width:0; min-height:22px; padding:2px 7px; border:1px solid color-mix(in srgb,var(--primary-color) 55%,transparent); border-radius:7px; background:rgba(9,9,9,.92); color:var(--text-color,#eee); font-size:10px; line-height:1.2; pointer-events:auto; cursor:pointer; }
+#ds-now-playing .ds-now-playing-copy-button[hidden] { display:none !important; }
