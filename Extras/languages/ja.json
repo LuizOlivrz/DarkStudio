@@ -246,5 +246,15 @@
   "extensionsScreenshots": "スクリーンショット",
   "extensionsNoScreenshots": "スクリーンショットはまだ追加されていません。",
   "extensionCatalogEmpty": "カスタム拡張機能はインストールされていません。",
-  "remoteRepositoriesDetailedDescription": "GitHubアカウントを接続して、リポジトリやブランチの閲覧、Monaco Editorでのファイル編集、変更の確認、コミットの送信を行えます。環境を切り替えてもローカルのワークスペースは保持されます。"
+  "remoteRepositoriesDetailedDescription": "GitHubアカウントを接続して、リポジトリやブランチの閲覧、Monaco Editorでのファイル編集、変更の確認、コミットの送信を行えます。環境を切り替えてもローカルのワークスペースは保持されます。",
+  "darkLensDescription": "Git 操作、コミット履歴、ファイル差分、同期、ローカルリポジトリのグラフ表示。",
+  "darkLensDetails": "リポジトリの状態確認、ファイルのステージ、差分確認、コミット作成、GitHub とのブランチ同期を Desktop パネルから行います。",
+  "serialMonitorExtensionDescription": "シリアルポートの監視、ボード検出、リアルタイム通信の確認に対応。データ送信と Arduino CLI によるスケッチのアップロードも可能です。",
+  "serialMonitorExtensionDetails": "ポートとボーレートを選択し、コマンド送信、シリアルデータの読み取り、確認後のスケッチ転送を行います。",
+  "circuitStudioDescription": "Arduino Uno、ESP32、Nano の 2D プロトタイプを作成し、部品の追加・移動・回転やピン接続を行って回路とスケッチを確認できます。",
+  "circuitStudioDetails": "2D の描画と配線機能です。完全な電気シミュレーションやファームウェア実行には対応しません。",
+  "extensionDesktopOnly": "Desktop アプリでのみ利用できます。",
+  "copyNowPlaying": "データをコピー",
+  "nowPlayingCopied": "コピーしました",
+  "nowPlayingCopyFailed": "コピーに失敗しました"
 }
