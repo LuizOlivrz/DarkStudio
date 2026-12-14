@@ -737,6 +737,86 @@ async function hasBinaryContent(file) {
       window.dispatchEvent(new Event("darkstudio:workspace-layout"));
     });
   };
+  // Palette extraction runs locally from the album artwork; no service or library is required.
+  let analyzedArtwork = "";
+  const resetNowPlayingColors = () => {
+    nowPlayingTitle.style.removeProperty("color");
+    nowPlayingArtist.style.removeProperty("color");
+  };
+  const colorLuminance = ([r, g, b]) => {
+    const channel = (value) => {
+      const normalized = value / 255;
+      return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+  };
+  const contrastRatio = (first, second) => {
+    const values = [colorLuminance(first), colorLuminance(second)].sort((a, b) => b - a);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  };
+  const colorToCss = ([r, g, b]) => `rgb(${r} ${g} ${b})`;
+  const adjustForContrast = (color, background) => {
+    if (contrastRatio(color, background) >= 4.5) return color;
+    const target = colorLuminance(background) >= 0.5 ? 0 : 255;
+    let low = 0, high = 1, result = color;
+    for (let step = 0; step < 12; step++) {
+      const amount = (low + high) / 2;
+      const candidate = color.map((channel) => Math.round(channel + (target - channel) * amount));
+      if (contrastRatio(candidate, background) >= 4.5) {
+        result = candidate;
+        high = amount;
+      } else low = amount;
+    }
+    return result;
+  };
+  const extractArtworkPalette = (image) => {
+    if (!image?.naturalWidth || !image?.naturalHeight) return null;
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) return null;
+    const scale = Math.min(1, 48 / Math.max(image.naturalWidth, image.naturalHeight));
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    const histogram = new Map();
+    let totalR = 0, totalG = 0, totalB = 0, totalWeight = 0;
+    for (let index = 0; index < pixels.length; index += 4) {
+      const alpha = pixels[index + 3] / 255;
+      if (alpha < 0.5) continue;
+      const r = pixels[index], g = pixels[index + 1], b = pixels[index + 2];
+      const weight = alpha;
+      const key = [r >> 3, g >> 3, b >> 3].join(":");
+      const entry = histogram.get(key) || { count: 0, r: 0, g: 0, b: 0 };
+      entry.count += weight;
+      entry.r += r * weight; entry.g += g * weight; entry.b += b * weight;
+      histogram.set(key, entry);
+      totalR += r * weight; totalG += g * weight; totalB += b * weight; totalWeight += weight;
+    }
+    if (!totalWeight || !histogram.size) return null;
+    const ranked = [...histogram.values()].sort((a, b) => b.count - a.count);
+    const toColor = (entry) => [Math.round(entry.r / entry.count), Math.round(entry.g / entry.count), Math.round(entry.b / entry.count)];
+    const dominant = toColor(ranked[0]);
+    const secondaryEntry = ranked.find((entry) => {
+      const color = toColor(entry);
+      return Math.sqrt(color.reduce((sum, value, i) => sum + (value - dominant[i]) ** 2, 0)) >= 42;
+    });
+    const background = [totalR / totalWeight, totalG / totalWeight, totalB / totalWeight].map(Math.round);
+    return { background, title: adjustForContrast(dominant, background), artist: adjustForContrast(secondaryEntry ? toColor(secondaryEntry) : dominant, background) };
+  };
+  const updateNowPlayingPalette = (image) => {
+    try {
+      const palette = extractArtworkPalette(image);
+      if (!palette) { resetNowPlayingColors(); return; }
+      nowPlayingTitle.style.color = colorToCss(palette.title);
+      nowPlayingArtist.style.color = colorToCss(palette.artist);
+    } catch (error) {
+      // Cross-origin artwork can be displayed but may not allow canvas sampling.
+      resetNowPlayingColors();
+    }
+  };
+  nowPlayingArtwork.addEventListener("load", () => updateNowPlayingPalette(nowPlayingArtwork));
+
   const renderNowPlaying = (snapshot) => {
     const hasTrack = Boolean(
       snapshot &&
@@ -746,6 +826,8 @@ async function hasBinaryContent(file) {
     nowPlaying.hidden = !hasTrack;
     workspaceFooter?.classList.toggle("has-now-playing", hasTrack);
     if (!hasTrack) {
+      analyzedArtwork = "";
+      resetNowPlayingColors();
       nowPlayingArtworkFailed = false;
       nowPlayingArtwork.removeAttribute("src");
       nowPlayingArtwork.hidden = true;
@@ -757,12 +839,16 @@ async function hasBinaryContent(file) {
     const artwork = typeof snapshot.artwork === "string" ? snapshot.artwork : "";
     if (artwork) {
       if (artwork !== nowPlayingArtwork.getAttribute("src")) {
+        analyzedArtwork = artwork;
+        resetNowPlayingColors();
         nowPlayingArtworkFailed = false;
         nowPlayingArtwork.src = artwork;
       }
       // The error listener hides the image again if it cannot be decoded.
       nowPlayingArtwork.hidden = nowPlayingArtworkFailed;
     } else {
+      analyzedArtwork = "";
+      resetNowPlayingColors();
       nowPlayingArtworkFailed = false;
       nowPlayingArtwork.removeAttribute("src");
       nowPlayingArtwork.hidden = true;
