@@ -191,6 +191,11 @@ DarkStudio/
 │   └── Página de ajuda do app
 └── Extras/
     ├── Assets/
+    ├── assets/
+    │   └── version.json (manifesto de versão)
+    ├── settings/
+    │   ├── settings.json (preferências)
+    │   └── keys.json (atalhos)
     ├── Code/
     │   └── Código principal do app
     ├── Extensions/
@@ -209,6 +214,9 @@ DarkStudio/
 
 - `index.html`: estrutura principal da interface.
 - `Extras/assets/version.json`: fonte única da versão oficial do app/site; a versão numérica do Electron é derivada automaticamente durante a inicialização e os builds.
+- `Extras/assets/version.json`: manifesto oficial de versão.
+- `Extras/settings/settings.json`: preferências editáveis do aplicativo.
+- `Extras/settings/keys.json`: atalhos de teclado configuráveis.
 - `Extras/Code/config.js`: inicialização, idiomas, configuração e verificação de origem.
 - `Extras/Code/main.js`: funcionalidades centrais do editor.
 - `Extras/Code/monaco.js`: integração com o Monaco Editor e personalização dos temas.

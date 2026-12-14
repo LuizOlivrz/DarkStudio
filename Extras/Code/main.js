@@ -2311,7 +2311,7 @@ ${code}
     (e) => {
       if (e.repeat) return;
       const key = e.key.toLowerCase();
-      const savedTabsShortcut = getShortcut("closeSavedTabs").split(/\\s+/);
+      const savedTabsShortcut = getShortcut("closeSavedTabs").split(/\s+/);
 
       if (editorShortcutChordArmed) {
         editorShortcutChordArmed = false;

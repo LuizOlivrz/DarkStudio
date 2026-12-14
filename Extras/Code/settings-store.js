@@ -161,6 +161,14 @@ export function resetShortcuts(){
   dispatchChange("shortcuts-reset");
   if(!editing)void writeFiles().catch(error=>console.error("DarkStudio: falha ao salvar keys.json.",error));
 }
+window.darkStudioSettingsFiles = Object.freeze({
+  getSnapshot:getSettingsSnapshot,
+  replaceSettingsFromJson,
+  replaceKeysFromJson,
+  getShortcut,
+  setShortcut,
+  resetShortcuts,
+});
 export async function replaceSettingsFromJson(text) {
   if(typeof text!=="string"||text.length>1_000_000)throw new Error("settings.json excede o limite permitido.");
   settings=normalizeSettings(JSON.parse(text));if(editing){draft=structuredClone(settings);dirty=false;}await writeFiles();dispatchChange("json-editor");
