@@ -4,6 +4,7 @@
 #ds-notifications {
   grid-column: 2;
   grid-row: 2;
+  margin-top: 10px;
   display: flex;
   flex-direction: column;
   min-width: 0;
