@@ -881,7 +881,7 @@ ipcMain.handle("darkstudio:git:status", async (event) => {
   if (repo.error) return { ok: false, ...repo };
 
   // Um único git status já informa branch, arquivos alterados e divergência
-  // do upstream; os comandos extras aumentavam a carga ao abrir o GitLens.
+  // do upstream; os comandos extras aumentavam a carga ao abrir o DarkLens.
   const status = await runLocalCommand(
     "git",
     ["-C", repo.root, "status", "--porcelain=v1", "-b", "--untracked-files=normal", "--ignore-submodules=all"],
