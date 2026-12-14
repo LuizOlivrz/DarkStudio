@@ -219,22 +219,32 @@ if (!blockWeb) {
     const rawUrl = isUrl
       ? (window.editor.getValue() || "").trim().replace(/[),.;!?]+$/, "")
       : "";
-    const displayText = isUrl
-      ? `${t("linkPrefix")} - ${getLinkSiteName(rawUrl)}`
-      : language;
-
-    if (display && display.textContent !== displayText)
-      display.textContent = displayText;
-    if (display) {
-      display.title = isUrl ? rawUrl : language;
-      display.dataset.detectedLanguage = language;
-    }
-
     const monacoLang =
       modeMap[language] ||
       ([t("text"), t("gitText"), t("startWriting")].includes(language)
         ? "plaintext"
         : null);
+    const isPlainText = !monacoLang || ["plaintext", "markdown"].includes(monacoLang);
+    const lineCount = model.getLineCount();
+    const workspaceFile = window.darkStudioWorkspaceCurrentFile;
+    const fileName =
+      workspaceFile?.name ||
+      workspaceFile?.fileName ||
+      workspaceFile?.path?.split(/[\\/]/).filter(Boolean).pop() ||
+      t("codeLanguageUntitled");
+    const source = window.editor.getValue() || "";
+    const characterCount = Array.from(source).length;
+    const problemCount = monaco.editor.getModelMarkers({ resource: model.uri }).length;
+    const displayText = isPlainText
+      ? `${t("codeLanguageCharacters")}: ${characterCount} ● ${fileName} ● ${t("codeLanguageLines")} ${lineCount}`
+      : `${t("codeLanguageProblems")}: ${problemCount} ● ${language} ● ${t("codeLanguageLines")}: ${lineCount}`;
+
+    if (display && display.textContent !== displayText)
+      display.textContent = displayText;
+    if (display) {
+      display.title = isUrl ? rawUrl : displayText;
+      display.dataset.detectedLanguage = language;
+    }
     if (debuggerLauncher) {
       debuggerLauncher.hidden =
         !monacoLang || monacoLang === "plaintext" || monacoLang === "markdown";
@@ -273,6 +283,13 @@ if (!blockWeb) {
           detectLanguage(window.editor.getValue()),
         );
       });
+    });
+
+    monaco.editor.onDidChangeMarkers((resources) => {
+      const activeModel = window.editor?.getModel();
+      if (activeModel && resources.some((resource) => resource.toString() === activeModel.uri.toString())) {
+        updateLanguageDisplay(currentDetectedLanguage);
+      }
     });
   }
 

@@ -256,5 +256,9 @@
   "extensionDesktopOnly": "Desktop アプリでのみ利用できます。",
   "copyNowPlaying": "データをコピー",
   "nowPlayingCopied": "コピーしました",
-  "nowPlayingCopyFailed": "コピーに失敗しました"
+  "nowPlayingCopyFailed": "コピーに失敗しました",
+  "codeLanguageProblems": "検出された問題",
+  "codeLanguageLines": "行",
+  "codeLanguageCharacters": "文字数",
+  "codeLanguageUntitled": "名前のないファイル"
 }
