@@ -90,7 +90,11 @@ async function writeFiles() {
 const activeSettings=()=>editing&&draft?draft:settings;
 function dispatchChange(source="application") {
   window.dispatchEvent(new CustomEvent("darkstudio:settingschange",{detail:{source,settings:structuredClone(activeSettings()),keys:structuredClone(activeKeys()),dirty}}));
-  window.darkStudioDesktop?.setSettingsDirty?.(dirty);
+  if (typeof window.darkStudioSyncSettingsDirty === "function") {
+    window.darkStudioSyncSettingsDirty();
+  } else {
+    window.darkStudioDesktop?.setSettingsDirty?.(dirty);
+  }
 }
 function parseValue(key,raw) {
   const fallback=DEFAULT_PREFERENCES[key];
