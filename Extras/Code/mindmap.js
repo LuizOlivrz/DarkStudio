@@ -412,6 +412,187 @@ function getNode(id) {
   return nodes.find((node) => node.id === id);
 }
 
+function persistRecentEditorFiles() {
+  try {
+    localStorage.setItem(RECENT_EDITOR_FILES_KEY, JSON.stringify(recentEditorFileIds.slice(0, 30)));
+  } catch (error) {
+    console.warn("DarkStudio: não foi possível salvar os arquivos recentes.", error);
+  }
+  window.dispatchEvent(new CustomEvent("darkstudio:recent-editor-files-change", {
+    detail: { files: window.darkStudioGetRecentEditorFiles() },
+  }));
+}
+
+function touchRecentEditorFile(id) {
+  if (!id || String(id).startsWith("remote::")) return;
+  const isSpecial = SPECIAL_JSON_EDITOR_TAB_IDS.has(id);
+  const node = isSpecial ? null : getNode(id);
+  if (!isSpecial && !node) return;
+  recentEditorFileIds = [
+    id,
+    ...recentEditorFileIds.filter(item => item !== id),
+  ].slice(0, 30);
+  persistRecentEditorFiles();
+}
+
+window.darkStudioGetRecentEditorFiles = () => {
+  const valid = [];
+  for (const id of recentEditorFileIds) {
+    if (SPECIAL_JSON_EDITOR_TAB_IDS.has(id)) {
+      valid.push({
+        id,
+        name: id === SETTINGS_JSON_EDITOR_TAB_ID ? "settings.json" : "keys.json",
+        type: "special",
+      });
+      continue;
+    }
+    const node = getNode(id);
+    if (node && node.type !== "folder") {
+      valid.push({
+        id,
+        name: node.name,
+        path: node.filePath || "",
+        type: node.type || "file",
+      });
+    }
+  }
+  return valid;
+};
+
+window.darkStudioOpenRecentEditorFile = id => {
+  if (SPECIAL_JSON_EDITOR_TAB_IDS.has(id)) return activateEditorTab(id);
+  const node = getNode(id);
+  if (!node || node.type === "folder") return false;
+  if (node.type === "image" || node.type === "binary") {
+    openNodeInEditor(node);
+    return true;
+  }
+  return activateEditorTab(id);
+};
+
+function updateSpecialEditorTabDirtyState(id) {
+  const tab = document.querySelector(`#editor-tabs [data-file-id="${CSS.escape(id)}"]`);
+  tab?.classList.toggle("is-dirty", specialEditorDirty.has(id));
+  tab?.setAttribute("data-dirty", String(specialEditorDirty.has(id)));
+}
+
+function syncSpecialEditorDirtyState() {
+  window.darkStudioSyncSettingsDirty?.();
+  if (specialEditorDirty.size > 0) {
+    window.darkStudioDesktop?.setSettingsDirty?.(true);
+  }
+}
+
+function installSpecialEditorTracking() {
+  if (!window.editor || specialEditorListenerInstalled) return;
+  specialEditorListenerInstalled = true;
+  window.editor.onDidChangeModelContent?.(() => {
+    const id = activeEditorTabId;
+    if (specialEditorLoading || !SPECIAL_JSON_EDITOR_TAB_IDS.has(id)) return;
+    const value = window.editor?.getValue?.();
+    if (typeof value !== "string") return;
+    specialEditorDrafts.set(id, value);
+    specialEditorDirty.add(id);
+    updateSpecialEditorTabDirtyState(id);
+    syncSpecialEditorDirtyState();
+
+    const previousTimer = specialEditorSaveTimers.get(id);
+    if (previousTimer) clearTimeout(previousTimer);
+    specialEditorSaveTimers.set(id, setTimeout(() => {
+      specialEditorSaveTimers.delete(id);
+      void saveSpecialEditorFile(id, { silent: true });
+    }, 700));
+  });
+}
+
+async function saveSpecialEditorFile(id, { silent = false } = {}) {
+  if (!SPECIAL_JSON_EDITOR_TAB_IDS.has(id)) return null;
+  const content = id === activeEditorTabId && window.editor
+    ? window.editor.getValue()
+    : specialEditorDrafts.get(id);
+  if (typeof content !== "string") return false;
+
+  const timer = specialEditorSaveTimers.get(id);
+  if (timer) clearTimeout(timer);
+  specialEditorSaveTimers.delete(id);
+
+  try {
+    if (id === SETTINGS_JSON_EDITOR_TAB_ID) await replaceSettingsFromJson(content);
+    else await replaceKeysFromJson(content);
+    specialEditorDirty.delete(id);
+    specialEditorDrafts.delete(id);
+    updateSpecialEditorTabDirtyState(id);
+    syncSpecialEditorDirtyState();
+    window.dispatchEvent(new CustomEvent("darkstudio:special-settings-file-saved", {
+      detail: { id, fileName: id === SETTINGS_JSON_EDITOR_TAB_ID ? "settings.json" : "keys.json" },
+    }));
+    return true;
+  } catch (error) {
+    if (!silent) {
+      const fileName = id === SETTINGS_JSON_EDITOR_TAB_ID ? "settings.json" : "keys.json";
+      await window.darkStudioNotify?.alert?.(`${fileName} inválido: ${error.message}`);
+    }
+    return false;
+  }
+}
+
+async function saveSpecialEditorFiles() {
+  for (const id of [...specialEditorDirty]) {
+    if (!(await saveSpecialEditorFile(id))) return false;
+  }
+  return true;
+}
+
+function discardSpecialEditorFile(id) {
+  if (!SPECIAL_JSON_EDITOR_TAB_IDS.has(id)) return;
+  const timer = specialEditorSaveTimers.get(id);
+  if (timer) clearTimeout(timer);
+  specialEditorSaveTimers.delete(id);
+  specialEditorDirty.delete(id);
+  specialEditorDrafts.delete(id);
+  if (id === activeEditorTabId && window.editor) {
+    specialEditorLoading = true;
+    window.editor.setValue(id === SETTINGS_JSON_EDITOR_TAB_ID
+      ? getSettingsJsonText()
+      : getKeysJsonText());
+    specialEditorLoading = false;
+  }
+  updateSpecialEditorTabDirtyState(id);
+  syncSpecialEditorDirtyState();
+}
+
+async function resolveSpecialEditorDraft(id) {
+  if (!SPECIAL_JSON_EDITOR_TAB_IDS.has(id) || !specialEditorDirty.has(id)) return true;
+  const fileName = id === SETTINGS_JSON_EDITOR_TAB_ID ? "settings.json" : "keys.json";
+  const choice = await window.darkStudioNotify?.choose?.(
+    `${fileName} possui alterações que ainda não foram salvas. O que deseja fazer?`,
+    [
+      { label: "Salvar", value: "save", className: "is-primary" },
+      { label: "Descartar", value: "discard", className: "is-secondary" },
+      { label: "Continuar editando", value: "cancel", className: "is-secondary" },
+    ],
+    "save",
+  );
+  if (choice === "save") return (await saveSpecialEditorFile(id)) === true;
+  if (choice === "discard") {
+    discardSpecialEditorFile(id);
+    return true;
+  }
+  return false;
+}
+
+window.darkStudioHasSpecialEditorChanges = () => specialEditorDirty.size > 0;
+window.darkStudioSaveSpecialEditorFile = () =>
+  SPECIAL_JSON_EDITOR_TAB_IDS.has(activeEditorTabId)
+    ? saveSpecialEditorFile(activeEditorTabId)
+    : null;
+window.darkStudioSaveSpecialEditorFiles = saveSpecialEditorFiles;
+window.darkStudioDiscardSpecialEditorFiles = () => {
+  for (const id of [...specialEditorDirty]) discardSpecialEditorFile(id);
+  syncSpecialEditorDirtyState();
+};
+
+
 function getEditorTabLabel(id) {
   if (id === SETTINGS_EDITOR_TAB_ID) return tr("settings");
   if (id === EXTENSIONS_EDITOR_TAB_ID) return tr("extensions");
