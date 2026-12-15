@@ -21,6 +21,7 @@ contextBridge.exposeInMainWorld("darkStudioDesktop", Object.freeze({
     ipcRenderer.on("darkstudio:settings:close-requested", listener);
     return () => ipcRenderer.removeListener("darkstudio:settings:close-requested", listener);
   },
+  startGithubOAuth: () => ipcRenderer.invoke("darkstudio:github:oauth"),
   openFile: () => ipcRenderer.invoke("darkstudio:open-file"),
   saveFile: (options) => ipcRenderer.invoke("darkstudio:save-file", options),
   restoreLastFile: () => ipcRenderer.invoke("darkstudio:restore-last-file"),
