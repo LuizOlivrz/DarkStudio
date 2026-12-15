@@ -596,6 +596,8 @@ window.darkStudioDiscardSpecialEditorFiles = () => {
 function getEditorTabLabel(id) {
   if (id === SETTINGS_EDITOR_TAB_ID) return tr("settings");
   if (id === EXTENSIONS_EDITOR_TAB_ID) return tr("extensions");
+  if (id === SETTINGS_JSON_EDITOR_TAB_ID) return "settings.json";
+  if (id === KEYS_JSON_EDITOR_TAB_ID) return "keys.json";
   return getNode(id)?.name || "";
 }
 
@@ -760,16 +762,44 @@ function showEmptyEditorWorkspace() {
 
 let editorTabTransitionInProgress = false;
 
-function activateEditorTab(id, options = {}) {
+function loadSpecialEditorTab(id) {
+  const apply = () => {
+    if (activeEditorTabId !== id || !window.editor) return;
+    installSpecialEditorTracking();
+    const content = specialEditorDrafts.has(id)
+      ? specialEditorDrafts.get(id)
+      : id === SETTINGS_JSON_EDITOR_TAB_ID
+        ? getSettingsJsonText()
+        : getKeysJsonText();
+    specialEditorLoading = true;
+    window.editor.setValue(content);
+    window.monaco?.editor?.setModelLanguage?.(window.editor.getModel(), "json");
+    specialEditorLoading = false;
+    window.darkStudioCurrentSpecialEditorFile = id;
+    window.editor.focus?.();
+  };
+
+  if (window.editor) {
+    apply();
+    return;
+  }
+  window.addEventListener("darkstudio:editor-ready", apply, { once: true });
+  window.dispatchEvent(new Event("darkstudio:editor-requested"));
+}
+
+async function activateEditorTab(id, options = {}) {
   if (!id) {
+    if (!options.skipResolve && !(await resolveSpecialEditorDraft(activeEditorTabId))) return false;
     activeEditorTabId = "";
     lastActiveEditorTabId = "";
+    window.darkStudioCurrentSpecialEditorFile = null;
     showEmptyEditorWorkspace();
     saveAndRenderEditorTabs();
     return true;
   }
 
   const isSpecialTab = SPECIAL_EDITOR_TAB_IDS.has(id);
+  const isJsonTab = SPECIAL_JSON_EDITOR_TAB_IDS.has(id);
   const node = isSpecialTab ? null : getNode(id);
   if (
     !isSpecialTab &&
@@ -777,8 +807,7 @@ function activateEditorTab(id, options = {}) {
       node.type === "folder" ||
       node.type === "image" ||
       node.type === "binary")
-  )
-    return false;
+  ) return false;
 
   const container = document.getElementById("Website-Container");
   if (
@@ -787,35 +816,72 @@ function activateEditorTab(id, options = {}) {
       container?.classList.contains("settings-active")) ||
       (id === EXTENSIONS_EDITOR_TAB_ID &&
         container?.classList.contains("extensions-active")) ||
+      (isJsonTab && window.darkStudioCurrentSpecialEditorFile === id) ||
       (node && currentEditingNode?.id === node.id))
-  )
-    return true;
+  ) return true;
+
+  if (!options.skipResolve && activeEditorTabId !== id &&
+      !(await resolveSpecialEditorDraft(activeEditorTabId))) return false;
+
   if (!openEditorTabIds.includes(id)) openEditorTabIds.push(id);
   if (!options.keepPreviousTab) lastActiveEditorTabId = activeEditorTabId;
-  if (currentEditingNode) syncCurrentEditorToMap();
+  syncCurrentEditorToMap();
 
   const wasActivatingTab = editorTabTransitionInProgress;
   editorTabTransitionInProgress = true;
   try {
     if (id === SETTINGS_EDITOR_TAB_ID) {
-      if (!container?.classList.contains("settings-active"))
-        window.config?.();
+      if (!container?.classList.contains("settings-active")) await window.config?.();
+      if (!container?.classList.contains("settings-active")) return false;
+      window.darkStudioCurrentSpecialEditorFile = null;
     } else if (id === EXTENSIONS_EDITOR_TAB_ID) {
-      if (container?.classList.contains("settings-active"))
-        window.config?.();
-      if (window.darkStudioSetActiveView)
-        window.darkStudioSetActiveView("map");
+      if (container?.classList.contains("settings-active")) {
+        await window.config?.();
+        if (container.classList.contains("settings-active")) return false;
+      }
+      if (window.darkStudioSetActiveView) window.darkStudioSetActiveView("map");
       else window.darkStudioShowExtensions?.();
-    } else {
-      if (container?.classList.contains("settings-active"))
-        window.config?.();
-      if (container?.classList.contains("extensions-active"))
+      window.darkStudioCurrentSpecialEditorFile = null;
+    } else if (isJsonTab) {
+      if (container?.classList.contains("settings-active")) {
+        await window.config?.();
+        if (container.classList.contains("settings-active")) return false;
+      }
+      if (container?.classList.contains("extensions-active")) {
         window.darkStudioSetActiveView?.("files");
+      }
+
+      currentEditingNode = null;
+      window.darkStudioWorkspaceCurrentFile = null;
+      rememberActiveWorkspaceFile(null);
+      try { localStorage.setItem("darkstudio-editor-session-mode", "workspace"); } catch {}
+      activeEditorTabId = id;
+      touchRecentEditorFile(id);
+      showEditor();
+      const emptyState = document.getElementById("workspace-empty-state");
+      if (emptyState) emptyState.hidden = true;
+      loadSpecialEditorTab(id);
+      window.dispatchEvent(new CustomEvent("darkstudio:workspace-file-opened", {
+        detail: {
+          fileName: id === SETTINGS_JSON_EDITOR_TAB_ID ? "settings.json" : "keys.json",
+          special: true,
+        },
+      }));
+    } else {
+      if (container?.classList.contains("settings-active")) {
+        await window.config?.();
+        if (container.classList.contains("settings-active")) return false;
+      }
+      if (container?.classList.contains("extensions-active")) {
+        window.darkStudioSetActiveView?.("files");
+      }
+      window.darkStudioCurrentSpecialEditorFile = null;
       openNodeInEditor(node);
     }
   } finally {
     editorTabTransitionInProgress = wasActivatingTab;
   }
+
   activeEditorTabId = id;
   saveAndRenderEditorTabs();
   return true;
@@ -825,11 +891,10 @@ function getMostRecentFileEditorTab() {
   if (
     currentEditingNode &&
     openEditorTabIds.includes(currentEditingNode.id)
-  )
-    return currentEditingNode.id;
+  ) return currentEditingNode.id;
   return [...openEditorTabIds]
     .reverse()
-    .find((id) => !SPECIAL_EDITOR_TAB_IDS.has(id)) || "";
+    .find((id) => !WORKBENCH_VIEW_TAB_IDS.has(id)) || "";
 }
 
 function handleWorkbenchViewChanged(view) {
