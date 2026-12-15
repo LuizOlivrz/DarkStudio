@@ -381,6 +381,7 @@ A execução desta frente deve ser dividida entre as duas IAs nas branches descr
 - Os IDs de aba são `@darkstudio/settings.json` e `@darkstudio/keys.json`. São abas especiais do editor, não nós do Workspace/Explorer.
 - `window.darkStudioOpenSettingsJson()` e `window.darkStudioOpenKeysJson()` abrem os arquivos; `window.darkStudioGetRecentEditorFiles()` retorna os recentes e `window.darkStudioOpenRecentEditorFile(id)` reabre um item.
 - O evento `darkstudio:recent-editor-files-change` disponibiliza a lista atualizada em `event.detail.files`.
+- O atalho `Ctrl+S` salva a aba JSON especial ativa. Rascunhos inválidos permanecem marcados como alterados e bloqueiam o fechamento até salvar ou descartar.
 - O salvamento/validação é centralizado em `window.darkStudioSaveSpecialEditorFile()` e `window.darkStudioSaveSpecialEditorFiles()`. O OpenCode deve apenas apresentar os estados visuais existentes, como `is-dirty` e `data-dirty`, sem duplicar a lógica de persistência.
 
 **Extensão integrada Repositórios Remotos**
