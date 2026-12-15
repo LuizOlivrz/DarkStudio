@@ -678,8 +678,8 @@ app.whenReady().then(async () => {
       return new Response("Invalid path", { status: 400 });
     }
 
-    const isNetlifyFunctionPath = /^\\/\\.netlify\\/functions(?:\\/|$)/i.test(decodedPath);
-    const functionMatch = decodedPath.match(/^\\/\\.netlify\\/functions\\/(github-auth|github-api)\\/?$/i);
+    const isNetlifyFunctionPath = /^\/\.netlify\/functions(?:\/|$)/i.test(decodedPath);
+    const functionMatch = decodedPath.match(/^\/\.netlify\/functions\/(github-auth|github-api)\/?$/i);
     if (isNetlifyFunctionPath && !functionMatch) {
       return new Response(JSON.stringify({ error: "Função Netlify não disponível no aplicativo Desktop." }), {
         status: 404,
@@ -761,7 +761,7 @@ app.whenReady().then(async () => {
     const bundledResponse = await serveExistingFile(path.join(bundledRoot, safeRelativePath), bundledRoot);
     if (bundledResponse) return bundledResponse;
     return new Response("Not found", { status: 404 });
-  });;
+  });
   Menu.setApplicationMenu(null);
   watchSettingsDirectory();
   createWindow();
