@@ -792,7 +792,7 @@ function loadSpecialEditorTab(id) {
   const apply = () => {
     if (activeEditorTabId !== id || !window.editor) return;
     installSpecialEditorTracking();
-    const content = specialEditorDrafts.has(id)
+    const content = specialEditorDirty.has(id) && specialEditorDrafts.has(id)
       ? specialEditorDrafts.get(id)
       : id === SETTINGS_JSON_EDITOR_TAB_ID
         ? getSettingsJsonText()
@@ -4817,7 +4817,11 @@ function setEditorLanguage(node) {
 function syncCurrentEditorToMap() {
   if (!window.editor || typeof window.editor.getValue !== "function") return;
   if (SPECIAL_JSON_EDITOR_TAB_IDS.has(activeEditorTabId)) {
-    specialEditorDrafts.set(activeEditorTabId, window.editor.getValue());
+    if (specialEditorDirty.has(activeEditorTabId)) {
+      specialEditorDrafts.set(activeEditorTabId, window.editor.getValue());
+    } else {
+      specialEditorDrafts.delete(activeEditorTabId);
+    }
     return;
   }
   if (!currentEditingNode) return;
