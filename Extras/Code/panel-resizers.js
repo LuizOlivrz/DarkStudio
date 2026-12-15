@@ -230,7 +230,6 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
       WebsiteContainer.classList.remove("with-chat", "chat-resize-hidden");
       WebsiteContainer.classList.add("no-chat");
       chat.style.display = "none";
-      WebsiteContainer.style.setProperty("--chat-width", "310px");
       layout();
       return 0;
     }
