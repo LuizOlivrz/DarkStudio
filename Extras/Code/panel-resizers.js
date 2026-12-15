@@ -23,15 +23,20 @@ export function setupPanelResizers(
       (Number.parseFloat(style.paddingRight) || 0);
     return Math.max(0, WebsiteContainer.clientWidth - padding);
   };
+  const columnGap = () => {
+    const style = getComputedStyle(WebsiteContainer);
+    const value = Number.parseFloat(style.columnGap || style.gap);
+    return Number.isFinite(value) ? value : 12;
+  };
   const chatMax = () => {
     const optionsVisible = options && !options.hidden && getComputedStyle(options).display !== "none";
     const optionsWidth = optionsVisible ? options.getBoundingClientRect().width : 0;
-    return Math.max(310, containerInnerWidth() - optionsWidth - railWidth() - 12);
+    return Math.max(310, containerInnerWidth() - optionsWidth - railWidth() - columnGap() * (optionsVisible ? 2 : 1));
   };
   const optionsMax = () => {
     const chatVisible = WebsiteContainer.classList.contains("with-chat") && getComputedStyle(chat).display !== "none";
     const chatWidth = chatVisible ? chat.getBoundingClientRect().width : 0;
-    return Math.max(optionMin(), containerInnerWidth() - chatWidth - railWidth() - 12);
+    return Math.max(optionMin(), containerInnerWidth() - chatWidth - railWidth() - columnGap() * (chatVisible ? 2 : 1));
   };
 
   WebsiteContainer.style.setProperty("--options-width", `${storedNumber("darkstudio-options-width", optionDefault(), optionMin(), 360)}px`);
@@ -92,17 +97,15 @@ export function setupPanelResizers(
   let measurementFrame = 0;
 
   const syncWorkspaceSpaceState = () => {
-    const containerStyle = getComputedStyle(WebsiteContainer);
-    const paddingLeft = Number.parseFloat(containerStyle.paddingLeft) || 0;
-    const paddingRight = Number.parseFloat(containerStyle.paddingRight) || 0;
     const optionsRect = options.getBoundingClientRect();
     const chatRect = chat.getBoundingClientRect();
     const optionsVisible = !options.hidden && getComputedStyle(options).display !== "none" && optionsRect.width > 0;
     const chatVisible = WebsiteContainer.classList.contains("with-chat") && getComputedStyle(chat).display !== "none" && chatRect.width > 0;
     const optionsWidth = optionsVisible ? optionsRect.width : 0;
     const chatWidth = chatVisible ? chatRect.width : 0;
+    const gapCount = 1 + Number(optionsVisible) + Number(chatVisible);
     const availableEditorWidth = Math.max(0,
-      WebsiteContainer.clientWidth - paddingLeft - paddingRight - railWidth() - optionsWidth - chatWidth - 24
+      containerInnerWidth() - railWidth() - optionsWidth - chatWidth - columnGap() * gapCount
     );
     const minEditorWidth = compact() ? 280 : 360;
     const constrained = availableEditorWidth < minEditorWidth;
