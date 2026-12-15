@@ -477,9 +477,10 @@ function updateSpecialEditorTabDirtyState(id) {
 }
 
 function syncSpecialEditorDirtyState() {
-  window.darkStudioSyncSettingsDirty?.();
-  if (specialEditorDirty.size > 0) {
-    window.darkStudioDesktop?.setSettingsDirty?.(true);
+  if (typeof window.darkStudioSyncSettingsDirty === "function") {
+    window.darkStudioSyncSettingsDirty();
+  } else {
+    window.darkStudioDesktop?.setSettingsDirty?.(specialEditorDirty.size > 0);
   }
 }
 
