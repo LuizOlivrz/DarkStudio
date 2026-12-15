@@ -1,4 +1,4 @@
-@import url("./index.css");
+﻿@import url("./index.css");
 
 /* --- CORES PRINCIPAIS --- */
 :root {
@@ -18,7 +18,7 @@ body {
   background-color: white;
   color: var(--secondary-color);
   user-select: none;
-  /* Bloqueia seleção de texto */
+  /* Bloqueia seleÃ§Ã£o de texto */
   -webkit-user-select: none;
   /* Safari/Chrome */
   -moz-user-select: none;
@@ -272,7 +272,7 @@ img {
   grid-column: 2;
   grid-row: 1;
   width: 100%;
-  height: 92.2vh; /* 🛠 Concertar altura para ocupar toda a área / Mesma area que o editor! */
+  height: 92.2vh; /* ðŸ›  Concertar altura para ocupar toda a Ã¡rea / Mesma area que o editor! */
   opacity: 0;
   pointer-events: none;
   background-color: #090909;
@@ -293,7 +293,7 @@ img {
   overflow-y: auto;
 }
 
-/* Esconde o checkbox padrão */
+/* Esconde o checkbox padrÃ£o */
 input[type="checkbox"] {
   appearance: none;
   width: 20px;
@@ -410,7 +410,7 @@ p {
   border-radius: 18px 18px 18px 8px;
 }
 
-/* --- ANIMAÇÃO DE ENTRADA DO CHAT --- */
+/* --- ANIMAÃ‡ÃƒO DE ENTRADA DO CHAT --- */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -439,7 +439,7 @@ p {
   animation: msgIn 0.22s forwards ease-out;
 }
 
-/* --- ANIMAÇÃO DE MENSAGEM --- */
+/* --- ANIMAÃ‡ÃƒO DE MENSAGEM --- */
 @keyframes msgIn {
   from {
     transform: translateX(-6px);
@@ -476,7 +476,7 @@ p {
   margin-right: auto;
 }
 
-/* Input e botão */
+/* Input e botÃ£o */
 #input-area {
   width: 100vh;
   display: flex;
@@ -613,7 +613,7 @@ p {
   overflow-wrap: anywhere;
 }
 
-/* Input e botão */
+/* Input e botÃ£o */
 #inline-input-area {
   display: flex;
   box-sizing: border-box;
@@ -797,8 +797,8 @@ input[type="text"] {
 
 /* ===== SCROLLBARS DISCRETAS E RESPONSIVAS ===== */
 
-/* A barra nativa acompanha automaticamente a altura/largura do próprio
-   elemento rolável, inclusive quando o painel é redimensionado. */
+/* A barra nativa acompanha automaticamente a altura/largura do prÃ³prio
+   elemento rolÃ¡vel, inclusive quando o painel Ã© redimensionado. */
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
@@ -833,8 +833,8 @@ input[type="text"] {
   scrollbar-color: rgba(var(--secondary-rgb, 93, 0, 255), .2) transparent;
 }
 
-/* Cada painel mantém sua própria área de rolagem: Options ocupa a altura
-   integral do painel; mensagens ocupam somente a área acima do compositor. */
+/* Cada painel mantÃ©m sua prÃ³pria Ã¡rea de rolagem: Options ocupa a altura
+   integral do painel; mensagens ocupam somente a Ã¡rea acima do compositor. */
 #options,
 #messages,
 #inline-messages {
@@ -1008,7 +1008,7 @@ input[type="text"] {
 }
 
 #config .settings-tree > summary::before {
-  content: "▸";
+  content: "â–¸";
   display: inline-block;
   width: 1.4em;
   transition: transform 0.2s ease;
@@ -1365,7 +1365,7 @@ body {
 
 /* =========================================================
    DARKSTUDIO EXECUTOR
-   Ocupa exatamente a mesma célula do Editor
+   Ocupa exatamente a mesma cÃ©lula do Editor
    ========================================================= */
 
 #executor-panel {
@@ -1420,7 +1420,7 @@ body {
 }
 
 /* =========================================================
-   EDITOR DURANTE EXECUÇÃO
+   EDITOR DURANTE EXECUÃ‡ÃƒO
    ========================================================= */
 
 #main-content {
@@ -2840,7 +2840,7 @@ body {
   cursor: pointer !important;
 }
 
-/* Feed vertical tipo TikTok quando há mais de um link de mídia. */
+/* Feed vertical tipo TikTok quando hÃ¡ mais de um link de mÃ­dia. */
 #mini-player-list {
   height: 100% !important;
   max-height: 100% !important;
@@ -2879,7 +2879,7 @@ body {
   height: 100% !important;
 }
 
-/* Ocultar a barra de rolagem do mini-player sem desativar a navegação. */
+/* Ocultar a barra de rolagem do mini-player sem desativar a navegaÃ§Ã£o. */
 #mini-player,
 #mini-player-list,
 #mini-player-list.mini-player-tiktok-stack {
@@ -2894,7 +2894,7 @@ body {
   height: 0 !important;
 }
 
-/* Feed TikTok interativo também no modo expandido: manter scroll, hover e controles do iframe. */
+/* Feed TikTok interativo tambÃ©m no modo expandido: manter scroll, hover e controles do iframe. */
 #mini-player.is-expanded #mini-player-list.mini-player-tiktok-stack,
 #mini-player.is-expanded-portrait #mini-player-list.mini-player-tiktok-stack,
 #mini-player.is-expanded-landscape #mini-player-list.mini-player-tiktok-stack {
@@ -2932,7 +2932,7 @@ body {
 
 
 
-/* Ocultar a barra de rolagem dentro dos embeds do Spotify sem bloquear a navegação. */
+/* Ocultar a barra de rolagem dentro dos embeds do Spotify sem bloquear a navegaÃ§Ã£o. */
 #mini-player.has-spotify-media #mini-player-list,
 #mini-player.has-spotify-media #mini-player-list .mini-player-item.spotify,
 #mini-player.has-spotify-media #mini-player-list .mini-player-item.spotify iframe {
@@ -2948,7 +2948,7 @@ body {
 }
 
 
-/* Modo ultra compacto do Spotify: impedir que o cartão maior crie rolagem no player. */
+/* Modo ultra compacto do Spotify: impedir que o cartÃ£o maior crie rolagem no player. */
 #mini-player.is-expanded.has-spotify-media #mini-player-list,
 #mini-player.is-expanded.has-spotify-media #mini-player-list .mini-player-item.spotify {
   height: 80px !important;
@@ -3367,7 +3367,7 @@ body {
   box-sizing: border-box;
 }
 
-/* Personaliza o indicador sem sobrescrever a visibilidade automática do Monaco. */
+/* Personaliza o indicador sem sobrescrever a visibilidade automÃ¡tica do Monaco. */
 #main-content .monaco-editor .monaco-scrollable-element > .scrollbar .slider {
   background: rgba(180, 180, 180, 0.45);
 }
@@ -3647,7 +3647,7 @@ body {
 }
 
 
-/* Separador e botão de doações nas configurações */
+/* Separador e botÃ£o de doaÃ§Ãµes nas configuraÃ§Ãµes */
 .donation-separator {
   width: 100%;
   border: 0;
@@ -3777,7 +3777,7 @@ body {
   width: 30px;
   height: 30px;
 }
-/* Ícones Unicode temporários aguardando os SVGs oficiais. */
+/* Ãcones Unicode temporÃ¡rios aguardando os SVGs oficiais. */
 .workspace-launcher-icon {
   display: block;
   font-size: 23px;
@@ -3878,7 +3878,7 @@ body {
 #debugger-section:not(.debugger-open) #debugger-content {
   display: none;
 }
-/* O botão de execução herda o estilo padrão dos botões de opções, como o antigo Limpar editor. */
+/* O botÃ£o de execuÃ§Ã£o herda o estilo padrÃ£o dos botÃµes de opÃ§Ãµes, como o antigo Limpar editor. */
 #debugger-run-button {
   width: 100%;
   min-height: 34px;
@@ -4041,7 +4041,7 @@ body {
   cursor: not-allowed;
 }
 
-/* O diálogo de nomes precisa continuar editável mesmo com a seleção global desativada. */
+/* O diÃ¡logo de nomes precisa continuar editÃ¡vel mesmo com a seleÃ§Ã£o global desativada. */
 #mindmap-name-popup,
 #mindmap-name-popup * {
   pointer-events: auto;
@@ -4058,7 +4058,7 @@ body {
 }
 
 
-/* Mantém os ícones SVG dos nós do Workspace no tamanho compacto definido pelo componente. */
+/* MantÃ©m os Ã­cones SVG dos nÃ³s do Workspace no tamanho compacto definido pelo componente. */
 #mindmap-container .mm-node .mm-icon {
   display: inline-flex;
   flex: 0 0 18px;
@@ -4097,7 +4097,7 @@ body {
 }
 
 
-/* As ações de renomear/excluir pertencem somente à interface mobile. */
+/* As aÃ§Ãµes de renomear/excluir pertencem somente Ã  interface mobile. */
 @media (min-width: 701px) {
   #explorer-files .explorer-inline-action { display: none !important; }
 }
@@ -4116,7 +4116,7 @@ body {
 }
 
 
-/* Formas orgânicas animadas para os seletores principais da interface. */
+/* Formas orgÃ¢nicas animadas para os seletores principais da interface. */
 #workspace-launcher-rail .workspace-launcher,
 #workspace-footer #config-toggle {
   position: relative;
@@ -4272,14 +4272,14 @@ body {
 #workspace-launcher-rail .workspace-launcher.is-active,
 #workspace-launcher-rail .workspace-launcher[aria-pressed="true"],
 #Website-Container.settings-active #workspace-footer #config-toggle {
-  color: oklch(from var(--secondary-color, #a855f7) calc(1 - l) calc(c * (1 - l)) h);
+  color: var(--secondary-color, #a855f7);
 }
 
 #workspace-launcher-rail .workspace-launcher.is-active > svg,
 #workspace-launcher-rail .workspace-launcher[aria-pressed="true"] > svg,
 #Website-Container.settings-active #workspace-footer #Config-SVG {
-  color: oklch(from var(--secondary-color, #a855f7) calc(1 - l) calc(c * (1 - l)) h);
-  fill: currentColor !important;
+  color: #111 !important;
+  fill: #111 !important;
 }
 
 #workspace-launcher-rail .workspace-launcher.is-active > svg *,
@@ -4304,7 +4304,7 @@ body {
 }
 
 
-/* Mantém os SVGs dentro dos seletores e oculta NightCoder no layout desktop/web. */
+/* MantÃ©m os SVGs dentro dos seletores e oculta NightCoder no layout desktop/web. */
 #workspace-launcher-rail .workspace-launcher {
   box-sizing: border-box;
   padding: 8px;
@@ -4333,13 +4333,13 @@ body {
   max-height: 100%;
 }
 
-/* NightCoder continua no HTML e permanece disponível nos layouts compactos. */
+/* NightCoder continua no HTML e permanece disponÃ­vel nos layouts compactos. */
 #workspace-launcher-rail #nightcoder-launcher {
   display: none !important;
 }
 
 
-/* Acabamento compacto dos três painéis principais. */
+/* Acabamento compacto dos trÃªs painÃ©is principais. */
 #main-content,
 #main-content #Editor-Input,
 #options,
@@ -4355,7 +4355,7 @@ body {
   overflow: hidden !important;
 }
 
-/* A rotação compartilhada afeta somente a forma, não o SVG do ícone. */
+/* A rotaÃ§Ã£o compartilhada afeta somente a forma, nÃ£o o SVG do Ã­cone. */
 #workspace-launcher-rail .workspace-launcher::before,
 #workspace-footer #config-toggle::before {
   transform-origin: center;
@@ -4391,7 +4391,7 @@ body {
 }
 
 /* O contraste ativo altera somente a cor herdada pelo SVG.
-   Paths e formas internas preservam seus preenchimentos e traços originais. */
+   Paths e formas internas preservam seus preenchimentos e traÃ§os originais. */
 #workspace-launcher-rail .workspace-launcher.is-active > svg,
 #workspace-launcher-rail .workspace-launcher[aria-pressed="true"] > svg,
 #Website-Container.settings-active #workspace-footer #Config-SVG {
@@ -4399,8 +4399,8 @@ body {
 }
 
 
-/* Mantém a forma Material You perfeitamente circular, mesmo quando
-   a área clicável do seletor é retangular no layout responsivo. */
+/* MantÃ©m a forma Material You perfeitamente circular, mesmo quando
+   a Ã¡rea clicÃ¡vel do seletor Ã© retangular no layout responsivo. */
 #workspace-launcher-rail .workspace-launcher::before {
   inset: 50% auto auto 50%;
   width: 40px;
@@ -4420,7 +4420,7 @@ body {
 }
 
 
-/* Remove os glows dos painéis e do botão de configurações. */
+/* Remove os glows dos painÃ©is e do botÃ£o de configuraÃ§Ãµes. */
 #options {
   box-shadow: none !important;
   animation: none !important;
@@ -4461,7 +4461,7 @@ body {
   box-shadow: none !important;
 }
 
-/* Material You: a forma preenchida mantém o giro compartilhado contínuo. */
+/* Material You: a forma preenchida mantÃ©m o giro compartilhado contÃ­nuo. */
 @media (hover: hover) and (pointer: fine) {
   #workspace-launcher-rail .workspace-launcher::after,
   #workspace-footer #config-toggle::after {
@@ -4504,8 +4504,8 @@ body {
   }
 }
 
-/* Quando #options é recolhido, o conteúdo principal absorve a coluna liberada.
-   A rail permanece fixa e o chat conserva sua própria largura/coluna. */
+/* Quando #options Ã© recolhido, o conteÃºdo principal absorve a coluna liberada.
+   A rail permanece fixa e o chat conserva sua prÃ³pria largura/coluna. */
 #Website-Container:has(> #options[hidden]) {
   grid-template-columns: 44px minmax(0, 1fr) !important;
 }
@@ -4714,7 +4714,7 @@ body {
 }
 
 
-/* Painéis de chat e exceções da animação de inicialização. */
+/* PainÃ©is de chat e exceÃ§Ãµes da animaÃ§Ã£o de inicializaÃ§Ã£o. */
 #network-status {
   opacity: 0;
   visibility: hidden;
@@ -4731,7 +4731,7 @@ body {
   pointer-events: none !important;
 }
 
-/* O chat inline reutiliza o mesmo painel, dimensões e coluna do NightCoder. */
+/* O chat inline reutiliza o mesmo painel, dimensÃµes e coluna do NightCoder. */
 #chat.inline-mode {
   display: flex !important;
   min-width: 0;
@@ -4792,7 +4792,7 @@ body {
 }
 #inline-send { flex: 0 0 auto; }
 
-/* A visibilidade pós-construção depende do estado funcional de cada recurso. */
+/* A visibilidade pÃ³s-construÃ§Ã£o depende do estado funcional de cada recurso. */
 html.ds-boot-building body #network-status,
 html.ds-boot-building body #mini-player,
 html.ds-boot-building body #chat {
@@ -4810,7 +4810,7 @@ html.ds-boot-complete body #chat.is-open {
   to { opacity: 1; }
 }
 
-/* Construção coreografada: o relógio começa depois do carregamento dos módulos. */
+/* ConstruÃ§Ã£o coreografada: o relÃ³gio comeÃ§a depois do carregamento dos mÃ³dulos. */
 html.ds-boot-building body #main-content {
   animation: ds-build-editor 760ms cubic-bezier(.2, .85, .3, 1) 60ms both;
 }
@@ -4947,15 +4947,15 @@ html.ds-boot-building body #signature {
   backdrop-filter: blur(var(--bg-blur, 10px)) !important;
 }
 
-/* O painel Options permanece estável ao passar o ponteiro. */
+/* O painel Options permanece estÃ¡vel ao passar o ponteiro. */
 #options:hover {
   transform: none !important;
 }
 
 
 /* Oculta visualmente as barras nativas sem desativar a rolagem.
-   Como a barra pertence ao próprio scroll container, sua área acompanha
-   automaticamente toda alteração de altura/largura do elemento. */
+   Como a barra pertence ao prÃ³prio scroll container, sua Ã¡rea acompanha
+   automaticamente toda alteraÃ§Ã£o de altura/largura do elemento. */
 * {
   scrollbar-width: none !important;
   -ms-overflow-style: none !important;
@@ -5024,7 +5024,7 @@ html:not(.desktop-app) #system-now-playing-option {
 }
 
 
-/* NightCoder: revelação progressiva com uma onda curta nas letras atuais. */
+/* NightCoder: revelaÃ§Ã£o progressiva com uma onda curta nas letras atuais. */
 #messages .nightcoder-reveal-chunk {
   opacity: 0;
   transition: opacity 90ms linear;
@@ -5075,9 +5075,9 @@ html:not(.desktop-app) #system-now-playing-option {
 #workspace-launcher-rail .workspace-launcher[aria-pressed="true"] > svg *,
 #Website-Container.settings-active #workspace-footer #Config-SVG,
 #Website-Container.settings-active #workspace-footer #Config-SVG * {
-  color: #000 !important;
-  fill: #000 !important;
-  stroke: #000 !important;
+  color: #111 !important;
+  fill: #111 !important;
+  stroke: #111 !important;
 }
 
 #workspace-launcher-rail .workspace-launcher::before,
@@ -5407,7 +5407,7 @@ html:not(.desktop-app) #system-now-playing-option {
     animation: none !important;
   }
 
-  /* Sem marquee, o texto longo precisa terminar em reticências em vez de
+  /* Sem marquee, o texto longo precisa terminar em reticÃªncias em vez de
      ser cortado no limite da coluna. */
   #ds-now-playing .ds-now-playing-title,
   #ds-now-playing .ds-now-playing-artist {
@@ -5551,7 +5551,7 @@ html:not(.desktop-app) #system-now-playing-option {
 }
 
 
-/* Os rótulos textuais da barra são exibidos apenas no layout mobile. */
+/* Os rÃ³tulos textuais da barra sÃ£o exibidos apenas no layout mobile. */
 .workspace-launcher-label { display: none; }
 
 
@@ -5586,7 +5586,7 @@ html:not(.desktop-app) #system-now-playing-option {
 #remote-repositories-launcher[hidden] { display:none !important; }
 
 
-/* Separação visual entre extensões integradas e pacotes instalados pelo usuário. */
+/* SeparaÃ§Ã£o visual entre extensÃµes integradas e pacotes instalados pelo usuÃ¡rio. */
 #extensions-panel #extensions-integrated,
 #extensions-panel #extensions-installed { margin-top: 22px; }
 #extensions-panel #extensions-integrated > h2,
@@ -5596,7 +5596,7 @@ html:not(.desktop-app) #system-now-playing-option {
   color: var(--secondary-color, #a855f7);
 }
 
-/* Catálogo informativo de extensões e gerenciamento separado em Options. */
+/* CatÃ¡logo informativo de extensÃµes e gerenciamento separado em Options. */
 #extensions-options-view > section { margin-top:22px; }
 #extensions-options-view > section > h3 { margin:0 0 12px; color:var(--secondary-color,#a855f7); font-size:14px; }
 .ds-extension-management-actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 18px; }
@@ -5624,7 +5624,11 @@ html:not(.desktop-app) #system-now-playing-option {
 }
 
 
-/* Texto selecionável nas áreas informativas do aplicativo. */
+/* Texto selecionÃ¡vel nas Ã¡reas informativas do aplicativo. */
 #messages, #messages *, #extensions-panel, #extensions-panel *, #config, #config *, #code-language, #code-language * { -webkit-user-select:text !important; user-select:text !important; }
 #ds-now-playing .ds-now-playing-copy-button { position:absolute; top:0; right:0; z-index:4; width:auto; min-width:0; min-height:22px; padding:2px 7px; border:1px solid color-mix(in srgb,var(--primary-color) 55%,transparent); border-radius:7px; background:rgba(9,9,9,.92); color:var(--text-color,#eee); font-size:10px; line-height:1.2; pointer-events:auto; cursor:pointer; }
 #ds-now-playing .ds-now-playing-copy-button[hidden] { display:none !important; }
+
+
+
+
