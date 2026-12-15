@@ -582,9 +582,11 @@ function renderExtensions() {
   if (panel) {
     panel.dataset.integratedExtensionCount = String(integratedCount);
     panel.dataset.extensionCount = String(records.size + integratedCount);
+    const integratedEnabledCount =
+      optionsIntegratedList?.querySelectorAll('.ds-extension-status[data-state="enabled"]').length || 0;
     panel.dataset.enabledExtensionCount = String(
       [...records.values()].filter(item => item.enabled && !item.manifest.broken).length +
-      (remoteRepositoriesExtension?.isEnabled?.() ? 1 : 0)
+      integratedEnabledCount
     );
   }
   const panic = localStorage.getItem(PANIC_KEY) === "1";
