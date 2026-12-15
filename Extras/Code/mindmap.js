@@ -5331,16 +5331,34 @@ window.addEventListener("darkstudio:remote-workspace-opened", () => {
 });
 
 function waitForEditor() {
+  saveAndRenderEditorTabs();
+  const savedActiveId = activeEditorTabId;
+  const needsEditor = Boolean(savedActiveId) && !WORKBENCH_VIEW_TAB_IDS.has(savedActiveId);
+
   if (!window.editor) {
     window.addEventListener("darkstudio:editor-ready", waitForEditor, {
       once: true,
     });
+    if (needsEditor) window.dispatchEvent(new Event("darkstudio:editor-requested"));
     return;
   }
 
   installWorkspaceAutosave();
-  requestAnimationFrame(() => {
-    if (!currentEditingNode) restoreActiveWorkspaceFile();
+  installSpecialEditorTracking();
+  requestAnimationFrame(async () => {
+    if (
+      savedActiveId &&
+      openEditorTabIds.includes(savedActiveId) &&
+      !WORKBENCH_VIEW_TAB_IDS.has(savedActiveId)
+    ) {
+      await activateEditorTab(savedActiveId, {
+        keepPreviousTab: true,
+        skipResolve: true,
+      });
+    } else if (!currentEditingNode && !WORKBENCH_VIEW_TAB_IDS.has(activeEditorTabId)) {
+      restoreActiveWorkspaceFile();
+    }
+
     const editorSurface = document.getElementById("main-content");
     const container = document.getElementById("Website-Container");
     const editorInput = document.getElementById("Editor-Input");
