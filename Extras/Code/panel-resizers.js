@@ -318,11 +318,15 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
   });
 
   const clampPanelWidths = () => {
-    const minOptions = optionMin();
-    const nextOptions = Math.max(minOptions, Math.min(current("--options-width"), optionsMax()));
-    WebsiteContainer.style.setProperty("--options-width", `${nextOptions}px`);
+    const optionsVisible = options && !options.hidden && getComputedStyle(options).display !== "none";
+    if (optionsVisible) {
+      const minOptions = optionMin();
+      const nextOptions = Math.max(minOptions, Math.min(current("--options-width"), optionsMax()));
+      WebsiteContainer.style.setProperty("--options-width", `${nextOptions}px`);
+    }
 
-    if (WebsiteContainer.classList.contains("with-chat")) {
+    const chatVisible = WebsiteContainer.classList.contains("with-chat") && getComputedStyle(chat).display !== "none";
+    if (chatVisible) {
       const nextChat = Math.max(310, Math.min(current("--chat-width"), chatMax()));
       WebsiteContainer.style.setProperty("--chat-width", `${nextChat}px`);
     }
