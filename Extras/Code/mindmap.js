@@ -4,6 +4,12 @@
 // ============================================================
 
 import { devLog } from "./config.js";
+import {
+  getSettingsJsonText,
+  getKeysJsonText,
+  replaceSettingsFromJson,
+  replaceKeysFromJson,
+} from "./settings-store.js";
 import { detectLanguage } from "./language-detection.js";
 import {
   TEXT_FILE_EXTENSIONS,
@@ -18,26 +24,39 @@ const MAX_LOCAL_STORAGE_STATE_CHARS = 350_000;
 const OPEN_EDITOR_TABS_KEY = "darkstudio-open-editor-tabs-v1";
 const ACTIVE_EDITOR_TAB_KEY = "darkstudio-active-editor-tab-v1";
 const LAST_ACTIVE_EDITOR_TAB_KEY = "darkstudio-last-active-editor-tab-v1";
+const RECENT_EDITOR_FILES_KEY = "darkstudio-recent-editor-files-v1";
 const SETTINGS_EDITOR_TAB_ID = "@darkstudio/settings";
 const EXTENSIONS_EDITOR_TAB_ID = "@darkstudio/extensions";
-const SPECIAL_EDITOR_TAB_IDS = new Set([
+const SETTINGS_JSON_EDITOR_TAB_ID = "@darkstudio/settings.json";
+const KEYS_JSON_EDITOR_TAB_ID = "@darkstudio/keys.json";
+const WORKBENCH_VIEW_TAB_IDS = new Set([
   SETTINGS_EDITOR_TAB_ID,
   EXTENSIONS_EDITOR_TAB_ID,
 ]);
+const SPECIAL_JSON_EDITOR_TAB_IDS = new Set([
+  SETTINGS_JSON_EDITOR_TAB_ID,
+  KEYS_JSON_EDITOR_TAB_ID,
+]);
+const SPECIAL_EDITOR_TAB_IDS = new Set([
+  ...WORKBENCH_VIEW_TAB_IDS,
+  ...SPECIAL_JSON_EDITOR_TAB_IDS,
+]);
+const specialEditorDrafts = new Map();
+const specialEditorDirty = new Set();
+const specialEditorSaveTimers = new Map();
+let specialEditorLoading = false;
+let specialEditorListenerInstalled = false;
 let openEditorTabIds = [];
+let recentEditorFileIds = [];
 let activeEditorTabId = "";
 let lastActiveEditorTabId = "";
 try {
-  const storedTabs = JSON.parse(
-    localStorage.getItem(OPEN_EDITOR_TABS_KEY) || "[]",
-  );
-  if (Array.isArray(storedTabs))
-    openEditorTabIds = storedTabs
-      .filter((id) => typeof id === "string")
-      .slice(-30);
+  const storedTabs = JSON.parse(localStorage.getItem(OPEN_EDITOR_TABS_KEY) || "[]");
+  if (Array.isArray(storedTabs)) openEditorTabIds = storedTabs.filter(id => typeof id === "string").slice(-30);
+  const storedRecent = JSON.parse(localStorage.getItem(RECENT_EDITOR_FILES_KEY) || "[]");
+  if (Array.isArray(storedRecent)) recentEditorFileIds = storedRecent.filter(id => typeof id === "string").slice(0, 30);
   activeEditorTabId = localStorage.getItem(ACTIVE_EDITOR_TAB_KEY) || "";
-  lastActiveEditorTabId =
-    localStorage.getItem(LAST_ACTIVE_EDITOR_TAB_KEY) || "";
+  lastActiveEditorTabId = localStorage.getItem(LAST_ACTIVE_EDITOR_TAB_KEY) || "";
 } catch {}
 let storageQuotaWarningShown = false;
 const SVG_NS = "http://www.w3.org/2000/svg";
