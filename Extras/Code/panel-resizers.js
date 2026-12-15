@@ -13,8 +13,14 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
   const chatDefault = () => compact() ? 310 : 350;
   const rail = document.getElementById("workspace-launcher-rail");
   const railWidth = () => rail?.getBoundingClientRect().width || 44;
-  const chatMax = () => Math.max(310, WebsiteContainer.clientWidth - current("--options-width") - railWidth() - 12);
-  const optionsMax = () => Math.max(optionMin(), WebsiteContainer.clientWidth - (WebsiteContainer.classList.contains("with-chat") ? current("--chat-width") : 0) - railWidth() - 12);
+  const chatMax = () => {
+    const optionsVisible = options && !options.hidden && getComputedStyle(options).display !== "none";
+    return Math.max(310, WebsiteContainer.clientWidth - (optionsVisible ? current("--options-width") : 0) - railWidth() - 12);
+  };
+  const optionsMax = () => {
+    const chatVisible = WebsiteContainer.classList.contains("with-chat") && getComputedStyle(chat).display !== "none";
+    return Math.max(optionMin(), WebsiteContainer.clientWidth - (chatVisible ? current("--chat-width") : 0) - railWidth() - 12);
+  };
 
   WebsiteContainer.style.setProperty("--options-width", `${storedNumber("darkstudio-options-width", optionDefault(), optionMin(), 360)}px`);
   WebsiteContainer.style.setProperty("--chat-width", `${storedNumber("darkstudio-chat-width", chatDefault(), 310, 720)}px`);
