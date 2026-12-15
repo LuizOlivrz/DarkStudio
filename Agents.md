@@ -437,6 +437,7 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 
 | Data e hora | Modelo | Resumo | Referência |
 | --- | --- | --- | --- |
+| 2026/12/15 13:02 -03:00 | ChatGPT [6 Luna] | Conclui as frentes funcionais de extensões integradas, abas JSON especiais e recentes, OAuth seguro no Electron e contrato responsivo dos painéis; adiciona validações e corrige leitura do snapshot de atalhos. | Branch `chatgpt-ajustes-funcionais` |
 | 2026/12/15 12:26 -03:00 | ChatGPT [6 Luna] | Corrige o roteamento das funções GitHub no Electron, considera extensões integradas no estado do catálogo e amplia o contrato responsivo de Options, NightCoder e editor. | Branch `chatgpt-ajustes-funcionais` |
 | 2026/12/14 17:33 -03:00 | GPT [6 - GPT-6] | Corrigiu a coluna do painel de avisos para posicioná-lo abaixo do conteúdo principal no desktop; removeu regra condicional conflitante. | Branch `Padronizar-alertas`; commit 6c020e4 |
 | 2026/12/14 14:04 -03:00 | ChatGPT [6 - GPT-6] | Corrige a renomeação inline de arquivos: Espaço é digitado normalmente, Enter confirma e Escape cancela sem propagação para o botão pai. | Branch `chatgpt-ajustes-funcionais` |
