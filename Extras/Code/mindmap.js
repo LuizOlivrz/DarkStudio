@@ -671,10 +671,11 @@ function saveAndRenderEditorTabs() {
       close.type = "button";
       close.className = "editor-file-tab-close";
       close.textContent = "×";
-      close.addEventListener("click", (event) => {
+      close.addEventListener("click", async (event) => {
         event.stopPropagation();
+        if (!(await resolveSpecialEditorDraft(id))) return;
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          closeEditorTab(id);
+          await closeEditorTab(id);
           return;
         }
         close.disabled = true;
@@ -682,7 +683,7 @@ function saveAndRenderEditorTabs() {
         let fallbackTimer;
         const finishClose = () => {
           window.clearTimeout(fallbackTimer);
-          closeEditorTab(id);
+          void closeEditorTab(id);
         };
         tab.addEventListener(
           "animationend",
