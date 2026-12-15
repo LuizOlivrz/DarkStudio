@@ -2118,10 +2118,27 @@ ${code}
   let settingsJsonDirty = false;
   let keysJsonDirty = false;
   const hasSettingsPendingChanges = () =>
-    hasPendingSettingsChanges() || settingsJsonDirty || keysJsonDirty;
+    hasPendingSettingsChanges() ||
+    settingsJsonDirty ||
+    keysJsonDirty ||
+    Boolean(window.darkStudioHasSpecialEditorChanges?.());
+
+  const syncDesktopSettingsDirty = () => {
+    window.darkStudioDesktop?.setSettingsDirty?.(hasSettingsPendingChanges());
+  };
+  window.darkStudioSyncSettingsDirty = syncDesktopSettingsDirty;
 
   async function applyPendingJsonEditors() {
-    if (!settingsJsonDirty && !keysJsonDirty) return;
+    if (window.darkStudioHasSpecialEditorChanges?.()) {
+      const savedSpecialFiles = await window.darkStudioSaveSpecialEditorFiles?.();
+      if (savedSpecialFiles === false) {
+        throw new Error("Não foi possível salvar settings.json ou keys.json no editor.");
+      }
+    }
+    if (!settingsJsonDirty && !keysJsonDirty) {
+      syncDesktopSettingsDirty();
+      return;
+    }
     const applySettings = settingsJsonDirty;
     const applyKeys = keysJsonDirty;
     const settingsText = document.getElementById("settings-json-editor")?.value || "";
@@ -2140,7 +2157,7 @@ ${code}
   }
 
   window.addEventListener("beforeunload", (event) => {
-    if (!settingsJsonDirty && !keysJsonDirty) return;
+    if (!hasSettingsPendingChanges()) return;
     event.preventDefault();
     event.returnValue = "";
   });
@@ -2169,7 +2186,9 @@ ${code}
       } else if (choice === "discard") {
         settingsJsonDirty = false;
         keysJsonDirty = false;
+        window.darkStudioDiscardSpecialEditorFiles?.();
         discardSettingsSession();
+        syncDesktopSettingsDirty();
       } else return;
     } else if (!opening) {
       settingsJsonDirty = false;
@@ -2366,7 +2385,9 @@ ${code}
     } else if (choice === "discard") {
       settingsJsonDirty = false;
       keysJsonDirty = false;
+      window.darkStudioDiscardSpecialEditorFiles?.();
       discardSettingsSession();
+      syncDesktopSettingsDirty();
     } else return;
     await window.darkStudioDesktop.resolveSettingsClose?.();
   });
@@ -2512,10 +2533,12 @@ ${code}
     true,
   );
 
-  document.addEventListener("keydown", (e) => {
+  document.addEventListener("keydown", async (e) => {
     if (matchesShortcut(e, getShortcut("saveCode"))) {
       e.preventDefault();
       e.stopPropagation();
+      const specialSave = await window.darkStudioSaveSpecialEditorFile?.();
+      if (specialSave !== null && specialSave !== undefined) return;
       downloadCurrentCode();
       return;
     }
