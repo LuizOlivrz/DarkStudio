@@ -2430,9 +2430,16 @@ ${code}
     if (aiSettingsDetails.open) void window.darkStudioLoadNightCoder?.();
   });
 
-  setupPanelResizers(WebsiteContainer, () => {
-    chatOpen = true;
-  });
+  setupPanelResizers(
+    WebsiteContainer,
+    () => {
+      chatOpen = true;
+      window.dispatchEvent(new Event("darkstudio:chat-opening"));
+      void window.darkStudioLoadNightCoder?.();
+      syncNightCoderLauncher(true);
+    },
+    () => closeChatPanel(),
+  );
 
   // ─────────────────────────────────────────────
   // ⚙️ Shortcuts / Atalhos
