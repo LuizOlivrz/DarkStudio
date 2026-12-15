@@ -1,7 +1,7 @@
+import { isRemoteRepositoriesEnabled } from "../Extensions/remote-repositories-extension.js";
+
 const API = "/.netlify/functions/github-api";
 const AUTH = "/.netlify/functions/github-auth";
-
-import { isRemoteRepositoriesEnabled } from "../Extensions/remote-repositories-extension.js";
 const root = document.getElementById("remote-repositories");
 
 if (root) {
@@ -527,12 +527,16 @@ if (root) {
     window.editor.onDidChangeModelContent(updateDirty);
   }
 
-  async function initialize() {
+  async function initialize(authStatusOverride = "") {
     const params = new URLSearchParams(location.search);
-    if (params.has("github")) {
-      const connected = params.get("github") === "connected";
-      message(connected ? "GitHub conectado." : "Não foi possível conectar ao GitHub.", connected ? "success" : "error");
-      history.replaceState({}, "", location.pathname + location.hash);
+    const authStatus = authStatusOverride || params.get("github") || "";
+    if (authStatus) {
+      const connected = authStatus === "connected";
+      message(
+        connected ? "GitHub conectado." : "Não foi possível conectar ao GitHub.",
+        connected ? "success" : "error",
+      );
+      if (params.has("github")) history.replaceState({}, "", location.pathname + location.hash);
     }
     try {
       const session = await api(query({ action: "status" }));
@@ -541,19 +545,39 @@ if (root) {
       logoutButton.hidden = !state.authenticated;
       syncControls();
       if (state.authenticated) await loadRepos();
-      else message("Conecte sua conta GitHub para começar.");
+      else if (!authStatus) message("Conecte sua conta GitHub para começar.");
     } catch (error) {
       message(error.message, "error");
     }
   }
 
-  connectButton.addEventListener("click", () => {
+  connectButton.addEventListener("click", async () => {
     if (state.busy) return;
+    if (
+      window.darkStudioDesktop?.isDesktop === true &&
+      typeof window.darkStudioDesktop.startGithubOAuth === "function"
+    ) {
+      await runBusy("Aguardando autenticação do GitHub…", async () => {
+        try {
+          const result = await window.darkStudioDesktop.startGithubOAuth();
+          if (result?.cancelled) {
+            message("Autenticação cancelada.");
+            return;
+          }
+          if (!result?.ok) {
+            message(result?.message || "Não foi possível conectar ao GitHub.", "error");
+            return;
+          }
+          await initialize(result.status);
+        } catch (error) {
+          message(error.message || "Falha ao iniciar autenticação do GitHub.", "error");
+        }
+      });
+      return;
+    }
+
     const authUrl = new URL(AUTH, location.href);
     authUrl.searchParams.set("action", "login");
-    if (window.darkStudioDesktop?.isDesktop === true) {
-      authUrl.searchParams.set("return_to", "app://darkstudio/index.html");
-    }
     location.href = authUrl.toString();
   });
   logoutButton.addEventListener("click", async () => {
