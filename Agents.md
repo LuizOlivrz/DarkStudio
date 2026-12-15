@@ -371,9 +371,9 @@ A execução desta frente deve ser dividida entre as duas IAs nas branches descr
 - `window.darkStudioWorkspaceSpaceState` contém o estado mais recente do layout.
 - `window.darkStudioGetWorkspaceSpaceState()` retorna uma cópia do estado.
 - `window.darkStudioPanelLayout` expõe `getState()`, `setPriority("options" | "chat")`, `resizeOptions(width)`, `resizeChat(width)` e `refresh()`.
-- O estado inclui `mode` (`balanced`, `options` ou `chat`), `priority`, `constrained`, `editorCollapsed`, `canRestoreEditor`, `preferredPanel`, `availableEditorWidth`, `minEditorWidth`, `maxOptionsWidth`, `maxChatWidth`, `optionsWidth`, `chatWidth`, `optionsVisible` e `chatVisible`.
+- O estado inclui `mode` (`balanced`, `options` ou `chat`), `priority`, `constrained`, `editorCollapsed`, `canRestoreEditor`, `preferredPanel`, `availableEditorWidth`, `minEditorWidth`, `containerWidth`, `innerContainerWidth`, `maxOptionsWidth`, `maxChatWidth`, `optionsWidth`, `chatWidth`, `optionsVisible` e `chatVisible`.
 - O contêiner `#Website-Container` recebe as classes `.ds-editor-space-constrained`, `.ds-space-priority-options` e `.ds-space-priority-chat` conforme o estado; também recebe `data-editor-space-state` e `data-editor-space-priority`.
-- Variáveis CSS disponíveis: `--ds-editor-available-width`, `--ds-options-available-max-width` e `--ds-chat-available-max-width`.
+- Variáveis CSS disponíveis: `--ds-editor-available-width`, `--ds-options-available-max-width` e `--ds-chat-available-max-width`. O limite do chat é dinâmico; não reintroduzir `max-width` fixo na camada visual.
 - O evento `darkstudio:workspace-space-change` envia o estado completo em `event.detail`. O OpenCode deve consumir esses contratos e não duplicar cálculos, persistência de larguras ou regras de prioridade.
 - As alças de redimensionamento permanecem disponíveis quando o editor está recolhido, permitindo reduzir Options ou NightCoder para recuperar o espaço do editor.
 
