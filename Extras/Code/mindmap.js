@@ -827,10 +827,12 @@ async function activateEditorTab(id, options = {}) {
   if (!options.skipResolve && activeEditorTabId !== id &&
       !(await resolveSpecialEditorDraft(activeEditorTabId))) return false;
 
-  if (!openEditorTabIds.includes(id)) openEditorTabIds.push(id);
+  const wasAlreadyOpen = openEditorTabIds.includes(id);
+  if (!wasAlreadyOpen) openEditorTabIds.push(id);
   if (!options.keepPreviousTab) lastActiveEditorTabId = activeEditorTabId;
   syncCurrentEditorToMap();
 
+  let activationSucceeded = false;
   const wasActivatingTab = editorTabTransitionInProgress;
   editorTabTransitionInProgress = true;
   try {
@@ -882,10 +884,15 @@ async function activateEditorTab(id, options = {}) {
       window.darkStudioCurrentSpecialEditorFile = null;
       openNodeInEditor(node);
     }
+    activationSucceeded = true;
   } finally {
     editorTabTransitionInProgress = wasActivatingTab;
+    if (!activationSucceeded && !wasAlreadyOpen) {
+      openEditorTabIds = openEditorTabIds.filter(item => item !== id);
+    }
   }
 
+  if (!activationSucceeded) return false;
   activeEditorTabId = id;
   saveAndRenderEditorTabs();
   return true;
