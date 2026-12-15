@@ -88,6 +88,7 @@ async function writeFiles() {
   return writeQueue;
 }
 const activeSettings=()=>editing&&draft?draft:settings;
+const activeKeys=()=>editing&&draftKeys?draftKeys:keys;
 function dispatchChange(source="application") {
   window.dispatchEvent(new CustomEvent("darkstudio:settingschange",{detail:{source,settings:structuredClone(activeSettings()),keys:structuredClone(activeKeys()),dirty}}));
   if (typeof window.darkStudioSyncSettingsDirty === "function") {
