@@ -759,7 +759,7 @@ async function initializeExtensions() {
       }
       renderExtensions();
     },
-  }).catch((error) => console.warn("DarkStudio: extensões desktop não carregadas.", error));
+  }).then(renderExtensions).catch((error) => console.warn("DarkStudio: extensões desktop não carregadas.", error));
 }
 
 void initializeExtensions();
