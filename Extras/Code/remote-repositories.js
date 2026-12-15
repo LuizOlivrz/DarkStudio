@@ -553,10 +553,11 @@ if (root) {
 
   connectButton.addEventListener("click", async () => {
     if (state.busy) return;
-    if (
-      window.darkStudioDesktop?.isDesktop === true &&
-      typeof window.darkStudioDesktop.startGithubOAuth === "function"
-    ) {
+    if (window.darkStudioDesktop?.isDesktop === true) {
+      if (typeof window.darkStudioDesktop.startGithubOAuth !== "function") {
+        message("Atualize o aplicativo Desktop para usar a autenticação segura do GitHub.", "error");
+        return;
+      }
       await runBusy("Aguardando autenticação do GitHub…", async () => {
         try {
           const result = await window.darkStudioDesktop.startGithubOAuth();
