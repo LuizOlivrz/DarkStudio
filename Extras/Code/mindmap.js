@@ -512,7 +512,7 @@ window.addEventListener("darkstudio:settingschange", () => {
 });
 
 
-async function saveSpecialEditorFile(id, { silent = false } = {}) {
+async function saveSpecialEditorFile(id) {
   if (!SPECIAL_JSON_EDITOR_TAB_IDS.has(id)) return null;
   const content = id === activeEditorTabId && window.editor
     ? window.editor.getValue()
@@ -531,10 +531,8 @@ async function saveSpecialEditorFile(id, { silent = false } = {}) {
     }));
     return true;
   } catch (error) {
-    if (!silent) {
-      const fileName = id === SETTINGS_JSON_EDITOR_TAB_ID ? "settings.json" : "keys.json";
-      await window.darkStudioNotify?.alert?.(`${fileName} inválido: ${error.message}`);
-    }
+    const fileName = id === SETTINGS_JSON_EDITOR_TAB_ID ? "settings.json" : "keys.json";
+    await window.darkStudioNotify?.alert?.(`${fileName} inválido: ${error.message}`);
     return false;
   }
 }
