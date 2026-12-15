@@ -43,7 +43,6 @@ const SPECIAL_EDITOR_TAB_IDS = new Set([
 ]);
 const specialEditorDrafts = new Map();
 const specialEditorDirty = new Set();
-const specialEditorSaveTimers = new Map();
 let specialEditorLoading = false;
 let specialEditorListenerInstalled = false;
 let openEditorTabIds = [];
@@ -496,13 +495,6 @@ function installSpecialEditorTracking() {
     specialEditorDirty.add(id);
     updateSpecialEditorTabDirtyState(id);
     syncSpecialEditorDirtyState();
-
-    const previousTimer = specialEditorSaveTimers.get(id);
-    if (previousTimer) clearTimeout(previousTimer);
-    specialEditorSaveTimers.set(id, setTimeout(() => {
-      specialEditorSaveTimers.delete(id);
-      void saveSpecialEditorFile(id, { silent: true });
-    }, 700));
   });
 }
 
@@ -526,10 +518,6 @@ async function saveSpecialEditorFile(id, { silent = false } = {}) {
     ? window.editor.getValue()
     : specialEditorDrafts.get(id);
   if (typeof content !== "string") return false;
-
-  const timer = specialEditorSaveTimers.get(id);
-  if (timer) clearTimeout(timer);
-  specialEditorSaveTimers.delete(id);
 
   try {
     if (id === SETTINGS_JSON_EDITOR_TAB_ID) await replaceSettingsFromJson(content);
@@ -568,9 +556,6 @@ window.darkStudioResolveSpecialEditorFiles = resolveAllSpecialEditorDrafts;
 
 function discardSpecialEditorFile(id) {
   if (!SPECIAL_JSON_EDITOR_TAB_IDS.has(id)) return;
-  const timer = specialEditorSaveTimers.get(id);
-  if (timer) clearTimeout(timer);
-  specialEditorSaveTimers.delete(id);
   specialEditorDirty.delete(id);
   specialEditorDrafts.delete(id);
   if (id === activeEditorTabId && window.editor) {
