@@ -102,6 +102,9 @@ if (!blockWeb) {
     }
     WebsiteContainer?.classList.remove("with-chat", "chat-resize-hidden");
     WebsiteContainer?.classList.add("no-chat");
+    if (!document.getElementById("options")?.hidden) {
+      window.darkStudioPanelLayout?.setPriority?.("options");
+    }
     chatOpen = false;
     syncNightCoderLauncher(false);
     return wasOpen;
