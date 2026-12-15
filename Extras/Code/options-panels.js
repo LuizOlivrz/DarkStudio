@@ -178,6 +178,9 @@ function setActiveView(view) {
     remoteLauncher?.classList.remove("is-active");
     remoteLauncher?.setAttribute("aria-pressed", "false");
     clearUnsupportedState();
+    window.darkStudioPanelLayout?.setPriority?.(
+      container?.classList.contains("with-chat") ? "chat" : "options",
+    );
     syncMobileOptionsSpace();
     return;
   }
@@ -188,6 +191,7 @@ function setActiveView(view) {
 
   // Extensões controla a própria área de conteúdo; não aciona o recolhimento de Options.
   if (optionsPanel) optionsPanel.hidden = false;
+  window.darkStudioPanelLayout?.setPriority?.("options");
   if (extensionsOptionsView) extensionsOptionsView.hidden = view !== "map";
   if (fileView) fileView.hidden = view !== "files";
   if (debuggerView) debuggerView.hidden = !showDebugger;
