@@ -2164,6 +2164,10 @@ ${code}
 
   async function config() {
     const opening = !WebsiteContainer.classList.contains("settings-active");
+    if (opening && window.darkStudioHasSpecialEditorChanges?.()) {
+      const resolved = await window.darkStudioResolveSpecialEditorFiles?.();
+      if (resolved === false) return;
+    }
     if (opening) beginSettingsSession();
     else if (hasSettingsPendingChanges()) {
       const choice = await window.darkStudioNotify?.choose?.(
