@@ -1,14 +1,7 @@
 const API = "/.netlify/functions/github-api";
 const AUTH = "/.netlify/functions/github-auth";
 
-const REMOTE_EXTENSION_ENABLED_KEY = "darkstudio.bundled-extension.remote-repositories.enabled";
-const EXTENSIONS_PANIC_KEY = "darkstudio.extensions.panic.v1";
-function isRemoteExtensionEnabled() {
-  try {
-    return localStorage.getItem(REMOTE_EXTENSION_ENABLED_KEY) !== "0" &&
-      localStorage.getItem(EXTENSIONS_PANIC_KEY) !== "1";
-  } catch { return true; }
-}
+import { isRemoteRepositoriesEnabled } from "../Extensions/remote-repositories-extension.js";
 const root = document.getElementById("remote-repositories");
 
 if (root) {
@@ -49,7 +42,7 @@ if (root) {
   }
 
   async function api(url, options) {
-    if (!isRemoteExtensionEnabled()) throw new Error("A extensão Repositórios remotos está desativada.");
+    if (!isRemoteRepositoriesEnabled()) throw new Error("A extensão Repositórios remotos está desativada.");
     const response = await fetch(url, {
       credentials: "same-origin",
       cache: "no-store",
@@ -96,7 +89,7 @@ if (root) {
   // Chamado pelo Workspace quando um nó remoto ainda precisa do conteúdo do
   // GitHub. Depois disso o arquivo é aberto normalmente, como qualquer outro.
   window.darkStudioLoadRemoteNode = async (node) => {
-    if (!isRemoteExtensionEnabled() || !node?.isRemote) return false;
+    if (!isRemoteRepositoriesEnabled() || !node?.isRemote) return false;
     const repo = node.remoteRepo || state.repo;
     const branch = node.remoteBranch || state.branch;
     if (!repo || !branch) return false;
@@ -674,5 +667,5 @@ if (root) {
   window.addEventListener("darkstudio:editor-ready", bindEditor);
   bindEditor();
   syncControls();
-  if (isRemoteExtensionEnabled()) void initialize();
+  if (isRemoteRepositoriesEnabled()) void initialize();
 }
