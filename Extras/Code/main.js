@@ -2186,8 +2186,8 @@ ${code}
       } else if (choice === "discard") {
         settingsJsonDirty = false;
         keysJsonDirty = false;
-        window.darkStudioDiscardSpecialEditorFiles?.();
         discardSettingsSession();
+        window.darkStudioDiscardSpecialEditorFiles?.();
         syncDesktopSettingsDirty();
       } else return;
     } else if (!opening) {
@@ -2385,8 +2385,8 @@ ${code}
     } else if (choice === "discard") {
       settingsJsonDirty = false;
       keysJsonDirty = false;
-      window.darkStudioDiscardSpecialEditorFiles?.();
       discardSettingsSession();
+      window.darkStudioDiscardSpecialEditorFiles?.();
       syncDesktopSettingsDirty();
     } else return;
     await window.darkStudioDesktop.resolveSettingsClose?.();
