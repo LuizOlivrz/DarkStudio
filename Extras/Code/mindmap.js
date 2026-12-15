@@ -505,6 +505,20 @@ function installSpecialEditorTracking() {
   });
 }
 
+window.addEventListener("darkstudio:settingschange", () => {
+  const id = activeEditorTabId;
+  if (!SPECIAL_JSON_EDITOR_TAB_IDS.has(id) || specialEditorDirty.has(id) || !window.editor) return;
+  const content = id === SETTINGS_JSON_EDITOR_TAB_ID
+    ? getSettingsJsonText()
+    : getKeysJsonText();
+  if (window.editor.getValue() === content) return;
+  specialEditorLoading = true;
+  window.editor.setValue(content);
+  window.monaco?.editor?.setModelLanguage?.(window.editor.getModel(), "json");
+  specialEditorLoading = false;
+});
+
+
 async function saveSpecialEditorFile(id, { silent = false } = {}) {
   if (!SPECIAL_JSON_EDITOR_TAB_IDS.has(id)) return null;
   const content = id === activeEditorTabId && window.editor
