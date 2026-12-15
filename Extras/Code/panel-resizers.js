@@ -192,7 +192,9 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
   const setOptionsWidth = (value, { persist = true, markPriority = true } = {}) => {
     if (markPriority) {
       lastResizedPanel = "options";
-      try { localStorage.setItem("darkstudio-last-resized-panel", "options"); } catch {}
+      if (persist) {
+        try { localStorage.setItem("darkstudio-last-resized-panel", "options"); } catch {}
+      }
     }
     const clamped = Math.max(optionMin(), Math.min(optionsMax(), value));
     WebsiteContainer.style.setProperty("--options-width", `${clamped}px`);
@@ -209,7 +211,9 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
     if (!closed && !collapsed && value <= 295) {
       if (markPriority) {
         lastResizedPanel = "chat";
-        try { localStorage.setItem("darkstudio-last-resized-panel", "chat"); } catch {}
+        if (persist) {
+          try { localStorage.setItem("darkstudio-last-resized-panel", "chat"); } catch {}
+        }
       }
       WebsiteContainer.classList.remove("with-chat", "chat-resize-hidden");
       WebsiteContainer.classList.add("no-chat");
@@ -235,7 +239,9 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
 
     if (markPriority) {
       lastResizedPanel = "chat";
-      try { localStorage.setItem("darkstudio-last-resized-panel", "chat"); } catch {}
+      if (persist) {
+        try { localStorage.setItem("darkstudio-last-resized-panel", "chat"); } catch {}
+      }
     }
     const clamped = Math.max(310, Math.min(chatMax(), value));
     WebsiteContainer.style.setProperty("--chat-width", `${clamped}px`);
@@ -270,6 +276,7 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
       }
     };
     const stop = () => {
+      try { localStorage.setItem("darkstudio-last-resized-panel", type); } catch {}
       if (type === "options") {
         try { localStorage.setItem("darkstudio-options-width", String(current("--options-width"))); } catch {}
       } else {
