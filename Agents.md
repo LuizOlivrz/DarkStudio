@@ -261,13 +261,13 @@ Quando uma solicitaÃ§Ã£o for dividida entre os dois agentes, mantenha uma br
 
 Regras para esse fluxo:
 1. As duas branches devem partir do mesmo commit de `Fix-Design`, depois do registro do escopo compartilhado.
-2. ChatGPT implementa lÃ³gica, arquitetura, persistÃªncia, integraÃ§Ãµes, tratamento de erros e funcionalidades que possam ser verificadas por cÃ³digo/testes, sem assumir validaÃ§Ã£o visual.
-3. OpenCode implementa os ajustes de apresentaÃ§Ã£o e interaÃ§Ã£o visual e Ã© responsÃ¡vel por validar visualmente posiÃ§Ãµes, dimensÃµes, alinhamentos, cores, animaÃ§Ãµes, responsividade e sobreposiÃ§Ãµes.
-4. Respeite os limites de responsabilidade definidos em cada pedido. Se uma mudanÃ§a exigir trabalho dos dois agentes, documente o contrato entre a lÃ³gica e a interface antes de integrar.
-5. NÃ£o trabalhe na branch do outro agente, nÃ£o faÃ§a cherry-pick, merge ou rebase entre elas durante a execuÃ§Ã£o paralela.
-6. Preserve a branch-base e mantenha as duas entregas independentes atÃ© que ambas estejam concluÃ­das e revisadas. A integraÃ§Ã£o serÃ¡ feita posteriormente, sem merge automÃ¡tico ou antecipado.
-7. Evite editar as mesmas Ã¡reas/arquivos nas duas branches. Quando isso for inevitÃ¡vel, mantenha as alteraÃ§Ãµes pequenas e registre claramente os pontos de integraÃ§Ã£o.
-8. Cada agente deve validar sua prÃ³pria parte e informar o que nÃ£o conseguiu verificar. A validaÃ§Ã£o visual fica sob responsabilidade do OpenCode.
+2. ChatGPT implementa lógica, arquitetura, persistência, integrações, tratamento de erros e funcionalidades que possam ser verificadas por código/testes, sem assumir validação visual.
+3. OpenCode implementa os ajustes de apresentação e interação visual e é responsável por validar visualmente posições, dimensões, alinhamentos, cores, animações, responsividade e sobreposições.
+4. Respeite os limites de responsabilidade definidos em cada pedido. Se uma mudança exigir trabalho dos dois agentes, documente o contrato entre a lógica e a interface antes de integrar.
+5. Não trabalhe na branch do outro agente, não faça cherry-pick, merge ou rebase entre elas durante a execução paralela.
+6. Preserve a branch-base e mantenha as duas entregas independentes até que ambas estejam concluídas e revisadas. A integração será feita posteriormente, sem merge automático ou antecipado.
+7. Evite editar as mesmas áreas/arquivos nas duas branches. Quando isso for inevitável, mantenha as alterações pequenas e registre claramente os pontos de integração.
+8. Cada agente deve validar sua própria parte e informar o que não conseguiu verificar. A validação visual fica sob responsabilidade do OpenCode.
 
 ### Fluxo de trabalho
 
@@ -437,4 +437,5 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluÃ§Ã�
 | 2026/12/14 | ChatGPT [GPT-6] | Corrige a renomeação inline de arquivos: Espaço é digitado normalmente, Enter confirma e Escape cancela sem propagação para o botão pai. | Branch `chatgpt-ajustes-funcionais` |
 | 2026/12/14 | OpenCode | Adiciona espaçamento entre `main-content` e o painel de notificações no desktop sem alterar a coluna ou posição do `options`; validar visualmente em desktop e mobile. | Branch `opencode-ajustes-visuais` |
 | 2026/12/15 | Big Pickle [opencode - big-pickle] | Ajustou cores dos ícones da barra para seguir o tema (SVGs com currentColor), substituiu ícone quebrado de Repositórios Remotos e fez merge das branches chatgpt-ajustes-funcionais e Fix-Design na opencode-ajustes-visuais. | Branch `opencode-ajustes-visuais` |
+
 
