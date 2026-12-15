@@ -31,6 +31,7 @@ const catalogEmptyState = document.getElementById("extensions-catalog-empty");
 const fileInput = document.getElementById("extensions-file-input");
 const folderInput = document.getElementById("extensions-folder-input");
 const records = new Map();
+let remoteRepositoriesExtension = null;
 let nextElementHandle = 0;
 function getExtensionPreview(assets = {}) {
   const candidates = [
@@ -574,10 +575,18 @@ function renderExtensions() {
   if (!list || !optionsList || !emptyState) return;
   // Extensões integradas (como Repositórios Remotos) são registradas em uma
   // lista própria, fora de records. Considere-as ao decidir se o catálogo está vazio.
-  const hasIntegratedExtensions = Boolean(integratedList?.querySelector("[data-extension-id]"));
-  const hasAnyExtensions = records.size > 0 || hasIntegratedExtensions;
+  const integratedCount = integratedList?.querySelectorAll("[data-extension-id]").length || 0;
+  const hasAnyExtensions = records.size > 0 || integratedCount > 0;
   emptyState.hidden = hasAnyExtensions;
   if (catalogEmptyState) catalogEmptyState.hidden = hasAnyExtensions;
+  if (panel) {
+    panel.dataset.integratedExtensionCount = String(integratedCount);
+    panel.dataset.extensionCount = String(records.size + integratedCount);
+    panel.dataset.enabledExtensionCount = String(
+      [...records.values()].filter(item => item.enabled && !item.manifest.broken).length +
+      (remoteRepositoriesExtension?.isEnabled?.() ? 1 : 0)
+    );
+  }
   const panic = localStorage.getItem(PANIC_KEY) === "1";
   const restartAllButton = document.getElementById("extensions-restart-all-button");
   const panicButton = document.getElementById("extensions-panic-button");
@@ -755,7 +764,14 @@ void initializeExtensions();
 
 
 window.addEventListener("message", handleExtensionMessage);
-registerRemoteRepositoriesExtension({ list: integratedList, optionsList: optionsIntegratedList });
+remoteRepositoriesExtension = registerRemoteRepositoriesExtension({
+  list: integratedList,
+  optionsList: optionsIntegratedList,
+});
+window.addEventListener("darkstudio:extension-panic", event => {
+  void remoteRepositoriesExtension?.setPanic?.(Boolean(event.detail?.active));
+});
+window.addEventListener("darkstudio:extensions-changed", renderExtensions);
 renderExtensions();
 
 
