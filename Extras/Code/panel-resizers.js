@@ -15,11 +15,13 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
   const railWidth = () => rail?.getBoundingClientRect().width || 44;
   const chatMax = () => {
     const optionsVisible = options && !options.hidden && getComputedStyle(options).display !== "none";
-    return Math.max(310, WebsiteContainer.clientWidth - (optionsVisible ? current("--options-width") : 0) - railWidth() - 12);
+    const optionsWidth = optionsVisible ? options.getBoundingClientRect().width : 0;
+    return Math.max(310, WebsiteContainer.clientWidth - optionsWidth - railWidth() - 12);
   };
   const optionsMax = () => {
     const chatVisible = WebsiteContainer.classList.contains("with-chat") && getComputedStyle(chat).display !== "none";
-    return Math.max(optionMin(), WebsiteContainer.clientWidth - (chatVisible ? current("--chat-width") : 0) - railWidth() - 12);
+    const chatWidth = chatVisible ? chat.getBoundingClientRect().width : 0;
+    return Math.max(optionMin(), WebsiteContainer.clientWidth - chatWidth - railWidth() - 12);
   };
 
   WebsiteContainer.style.setProperty("--options-width", `${storedNumber("darkstudio-options-width", optionDefault(), optionMin(), 360)}px`);
