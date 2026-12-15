@@ -23,7 +23,7 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
   };
 
   WebsiteContainer.style.setProperty("--options-width", `${storedNumber("darkstudio-options-width", optionDefault(), optionMin(), 360)}px`);
-  WebsiteContainer.style.setProperty("--chat-width", `${storedNumber("darkstudio-chat-width", chatDefault(), 310, 720)}px`);
+  WebsiteContainer.style.setProperty("--chat-width", `${storedNumber("darkstudio-chat-width", chatDefault(), 310, Number.MAX_SAFE_INTEGER)}px`);
 
   const editor = document.getElementById("main-content");
   const options = document.getElementById("options");
