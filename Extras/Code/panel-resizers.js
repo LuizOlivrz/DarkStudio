@@ -277,8 +277,8 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
       const nextWidth = startWidth + delta;
       if (type === "options") {
         setOptionsWidth(nextWidth, { persist: false });
-      } else if (!chatIsHidden && delta >= 50) {
-        // Fecha o chat quando o usuário o arrasta pelo menos 50 px para dentro.
+      } else if (!chatIsHidden && delta <= -50) {
+        // Fecha o chat quando a borda é arrastada para a direita pelo menos 50 px.
         setChatWidth(295, { persist: false });
       } else {
         setChatWidth(nextWidth, { persist: false });
