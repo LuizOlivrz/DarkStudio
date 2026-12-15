@@ -667,7 +667,7 @@ app.whenReady().then(async () => {
 
   await protocol.handle("app", async (request) => {
     const requestUrl = new URL(request.url);
-    const functionMatch = requestUrl.pathname.match(/^\\/\\.netlify\\/functions\\/(github-auth|github-api)$/);
+    const functionMatch = requestUrl.pathname.match(/^\/\.netlify\/functions\/(github-auth|github-api)$/);
     if (functionMatch) {
       const upstream = new URL(requestUrl.pathname + requestUrl.search, "https://darkstudio-code.netlify.app");
       const headers = new Headers(request.headers);
