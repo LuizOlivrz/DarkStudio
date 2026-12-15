@@ -1,4 +1,5 @@
 import { detectLanguage } from "./language-detection.js";
+import { isRemoteRepositoriesEnabled } from "../Extensions/remote-repositories-extension.js";
 
 const container = document.getElementById("Website-Container");
 const fileLauncher = document.getElementById("file-gutter-icon");
@@ -17,16 +18,7 @@ const debuggerToggle = document.getElementById("debugger-toggle");
 const debuggerRunButton = document.getElementById("debugger-run-button");
 const unsupportedOverlay = document.getElementById("debugger-unsupported-overlay");
 let activeView = null;
-const REMOTE_EXTENSION_ENABLED_KEY = "darkstudio.bundled-extension.remote-repositories.enabled";
-const EXTENSIONS_PANIC_KEY = "darkstudio.extensions.panic.v1";
 let remoteRepositoriesModulePromise = null;
-
-function isRemoteRepositoriesEnabled() {
-  try {
-    return localStorage.getItem(REMOTE_EXTENSION_ENABLED_KEY) !== "0" &&
-      localStorage.getItem(EXTENSIONS_PANIC_KEY) !== "1";
-  } catch { return true; }
-}
 function syncRemoteRepositoriesLauncher() {
   const enabled = isRemoteRepositoriesEnabled();
   if (remoteLauncher) remoteLauncher.hidden = !enabled;
