@@ -543,6 +543,14 @@ async function saveSpecialEditorFiles() {
   return true;
 }
 
+async function resolveAllSpecialEditorDrafts() {
+  for (const id of [...specialEditorDirty]) {
+    if (!(await resolveSpecialEditorDraft(id))) return false;
+  }
+  return true;
+}
+window.darkStudioResolveSpecialEditorFiles = resolveAllSpecialEditorDrafts;
+
 function discardSpecialEditorFile(id) {
   if (!SPECIAL_JSON_EDITOR_TAB_IDS.has(id)) return;
   const timer = specialEditorSaveTimers.get(id);
