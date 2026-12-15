@@ -135,6 +135,7 @@ export function registerRemoteRepositoriesExtension({ list, optionsList } = {}) 
   };
   toggle.addEventListener("change",async()=>{if(!await setRemoteRepositoriesEnabled(toggle.selected))render();});
   window.addEventListener("darkstudio:remote-repositories-change",render);
+  window.addEventListener("darkstudio:extension-panic",render);
   window.addEventListener("darkstudio:languagechange",()=>{
     titleRow.querySelector("h2").textContent=t("remoteRepositoriesName"); description.textContent=t("remoteRepositoriesDescription");
     detailed.textContent=t("remoteRepositoriesDetailedDescription"); gallery.setAttribute("aria-label",t("extensionsScreenshots"));
