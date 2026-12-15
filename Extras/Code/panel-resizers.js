@@ -213,6 +213,7 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
       try { localStorage.setItem("darkstudio-options-width", String(clamped)); } catch {}
     }
     layout();
+    return clamped;
   };
 
   const setChatWidth = (value, { persist = true, markPriority = true } = {}) => {
@@ -234,12 +235,12 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
         try { localStorage.setItem("darkstudio-chat-width", "310"); } catch {}
       }
       layout();
-      return;
+      return 0;
     }
 
     // Arrastar a borda do editor para dentro deve realmente abrir o chat,
     // não apenas alterar a largura de um painel que continua em display:none.
-    if ((closed || collapsed) && value < 310) return;
+    if ((closed || collapsed) && value < 310) return current("--chat-width");
     if (closed || collapsed) {
       chat.style.display = "flex";
       chat.style.pointerEvents = "auto";
@@ -260,6 +261,7 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
       try { localStorage.setItem("darkstudio-chat-width", String(clamped)); } catch {}
     }
     layout();
+    return clamped;
   };
 
   const beginResize = (event, type) => {
