@@ -231,9 +231,6 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
       WebsiteContainer.classList.add("no-chat");
       chat.style.display = "none";
       WebsiteContainer.style.setProperty("--chat-width", "310px");
-      if (persist) {
-        try { localStorage.setItem("darkstudio-chat-width", "310"); } catch {}
-      }
       layout();
       return 0;
     }
@@ -292,7 +289,7 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
       try { localStorage.setItem("darkstudio-last-resized-panel", type); } catch {}
       if (type === "options") {
         try { localStorage.setItem("darkstudio-options-width", String(current("--options-width"))); } catch {}
-      } else {
+      } else if (!WebsiteContainer.classList.contains("no-chat")) {
         try { localStorage.setItem("darkstudio-chat-width", String(current("--chat-width"))); } catch {}
       }
       layout();
