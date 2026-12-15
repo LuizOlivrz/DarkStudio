@@ -125,6 +125,7 @@ if (!blockWeb) {
     }
     WebsiteContainer?.classList.remove("no-chat", "chat-resize-hidden");
     WebsiteContainer?.classList.add("with-chat");
+    window.darkStudioPanelLayout?.setPriority?.("chat");
     chatOpen = true;
     syncNightCoderLauncher(true);
     document.getElementById("input")?.focus();
@@ -145,6 +146,7 @@ if (!blockWeb) {
     inlineChat.classList.add("is-open");
     WebsiteContainer?.classList.remove("no-chat", "chat-resize-hidden");
     WebsiteContainer?.classList.add("with-chat");
+    window.darkStudioPanelLayout?.setPriority?.("chat");
     chatOpen = true;
     syncNightCoderLauncher(false);
     return true;
