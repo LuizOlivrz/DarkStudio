@@ -713,6 +713,8 @@ function saveAndRenderEditorTabs() {
     const close = tab.querySelector(".editor-file-tab-close");
     if (label) label.textContent = labelText;
     tab.classList.toggle("editor-special-tab", isSpecialTab);
+    tab.classList.toggle("is-dirty", specialEditorDirty.has(id));
+    tab.setAttribute("data-dirty", String(specialEditorDirty.has(id)));
     tab.setAttribute("aria-selected", String(activeEditorTabId === id));
     tab.title = node?.filePath || labelText;
     close?.setAttribute("aria-label", `Fechar ${labelText}`);
@@ -751,6 +753,7 @@ function showEmptyEditorWorkspace() {
     syncCurrentEditorToMap();
     currentEditingNode = null;
     window.darkStudioWorkspaceCurrentFile = null;
+    window.darkStudioCurrentSpecialEditorFile = null;
     rememberActiveWorkspaceFile(null);
     window.editor?.setValue?.("");
     closeImageViewer();
@@ -938,44 +941,58 @@ window.darkStudioActivateWorkbenchTab = (view) => {
   return false;
 };
 window.darkStudioWorkbenchViewChanged = handleWorkbenchViewChanged;
+window.darkStudioOpenSettingsJson = () => activateEditorTab(SETTINGS_JSON_EDITOR_TAB_ID);
+window.darkStudioOpenKeysJson = () => activateEditorTab(KEYS_JSON_EDITOR_TAB_ID);
+document.getElementById("settings-json-open-editor")?.addEventListener("click", () => {
+  void window.darkStudioOpenSettingsJson();
+});
+document.getElementById("keys-json-open-editor")?.addEventListener("click", () => {
+  void window.darkStudioOpenKeysJson();
+});
 
-function closeEditorTab(id) {
+async function closeEditorTab(id) {
   const index = openEditorTabIds.indexOf(id);
-  if (index < 0) return;
+  if (index < 0) return false;
+  if (!(await resolveSpecialEditorDraft(id))) return false;
   const wasActive = activeEditorTabId === id;
   openEditorTabIds.splice(index, 1);
   if (lastActiveEditorTabId === id) lastActiveEditorTabId = "";
   const fallback = wasActive ? getFallbackEditorTab(id, index) : "";
   if (wasActive) {
     activeEditorTabId = "";
-    if (fallback) activateEditorTab(fallback, { keepPreviousTab: true });
-    else activateEditorTab("");
+    if (fallback) await activateEditorTab(fallback, { keepPreviousTab: true });
+    else await activateEditorTab("");
   } else saveAndRenderEditorTabs();
+  return true;
 }
 
-window.darkStudioCloseEditorTabs = (all = false) => {
+window.darkStudioCloseEditorTabs = async (all = false) => {
   if (all) {
+    for (const id of [...specialEditorDirty]) {
+      if (!(await resolveSpecialEditorDraft(id))) return false;
+    }
     openEditorTabIds = [];
     activeEditorTabId = "";
     lastActiveEditorTabId = "";
+    window.darkStudioCurrentSpecialEditorFile = null;
     showEmptyEditorWorkspace();
     saveAndRenderEditorTabs();
-    return;
+    return true;
   }
-  if (activeEditorTabId) closeEditorTab(activeEditorTabId);
+  if (activeEditorTabId) return closeEditorTab(activeEditorTabId);
+  return false;
 };
 
-window.darkStudioCloseSavedEditorTabs = () => {
-  // O Workspace salva automaticamente o conteúdo local; arquivos remotos só
-  // são considerados salvos quando seu conteúdo coincide com a versão remota.
+window.darkStudioCloseSavedEditorTabs = async () => {
   if (currentEditingNode) syncCurrentEditorToMap();
   const savedIds = openEditorTabIds.filter((id) => {
+    if (SPECIAL_JSON_EDITOR_TAB_IDS.has(id) && specialEditorDirty.has(id)) return false;
     if (!String(id).startsWith("remote::")) return true;
     const node = getNode(id);
     if (!node || !node.remoteLoaded) return true;
     return (node.content || "") === (node.remoteOriginal || "");
   });
-  for (const id of savedIds) closeEditorTab(id);
+  for (const id of savedIds) await closeEditorTab(id);
   return savedIds.length;
 };
 
@@ -4768,13 +4785,12 @@ function setEditorLanguage(node) {
 }
 
 function syncCurrentEditorToMap() {
-  if (
-    !currentEditingNode ||
-    !window.editor ||
-    typeof window.editor.getValue !== "function"
-  ) {
+  if (!window.editor || typeof window.editor.getValue !== "function") return;
+  if (SPECIAL_JSON_EDITOR_TAB_IDS.has(activeEditorTabId)) {
+    specialEditorDrafts.set(activeEditorTabId, window.editor.getValue());
     return;
   }
+  if (!currentEditingNode) return;
 
   currentEditingNode.content = window.editor.getValue();
   if (currentEditingNode.isRemote) return;
@@ -4988,6 +5004,8 @@ function openNodeInEditor(node) {
     lastActiveEditorTabId = activeEditorTabId;
   currentEditingNode = node;
   activeEditorTabId = node.id;
+  window.darkStudioCurrentSpecialEditorFile = null;
+  touchRecentEditorFile(node.id);
   if (!openEditorTabIds.includes(node.id)) openEditorTabIds.push(node.id);
   saveAndRenderEditorTabs();
   window.darkStudioWorkspaceCurrentFile = node;
