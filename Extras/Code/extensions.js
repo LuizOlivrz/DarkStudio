@@ -572,8 +572,12 @@ async function setExtensionEnabled(extension, enabled) {
 
 function renderExtensions() {
   if (!list || !optionsList || !emptyState) return;
-  emptyState.hidden = records.size > 0;
-  if (catalogEmptyState) catalogEmptyState.hidden = records.size > 0;
+  // Extensões integradas (como Repositórios Remotos) são registradas em uma
+  // lista própria, fora de records. Considere-as ao decidir se o catálogo está vazio.
+  const hasIntegratedExtensions = Boolean(integratedList?.querySelector("[data-extension-id]"));
+  const hasAnyExtensions = records.size > 0 || hasIntegratedExtensions;
+  emptyState.hidden = hasAnyExtensions;
+  if (catalogEmptyState) catalogEmptyState.hidden = hasAnyExtensions;
   const panic = localStorage.getItem(PANIC_KEY) === "1";
   const restartAllButton = document.getElementById("extensions-restart-all-button");
   const panicButton = document.getElementById("extensions-panic-button");
