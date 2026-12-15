@@ -664,7 +664,6 @@ async function hasBinaryContent(file) {
         <span class="ds-now-playing-artist"></span>
       </div>
     </div>
-    <button class="ds-now-playing-copy-button" type="button" data-i18n="copyNowPlaying">Copiar dados</button>
   `;
   const workspaceFooter = document.getElementById("workspace-footer");
   const signature = workspaceFooter?.querySelector("#signature");
@@ -674,23 +673,7 @@ async function hasBinaryContent(file) {
   const nowPlayingArtwork = nowPlaying.querySelector(".ds-now-playing-artwork");
   const nowPlayingTitle = nowPlaying.querySelector(".ds-now-playing-title");
   const nowPlayingArtist = nowPlaying.querySelector(".ds-now-playing-artist");
-  const nowPlayingCopyButton = nowPlaying.querySelector(".ds-now-playing-copy-button");
-  let latestNowPlayingSnapshot = null;
   let nowPlayingArtworkFailed = false;
-  nowPlayingCopyButton?.addEventListener("click", async () => {
-    if (!latestNowPlayingSnapshot) return;
-    const snapshot = latestNowPlayingSnapshot;
-    const text = [snapshot.title ? `Música: ${snapshot.title}` : "", snapshot.artist ? `Artista: ${snapshot.artist}` : "", snapshot.album ? `Álbum: ${snapshot.album}` : "", snapshot.source ? `Aplicativo: ${snapshot.source}` : ""].filter(Boolean).join("\n");
-    try {
-      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
-      else {
-        const field = document.createElement("textarea"); field.value = text; field.style.position = "fixed"; field.style.opacity = "0";
-        document.body.appendChild(field); field.select(); const copied = document.execCommand("copy"); field.remove();
-        if (!copied) throw new Error("Copy was not permitted.");
-      }
-      nowPlayingCopyButton.textContent = window.darkStudioTranslate?.("nowPlayingCopied") || "Copiado";
-    } catch { nowPlayingCopyButton.textContent = window.darkStudioTranslate?.("nowPlayingCopyFailed") || "Falha ao copiar"; }
-  });
   nowPlayingArtwork.decoding = "async";
   nowPlayingArtwork.addEventListener("load", () => {
     // Ignore a late load from a thumbnail that was already cleared.
@@ -840,17 +823,12 @@ async function hasBinaryContent(file) {
   });
 
   const renderNowPlaying = (snapshot) => {
-    latestNowPlayingSnapshot = snapshot && typeof snapshot === "object" ? snapshot : null;
     const hasTrack = Boolean(
       snapshot &&
         typeof snapshot.title === "string" &&
         snapshot.title.trim(),
     );
     nowPlaying.hidden = !hasTrack;
-    if (nowPlayingCopyButton) {
-      nowPlayingCopyButton.hidden = !hasTrack;
-      nowPlayingCopyButton.textContent = window.darkStudioTranslate?.("copyNowPlaying") || "Copiar dados";
-    }
     workspaceFooter?.classList.toggle("has-now-playing", hasTrack);
     if (!hasTrack) {
       resetNowPlayingColors();
