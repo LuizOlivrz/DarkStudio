@@ -1,7 +1,11 @@
 // DarkStudio — Panel Resizers
 // Redimensionamento pelas barras entre os painéis.
 
-export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
+export function setupPanelResizers(
+  WebsiteContainer,
+  onChatOpen = () => {},
+  onChatClose = () => {},
+) {
   const storedNumber = (key, fallback, minimum, maximum) => {
     const value = Number(localStorage.getItem(key));
     return Number.isFinite(value) && value >= minimum && value <= maximum ? value : fallback;
@@ -229,7 +233,11 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
       }
       WebsiteContainer.classList.remove("with-chat", "chat-resize-hidden");
       WebsiteContainer.classList.add("no-chat");
+      chat.classList.remove("is-open", "inline-mode");
       chat.style.display = "none";
+      chat.style.pointerEvents = "none";
+      chat.setAttribute("aria-hidden", "true");
+      onChatClose();
       layout();
       return 0;
     }
@@ -238,8 +246,10 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
     // não apenas alterar a largura de um painel que continua em display:none.
     if ((closed || collapsed) && value < 310) return current("--chat-width");
     if (closed || collapsed) {
+      chat.classList.add("is-open");
       chat.style.display = "flex";
       chat.style.pointerEvents = "auto";
+      chat.setAttribute("aria-hidden", "false");
       WebsiteContainer.classList.remove("no-chat", "chat-resize-hidden");
       WebsiteContainer.classList.add("with-chat");
       onChatOpen();
