@@ -84,6 +84,8 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
       mode,
       priority,
       constrained,
+      collapseEditor: constrained,
+      preferredPanel: constrained ? priority : "balanced",
       availableEditorWidth: Math.round(availableEditorWidth),
       minEditorWidth,
       optionsWidth: Math.round(optionsWidth),
@@ -95,6 +97,8 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
     WebsiteContainer.classList.toggle("ds-space-priority-options", constrained && priority === "options");
     WebsiteContainer.classList.toggle("ds-space-priority-chat", constrained && priority === "chat");
     WebsiteContainer.dataset.editorSpaceState = mode;
+    WebsiteContainer.dataset.editorSpacePriority = next.preferredPanel;
+    WebsiteContainer.style.setProperty("--ds-editor-available-width", `${next.availableEditorWidth}px`);
     window.darkStudioWorkspaceSpaceState = next;
     if (JSON.stringify(next) !== workspaceSpaceState) {
       workspaceSpaceState = JSON.stringify(next);
