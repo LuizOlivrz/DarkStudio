@@ -267,5 +267,9 @@
   "extensionDesktopOnly": "Disponível somente no aplicativo Desktop.",
   "copyNowPlaying": "Copiar dados",
   "nowPlayingCopied": "Copiado",
-  "nowPlayingCopyFailed": "Falha ao copiar"
+  "nowPlayingCopyFailed": "Falha ao copiar",
+  "codeLanguageProblems": "Problemas encontrados",
+  "codeLanguageLines": "Linhas",
+  "codeLanguageCharacters": "Caracteres",
+  "codeLanguageUntitled": "Arquivo sem nome"
 }

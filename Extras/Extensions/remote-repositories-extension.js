@@ -31,7 +31,12 @@ export async function setRemoteRepositoriesEnabled(enabled) {
   if (!next) {
     const api = window.darkStudioRemoteRepositoriesExtension;
     if (api?.setEnabled && !(await api.setEnabled(false))) return false;
-    try { localStorage.setItem(ENABLED_KEY, "0"); } catch {}
+    try {
+      localStorage.setItem(ENABLED_KEY, "0");
+    } catch {
+      try { await api?.setEnabled?.(true); } catch {}
+      return false;
+    }
   } else {
     try { localStorage.setItem(ENABLED_KEY, "1"); }
     catch { return false; }
@@ -52,7 +57,9 @@ export async function setRemoteRepositoriesEnabled(enabled) {
   if (!next && launcher?.getAttribute("aria-pressed") === "true") {
     window.darkStudioSetActiveView?.("files");
   }
-  window.dispatchEvent(new CustomEvent("darkstudio:remote-repositories-change", { detail: { enabled: next } }));
+  const detail = { id: EXTENSION_ID, enabled: next, integrated: true };
+  window.dispatchEvent(new CustomEvent("darkstudio:remote-repositories-change", { detail }));
+  window.dispatchEvent(new CustomEvent("darkstudio:extensions-changed", { detail }));
   return true;
 }
 

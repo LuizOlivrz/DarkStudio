@@ -396,6 +396,8 @@ async function hasBinaryContent(file) {
       clearTimeout(workspaceChordTimer);
       if (!event.ctrlKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === "o") {
         event.preventDefault(); event.stopImmediatePropagation(); void chooseWorkspaceFolder();
+      } else if (!event.ctrlKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === "u") {
+        event.preventDefault(); event.stopImmediatePropagation(); window.darkStudioCloseSavedEditorTabs?.();
       }
       return;
     }

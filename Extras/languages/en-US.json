@@ -267,5 +267,9 @@
   "extensionDesktopOnly": "Available only in the Desktop app.",
   "copyNowPlaying": "Copy details",
   "nowPlayingCopied": "Copied",
-  "nowPlayingCopyFailed": "Copy failed"
+  "nowPlayingCopyFailed": "Copy failed",
+  "codeLanguageProblems": "Problems found",
+  "codeLanguageLines": "Lines",
+  "codeLanguageCharacters": "Characters",
+  "codeLanguageUntitled": "Untitled file"
 }

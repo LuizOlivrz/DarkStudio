@@ -265,5 +265,9 @@
   "extensionDesktopOnly": "Доступно только в приложении Desktop.",
   "copyNowPlaying": "Копировать данные",
   "nowPlayingCopied": "Скопировано",
-  "nowPlayingCopyFailed": "Не удалось скопировать"
+  "nowPlayingCopyFailed": "Не удалось скопировать",
+  "codeLanguageProblems": "Найдено проблем",
+  "codeLanguageLines": "Строки",
+  "codeLanguageCharacters": "Символы",
+  "codeLanguageUntitled": "Файл без имени"
 }

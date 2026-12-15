@@ -20,16 +20,16 @@ protocol.registerSchemesAsPrivileged([{
 
 // Public update manifest; the desktop client never accesses the private source repository.
 const UPDATE_MANIFEST_URLS = [
-  "https://raw.githubusercontent.com/LuizOlivrz/DarkStudio/main/assets/version.json",
-  "https://cdn.jsdelivr.net/gh/LuizOlivrz/DarkStudio@main/assets/version.json",
+  "https://raw.githubusercontent.com/LuizOlivrz/DarkStudio/main/Extras/Assets/version.json",
+  "https://cdn.jsdelivr.net/gh/LuizOlivrz/DarkStudio@main/Extras/Assets/version.json",
 ];
 const UPDATE_ROOT = () => path.join(app.getPath("userData"), "official-updates");
 const ACTIVE_VERSION_FILE = () => path.join(UPDATE_ROOT(), "active.json");
 const PROJECT_ROOT = path.resolve(__dirname, "..");
-const VERSION_MANIFEST_PATH = path.join(PROJECT_ROOT, "assets", "version.json");
+const VERSION_MANIFEST_PATH = path.join(PROJECT_ROOT, "Extras", "Assets", "version.json");
 
 async function readVersionManifest(root = PROJECT_ROOT) {
-  const manifestPath = root === PROJECT_ROOT ? VERSION_MANIFEST_PATH : path.join(root, "assets", "version.json");
+  const manifestPath = root === PROJECT_ROOT ? VERSION_MANIFEST_PATH : path.join(root, "Extras", "assets", "version.json");
   const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
   if (
     manifest?.product !== "DarkStudio" ||
@@ -593,7 +593,12 @@ function createWindow() {
   win.on("move", saveWindowState);
   win.on("maximize", saveWindowState);
   win.on("unmaximize", saveWindowState);
-  win.on("close", () => {
+  win.on("close", (event) => {
+    if (settingsDirtyWindows.has(win.webContents.id) && !settingsCloseApproved.has(win)) {
+      event.preventDefault();
+      win.webContents.send("darkstudio:settings:close-requested");
+      return;
+    }
     clearTimeout(saveWindowStateTimer);
     // Persist synchronously so closing the app immediately does not lose the last bounds.
     try {
@@ -644,6 +649,7 @@ function createWindow() {
         session.child.kill();
       }
     }
+    settingsDirtyWindows.delete(terminalOwnerId);
     mediaSessionSubscribers.delete(terminalOwnerId);
     void stopMediaSessionMonitorWhenUnused();
   });
@@ -656,11 +662,42 @@ app.whenReady().then(async () => {
     process.env.DARKSTUDIO_VERSION = (await readVersionManifest()).version;
   } catch (error) {
     process.env.DARKSTUDIO_VERSION = "0.0.0";
-    console.error("DarkStudio: não foi possível carregar assets/version.json.", error);
+    console.error("DarkStudio: não foi possível carregar Extras/Assets/version.json.", error);
   }
 
   await protocol.handle("app", async (request) => {
     const requestUrl = new URL(request.url);
+    const functionMatch = requestUrl.pathname.match(/^\\/\\.netlify\\/functions\\/(github-auth|github-api)$/);
+    if (functionMatch) {
+      const upstream = new URL(requestUrl.pathname + requestUrl.search, "https://darkstudio-code.netlify.app");
+      const headers = new Headers(request.headers);
+      headers.delete("host");
+      // A sessão OAuth pertence ao domínio Netlify, não ao protocolo app://.
+      // Deixe o Chromium gerenciar os cookies do upstream e não encaminhe
+      // cookies eventualmente associados à origem local do aplicativo.
+      headers.delete("cookie");
+      headers.set("origin", "https://darkstudio-code.netlify.app");
+      headers.set("referer", "https://darkstudio-code.netlify.app/");
+      const options = { method: request.method, headers, redirect: "manual", credentials: "include" };
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        options.body = await request.arrayBuffer();
+      }
+      try {
+        const response = await net.fetch(upstream.toString(), options);
+        return new Response(response.body, {
+          status: response.status,
+          statusText: response.statusText,
+          headers: response.headers,
+        });
+      } catch (error) {
+        console.error("DarkStudio: falha ao acessar função Netlify no Desktop.", error);
+        return new Response(JSON.stringify({ error: "Não foi possível acessar o serviço GitHub." }), {
+          status: 502,
+          headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+        });
+      }
+    }
+
     const requestedPath = decodeURIComponent(requestUrl.pathname || "/index.html");
     const relativePath = requestedPath.replace(/^[/\\]+/, "");
     const safeRelativePath = path.normalize(relativePath);
@@ -687,6 +724,7 @@ app.whenReady().then(async () => {
     return net.fetch(pathToFileURL(bundledPath).toString());
   });
   Menu.setApplicationMenu(null);
+  watchSettingsDirectory();
   createWindow();
   // O monitor de mídia só inicia quando um renderer solicita leitura/assinatura.
   // Atualizações automáticas são exclusivas do executável desktop Windows empacotado.
@@ -708,6 +746,76 @@ const terminalSessions = new Map();
 function isTrustedTerminalEvent(event) {
   return !event.sender.isDestroyed() &&
     String(event.senderFrame?.url || "").startsWith("app://darkstudio/");
+}
+
+const SETTINGS_TEMPLATE_ROOT = path.join(PROJECT_ROOT, "Extras", "settings");
+const SETTINGS_USER_ROOT = () => app.isPackaged ? path.join(app.getPath("userData"), "Extras", "settings") : SETTINGS_TEMPLATE_ROOT;
+const SETTINGS_FILES = ["settings.json", "keys.json"];
+const SETTINGS_MIGRATION_FILE = () => path.join(app.getPath("userData"), "settings-migrated.json");
+const settingsDirtyWindows = new Set();
+const settingsCloseApproved = new WeakSet();
+
+async function ensureSettingsFiles() {
+  const directory=SETTINGS_USER_ROOT();
+  await fs.mkdir(directory,{recursive:true});
+  let initialized=false;
+  try { await fs.access(SETTINGS_MIGRATION_FILE()); initialized=true; } catch {}
+  for(const name of SETTINGS_FILES){
+    const destination=path.join(directory,name);
+    try{await fs.access(destination);}catch{
+      initialized=false;
+      await fs.copyFile(path.join(SETTINGS_TEMPLATE_ROOT,name),destination);
+    }
+  }
+  return {directory,initialized};
+}
+async function readSettingsFiles(){
+  const {directory,initialized}=await ensureSettingsFiles();
+  const [settingsText,keysText]=await Promise.all(SETTINGS_FILES.map(name=>fs.readFile(path.join(directory,name),"utf8")));
+  const settings=JSON.parse(settingsText), keys=JSON.parse(keysText);
+  if(!settings||typeof settings!=="object"||!settings.preferences||typeof settings.preferences!=="object")throw new Error("settings.json inválido.");
+  if(!keys||typeof keys!=="object"||!keys.shortcuts||typeof keys.shortcuts!=="object")throw new Error("keys.json inválido.");
+  return {settings,keys,initialized};
+}
+ipcMain.handle("darkstudio:settings:read",async event=>{
+  if(!isTrustedTerminalEvent(event))throw new Error("Origem não autorizada para ler configurações.");
+  return readSettingsFiles();
+});
+ipcMain.handle("darkstudio:settings:write",async(event,payload={})=>{
+  if(!isTrustedTerminalEvent(event))throw new Error("Origem não autorizada para salvar configurações.");
+  const settingsText=JSON.stringify(payload.settings),keysText=JSON.stringify(payload.keys);
+  if(!settingsText||settingsText.length>20_000_000||!keysText||keysText.length>250_000)return {ok:false,message:"Arquivos de configuração inválidos ou muito grandes."};
+  const settings=JSON.parse(settingsText),keys=JSON.parse(keysText);
+  if(!settings||typeof settings!=="object"||!settings.preferences||typeof settings.preferences!=="object"||!keys||typeof keys!=="object"||!keys.shortcuts||typeof keys.shortcuts!=="object")return {ok:false,message:"Estrutura inválida em settings.json ou keys.json."};
+  const {directory}=await ensureSettingsFiles();
+  for(const [name,content] of [["settings.json",JSON.stringify(settings,null,2)+"\n"],["keys.json",JSON.stringify(keys,null,2)+"\n"]]){
+    const target=path.join(directory,name),temporary=target+".tmp";
+    await fs.writeFile(temporary,content,"utf8");await fs.rename(temporary,target);
+  }
+  await fs.mkdir(path.dirname(SETTINGS_MIGRATION_FILE()),{recursive:true});
+  await fs.writeFile(SETTINGS_MIGRATION_FILE(),JSON.stringify({version:1,completedAt:new Date().toISOString()}),"utf8");
+  return {ok:true};
+});
+ipcMain.handle("darkstudio:settings:dirty",(event,dirty)=>{
+  if(!isTrustedTerminalEvent(event))return false;
+  if(dirty)settingsDirtyWindows.add(event.sender.id);else settingsDirtyWindows.delete(event.sender.id);
+  return true;
+});
+ipcMain.handle("darkstudio:settings:resolve-close",event=>{
+  if(!isTrustedTerminalEvent(event))return false;
+  const win=BrowserWindow.fromWebContents(event.sender);if(!win||win.isDestroyed())return false;
+  settingsDirtyWindows.delete(event.sender.id);settingsCloseApproved.add(win);win.close();return true;
+});
+function watchSettingsDirectory(){
+  void ensureSettingsFiles().then(({directory})=>{
+    try{
+      const watcher=fsSync.watch(directory,(_event,filename)=>{
+        if(!filename||!SETTINGS_FILES.includes(String(filename)))return;
+        for(const win of BrowserWindow.getAllWindows())if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send("darkstudio:settings:changed");
+      });
+      watcher.on("error",()=>watcher.close());
+    }catch(error){console.warn("DarkStudio: não foi possível observar os arquivos de configuração.",error);}
+  }).catch(error=>console.error("DarkStudio: falha ao preparar arquivos de configuração.",error));
 }
 
 function terminalSessionKey(senderId, terminalId) {

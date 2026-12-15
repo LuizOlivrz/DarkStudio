@@ -700,6 +700,20 @@ window.darkStudioCloseEditorTabs = (all = false) => {
   if (activeEditorTabId) closeEditorTab(activeEditorTabId);
 };
 
+window.darkStudioCloseSavedEditorTabs = () => {
+  // O Workspace salva automaticamente o conteúdo local; arquivos remotos só
+  // são considerados salvos quando seu conteúdo coincide com a versão remota.
+  if (currentEditingNode) syncCurrentEditorToMap();
+  const savedIds = openEditorTabIds.filter((id) => {
+    if (!String(id).startsWith("remote::")) return true;
+    const node = getNode(id);
+    if (!node || !node.remoteLoaded) return true;
+    return (node.content || "") === (node.remoteOriginal || "");
+  });
+  for (const id of savedIds) closeEditorTab(id);
+  return savedIds.length;
+};
+
 window.darkStudioCycleEditorTab = (direction = 1) => {
   if (!openEditorTabIds.length) return false;
   const currentIndex = openEditorTabIds.indexOf(activeEditorTabId);
@@ -1720,17 +1734,18 @@ function beginExplorerFileRename(node, label, options = {}) {
   input.addEventListener("click", (event) => event.stopPropagation());
   input.addEventListener("dblclick", (event) => event.stopPropagation());
   input.addEventListener("keydown", (event) => {
+    // O input fica dentro do botão do arquivo. Interrompa a propagação de
+    // todas as teclas para impedir que Espaço ative o botão pai e encerre
+    // a edição. Somente Enter confirma; Escape cancela.
+    event.stopPropagation();
     if (event.key === "Enter") {
       event.preventDefault();
-      event.stopPropagation();
       finish(true);
     } else if (event.key === "Escape") {
       event.preventDefault();
-      event.stopPropagation();
       finish(false);
     }
   });
-  input.addEventListener("blur", () => finish(true));
   input.focus();
   input.select();
 }

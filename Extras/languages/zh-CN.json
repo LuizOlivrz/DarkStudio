@@ -256,5 +256,9 @@
   "extensionDesktopOnly": "仅在 Desktop 桌面应用中可用。",
   "copyNowPlaying": "复制数据",
   "nowPlayingCopied": "已复制",
-  "nowPlayingCopyFailed": "复制失败"
+  "nowPlayingCopyFailed": "复制失败",
+  "codeLanguageProblems": "发现的问题",
+  "codeLanguageLines": "行数",
+  "codeLanguageCharacters": "字符数",
+  "codeLanguageUntitled": "未命名文件"
 }
