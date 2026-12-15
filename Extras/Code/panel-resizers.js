@@ -61,10 +61,13 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
     handle.style.height = `${panelRect.height}px`;
   };
 
-  let lastResizedPanel = "chat";
+  const chatInitiallyVisible = WebsiteContainer.classList.contains("with-chat");
+  let lastResizedPanel = chatInitiallyVisible ? "chat" : "options";
   try {
     const storedPriority = localStorage.getItem("darkstudio-last-resized-panel");
-    if (storedPriority === "options" || storedPriority === "chat") lastResizedPanel = storedPriority;
+    if (storedPriority === "options" || (storedPriority === "chat" && chatInitiallyVisible)) {
+      lastResizedPanel = storedPriority;
+    }
   } catch {}
   let workspaceSpaceState = "";
   let layoutFrame = 0;
