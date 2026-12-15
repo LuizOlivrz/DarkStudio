@@ -156,9 +156,9 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
       optionsRect.height > 0;
     positionHandle(
       optionsHandle,
-      optionsRect.right + optionsGap / 2,
+      editorRect ? optionsRect.right + optionsGap / 2 : optionsRect.right,
       optionsRect,
-      optionsIsVisible && optionsGap > 0,
+      optionsIsVisible && (!editorRect || optionsGap > 0),
       containerRect
     );
 
@@ -167,14 +167,14 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
     const chatRect = chat.getBoundingClientRect();
     const chatGap = chatIsVisible && editorRect ? chatRect.left - editorRect.right : 0;
     const paddingRight = Number.parseFloat(getComputedStyle(WebsiteContainer).paddingRight || "0");
-    const chatHandleCenter = chatIsVisible && editorRect
-      ? editorRect.right + chatGap / 2
+    const chatHandleCenter = chatIsVisible
+      ? editorRect ? editorRect.right + chatGap / 2 : chatRect.left
       : containerRect.left + WebsiteContainer.clientLeft + WebsiteContainer.clientWidth - paddingRight / 2;
     positionHandle(
       chatHandle,
       chatHandleCenter,
       chatIsVisible ? chatRect : editorRect,
-      Boolean(editorRect) && (chatIsVisible ? chatGap > 0 : true),
+      chatIsVisible || Boolean(editorRect),
       containerRect
     );
   };
