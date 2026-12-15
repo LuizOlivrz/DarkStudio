@@ -606,7 +606,8 @@ async function resolveSpecialEditorDraft(id) {
 
 window.darkStudioHasSpecialEditorChanges = () => specialEditorDirty.size > 0;
 window.darkStudioSaveSpecialEditorFile = () =>
-  SPECIAL_JSON_EDITOR_TAB_IDS.has(activeEditorTabId)
+  SPECIAL_JSON_EDITOR_TAB_IDS.has(activeEditorTabId) &&
+  window.darkStudioCurrentSpecialEditorFile === activeEditorTabId
     ? saveSpecialEditorFile(activeEditorTabId)
     : null;
 window.darkStudioSaveSpecialEditorFiles = saveSpecialEditorFiles;
@@ -5097,6 +5098,7 @@ function openNodeInEditor(node) {
 function showBinaryFileState(nodeOrName = "") {
   syncCurrentEditorToMap();
   currentEditingNode = null;
+  window.darkStudioCurrentSpecialEditorFile = null;
   window.darkStudioWorkspaceCurrentFile = null;
   rememberActiveWorkspaceFile(null);
   try {
@@ -5269,6 +5271,7 @@ function closeImageViewer() {
 
 function showImageViewer(node) {
   closeImageViewer();
+  window.darkStudioCurrentSpecialEditorFile = null;
   showEditor();
 
   const mainContent = document.getElementById("main-content");
