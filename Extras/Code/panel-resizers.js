@@ -17,15 +17,21 @@ export function setupPanelResizers(
   const chatDefault = () => compact() ? 310 : 350;
   const rail = document.getElementById("workspace-launcher-rail");
   const railWidth = () => rail?.getBoundingClientRect().width || 44;
+  const containerInnerWidth = () => {
+    const style = getComputedStyle(WebsiteContainer);
+    const padding = (Number.parseFloat(style.paddingLeft) || 0) +
+      (Number.parseFloat(style.paddingRight) || 0);
+    return Math.max(0, WebsiteContainer.clientWidth - padding);
+  };
   const chatMax = () => {
     const optionsVisible = options && !options.hidden && getComputedStyle(options).display !== "none";
     const optionsWidth = optionsVisible ? options.getBoundingClientRect().width : 0;
-    return Math.max(310, WebsiteContainer.clientWidth - optionsWidth - railWidth() - 12);
+    return Math.max(310, containerInnerWidth() - optionsWidth - railWidth() - 12);
   };
   const optionsMax = () => {
     const chatVisible = WebsiteContainer.classList.contains("with-chat") && getComputedStyle(chat).display !== "none";
     const chatWidth = chatVisible ? chat.getBoundingClientRect().width : 0;
-    return Math.max(optionMin(), WebsiteContainer.clientWidth - chatWidth - railWidth() - 12);
+    return Math.max(optionMin(), containerInnerWidth() - chatWidth - railWidth() - 12);
   };
 
   WebsiteContainer.style.setProperty("--options-width", `${storedNumber("darkstudio-options-width", optionDefault(), optionMin(), 360)}px`);
@@ -113,6 +119,7 @@ export function setupPanelResizers(
       availableEditorWidth: Math.round(availableEditorWidth),
       minEditorWidth,
       containerWidth: WebsiteContainer.clientWidth,
+      innerContainerWidth: Math.round(containerInnerWidth()),
       maxOptionsWidth: Math.round(optionsMax()),
       maxChatWidth: Math.round(chatMax()),
       optionsWidth: Math.round(optionsWidth),
