@@ -365,11 +365,27 @@ Abaixo ficam pedidos do usuário que devem ser tratados como pendências de trab
 
 A execução desta frente deve ser dividida entre as duas IAs nas branches descritas em **Trabalho paralelo entre ChatGPT e OpenCode**. Não implemente estes pedidos durante a etapa de registro; eles permanecem pendentes até a execução nas branches designadas.
 
-**ChatGPT — lógica e funcionalidades sem dependência de validação visual**
-1. Investigar por que a extensão de Repositórios Remotos é contabilizada/apresentada de forma diferente das demais extensões. Verificar seu registro, ciclo de vida e integração com o gerenciador; alinhar a arquitetura para que ela seja tratada como extensão de maneira consistente, sem duplicar controles ou estados.
-2. Implementar a abertura dos arquivos `settings.json` e `keys.json` no editor como abas e registrá-los nos arquivos recentes, sem adicioná-los ao workspace/árvore de arquivos. Preservar essa distinção também ao reabrir os arquivos.
-3. Investigar e corrigir o erro de inicialização/carregamento no Electron observado com `npm start`: `net::ERR_FILE_NOT_FOUND`, incluindo a falha `Failed to load URL: app://darkstudio/.netlify/functions/github-auth?action=login` com `ERR_UNEXPECTED`. Identificar a origem da URL e distinguir corretamente recursos locais, rotas da aplicação e funções Netlify no ambiente Electron. Não mascarar o erro nem desabilitar autenticação como contorno.
-4. Implementar a lógica responsiva de gerenciamento de espaço entre Options, chat da IA e editor, expondo estados e mecanismos necessários para a interface visual. O comportamento esperado está detalhado na responsabilidade do OpenCode abaixo.
+### Contratos funcionais implementados pelo ChatGPT
+
+**Distribuição responsiva de Options, NightCoder e editor**
+- `window.darkStudioWorkspaceSpaceState` contém o estado mais recente do layout.
+- `window.darkStudioGetWorkspaceSpaceState()` retorna uma cópia do estado.
+- `window.darkStudioPanelLayout` expõe `getState()`, `setPriority("options" | "chat")`, `resizeOptions(width)`, `resizeChat(width)` e `refresh()`.
+- O estado inclui `mode` (`balanced`, `options` ou `chat`), `priority`, `constrained`, `editorCollapsed`, `canRestoreEditor`, `preferredPanel`, `availableEditorWidth`, `minEditorWidth`, `maxOptionsWidth`, `maxChatWidth`, `optionsWidth`, `chatWidth`, `optionsVisible` e `chatVisible`.
+- O contêiner `#Website-Container` recebe as classes `.ds-editor-space-constrained`, `.ds-space-priority-options` e `.ds-space-priority-chat` conforme o estado; também recebe `data-editor-space-state` e `data-editor-space-priority`.
+- Variáveis CSS disponíveis: `--ds-editor-available-width`, `--ds-options-available-max-width` e `--ds-chat-available-max-width`.
+- O evento `darkstudio:workspace-space-change` envia o estado completo em `event.detail`. O OpenCode deve consumir esses contratos e não duplicar cálculos, persistência de larguras ou regras de prioridade.
+- As alças de redimensionamento permanecem disponíveis quando o editor está recolhido, permitindo reduzir Options ou NightCoder para recuperar o espaço do editor.
+
+**Arquivos de configuração especiais**
+- Os IDs de aba são `@darkstudio/settings.json` e `@darkstudio/keys.json`. São abas especiais do editor, não nós do Workspace/Explorer.
+- `window.darkStudioOpenSettingsJson()` e `window.darkStudioOpenKeysJson()` abrem os arquivos; `window.darkStudioGetRecentEditorFiles()` retorna os recentes e `window.darkStudioOpenRecentEditorFile(id)` reabre um item.
+- O evento `darkstudio:recent-editor-files-change` disponibiliza a lista atualizada em `event.detail.files`.
+- O salvamento/validação é centralizado em `window.darkStudioSaveSpecialEditorFile()` e `window.darkStudioSaveSpecialEditorFiles()`. O OpenCode deve apenas apresentar os estados visuais existentes, como `is-dirty` e `data-dirty`, sem duplicar a lógica de persistência.
+
+**Extensão integrada Repositórios Remotos**
+- O estado de ativação é centralizado em `Extras/Extensions/remote-repositories-extension.js` e compartilhado por Options, pelo módulo da extensão e pelo gerenciador.
+- O gerenciador coordena o ciclo de vida e o modo de pânico. Os cartões de catálogo e de Options são representações da mesma extensão; não criar um segundo toggle nem uma segunda chave de persistência.
 
 **OpenCode — interface, interação visual e validação visual**
 1. Corrigir a cor dos SVGs pretos que ignoram a cor padrão roxa do tema. Os ícones das barras de ferramentas devem seguir a cor padrão configurada pelo usuário, inclusive nos estados selecionado e não selecionado; a cor deve continuar personalizável.
