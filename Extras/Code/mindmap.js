@@ -802,6 +802,7 @@ function loadSpecialEditorTab(id) {
     window.monaco?.editor?.setModelLanguage?.(window.editor.getModel(), "json");
     specialEditorLoading = false;
     window.darkStudioCurrentSpecialEditorFile = id;
+    window.darkStudioRefreshEditorUI?.();
     window.editor.focus?.();
   };
 
