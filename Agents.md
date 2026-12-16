@@ -388,6 +388,19 @@ A execução desta frente deve ser dividida entre as duas IAs nas branches descr
 - O estado de ativação é centralizado em `Extras/Extensions/remote-repositories-extension.js` e compartilhado por Options, pelo módulo da extensão e pelo gerenciador.
 - O gerenciador coordena o ciclo de vida e o modo de pânico. Os cartões de catálogo e de Options são representações da mesma extensão; não criar um segundo toggle nem uma segunda chave de persistência.
 
+### ChatGPT — validação funcional pendente
+
+A implementação dos contratos funcionais acima já está presente nesta branch. Não reimplementar recursos concluídos sem identificar uma regressão. Antes de encerrar a frente, executar e registrar:
+
+1. Executar `npm run check:desktop` com Node.js 22.12 ou superior e corrigir eventuais falhas.
+2. Testar a persistência de `settings.json` e `keys.json`, incluindo reinicialização e sincronização entre JSON e controles da tela Configurações.
+3. Testar as abas especiais de JSON: abrir, editar, salvar com `Ctrl+S`, descartar, reabrir e impedir fechamento com alterações inválidas ou pendentes.
+4. Testar os atalhos configuráveis, incluindo detecção de conflitos e persistência.
+5. Testar os modelos Code Language para código e texto, com todas as variáveis suportadas.
+6. Testar a renomeação no Explorer: Espaço inserido no nome, Enter confirma, Escape cancela e perda de foco não confirma.
+7. Testar a revelação progressiva do NightCoder em respostas curtas e longas, inclusive com preferência por movimento reduzido. Não alterar provedores, modelos ou lógica de geração.
+8. Verificar os contratos de estado/eventos de Options, NightCoder e editor por testes funcionais; a validação visual e os ajustes de apresentação permanecem sob responsabilidade do OpenCode.
+
 **OpenCode — interface, interação visual e validação visual**
 1. Corrigir a cor dos SVGs pretos que ignoram a cor padrão roxa do tema. Os ícones das barras de ferramentas devem seguir a cor padrão configurada pelo usuário, inclusive nos estados selecionado e não selecionado; a cor deve continuar personalizável.
 2. Corrigir o SVG/ícone da estação de arquivos que fica branco quando não está selecionado, garantindo consistência com a cor configurada da barra.
