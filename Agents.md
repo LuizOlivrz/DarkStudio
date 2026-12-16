@@ -400,6 +400,7 @@ A execução desta frente deve ser dividida entre as duas IAs nas branches descr
 9. Aplicar a mesma lógica de distribuição de espaço ao painel Options: ao expandi-lo/esticá-lo até consumir o espaço disponível, o editor deve ceder espaço e ser ocultado/recolhido; deve voltar quando Options for reduzido/recolhido. Evitar lacunas, sobreposições e saltos de layout.
 10. Validar visualmente a interação entre Options, chat da IA e editor em diferentes larguras, incluindo expansão máxima, redução, retorno do editor, alternância de painéis e uso dos atalhos.
 11. Validar visualmente todos os itens desta frente que afetem aparência ou posicionamento: cores dos SVGs, selo de verificação, controles de extensões, animações da barra, bordas, seleção de texto e responsividade. Corrigir regressões encontradas antes de concluir.
+12. Corrigir o espaçamento entre `main-content` e o painel de notificações/avisos no desktop, evitando que fiquem colados. Preservar rigorosamente a posição atual de `options` (coluna/linha e comportamento), sem deslocá-lo para criar o espaçamento. Manter o tratamento responsivo/mobile existente e validar visualmente em diferentes larguras.
 
 **Regras de integração e aceite**
 - As duas IAs devem trabalhar exclusivamente nas respectivas branches: ChatGPT em `chatgpt-ajustes-funcionais` e OpenCode em `opencode-ajustes-visuais`.
@@ -437,6 +438,7 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 
 | Data e hora | Modelo | Resumo | Referência |
 | --- | --- | --- | --- |
+| 2026/12/15 22:42 -03:00 | ChatGPT [GPT-6] | Registra pedido visual de espaçamento entre conteúdo principal e notificações, preservando a posição de Options; nenhuma alteração visual foi implementada nesta branch. | Branch `chatgpt-ajustes-funcionais` |
 | 2026/12/15 13:02 -03:00 | ChatGPT [6 Luna] | Conclui as frentes funcionais de extensões integradas, abas JSON especiais e recentes, OAuth seguro no Electron e contrato responsivo dos painéis; adiciona validações e corrige leitura do snapshot de atalhos. | Branch `chatgpt-ajustes-funcionais` |
 | 2026/12/15 12:26 -03:00 | ChatGPT [6 Luna] | Corrige o roteamento das funções GitHub no Electron, considera extensões integradas no estado do catálogo e amplia o contrato responsivo de Options, NightCoder e editor. | Branch `chatgpt-ajustes-funcionais` |
 | 2026/12/14 17:33 -03:00 | GPT [6 - GPT-6] | Corrigiu a coluna do painel de avisos para posicioná-lo abaixo do conteúdo principal no desktop; removeu regra condicional conflitante. | Branch `Padronizar-alertas`; commit 6c020e4 |
