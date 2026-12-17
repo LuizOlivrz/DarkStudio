@@ -3184,22 +3184,8 @@ ${code}
     console.log("Dev Mode atualizado:", getDevMode());
   });
 
-  function saveCheckboxState() {
-    localStorage.setItem("autoBackground", String(autoCheckbox.checked));
-  }
-
-  function loadCheckboxState() {
-    const savedAuto = localStorage.getItem("autoBackground");
-
-    if (savedAuto !== null) {
-      autoCheckbox.checked = savedAuto === "true";
-      autoBackground = autoCheckbox.checked;
-    }
-
-    if (devModeCheckbox) devModeCheckbox.checked = getDevMode();
-  }
-
-  loadCheckboxState();
+  // O estado de autoBackground é carregado por settings-store.js; o bloco legado
+  // que usava variáveis locais foi removido para não interromper a inicialização.
 
   const seasonalThemeInput = document.getElementById("auto-fest-checkbox");
   const wallpaperColorsInput = document.getElementById(

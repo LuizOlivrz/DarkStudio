@@ -37,10 +37,18 @@ if (rail) {
 
     control.style.setProperty("--ds-toolbar-enter-delay", `${sequence * 120}ms`);
     control.classList.add("ds-toolbar-entering");
-    control.addEventListener("animationend", () => {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(fallback);
       control.classList.remove("ds-toolbar-entering");
       control.style.removeProperty("--ds-toolbar-enter-delay");
-    }, { once: true });
+    };
+    // Em abas em segundo plano o animationend pode não ser disparado; o fallback
+    // garante que o controle volte ao estado normal e possa animar novamente.
+    const fallback = setTimeout(finish, 900);
+    control.addEventListener("animationend", finish, { once: true });
   }
 
   refreshOrder();

@@ -369,20 +369,11 @@ A execução desta frente deve ser dividida entre as duas IAs nas branches descr
 1. Investigar por que a extensão de Repositórios Remotos é contabilizada/apresentada de forma diferente das demais extensões. Verificar seu registro, ciclo de vida e integração com o gerenciador; alinhar a arquitetura para que ela seja tratada como extensão de maneira consistente, sem duplicar controles ou estados.
 2. Implementar a abertura dos arquivos `settings.json` e `keys.json` no editor como abas e registrá-los nos arquivos recentes, sem adicioná-los ao workspace/árvore de arquivos. Preservar essa distinção também ao reabrir os arquivos.
 3. Investigar e corrigir o erro de inicialização/carregamento no Electron observado com `npm start`: `net::ERR_FILE_NOT_FOUND`, incluindo a falha `Failed to load URL: app://darkstudio/.netlify/functions/github-auth?action=login` com `ERR_UNEXPECTED`. Identificar a origem da URL e distinguir corretamente recursos locais, rotas da aplicação e funções Netlify no ambiente Electron. Não mascarar o erro nem desabilitar autenticação como contorno.
-4. Implementar a lógica responsiva de gerenciamento de espaço entre Options, chat da IA e editor, expondo estados e mecanismos necessários para a interface visual. O comportamento esperado está detalhado na responsabilidade do OpenCode abaixo.
+4. Implementar a lógica responsiva de gerenciamento de espaço entre Options, chat da IA e editor, expondo estados e mecanismos necessários para a interface visual. O comportamento esperado foi detalhado na responsabilidade do OpenCode; a contraparte visual correspondente já foi validada na branch `opencode-ajustes-visuais`.
 
 **OpenCode — interface, interação visual e validação visual**
-1. Corrigir a cor dos SVGs pretos que ignoram a cor padrão roxa do tema. Os ícones das barras de ferramentas devem seguir a cor padrão configurada pelo usuário, inclusive nos estados selecionado e não selecionado; a cor deve continuar personalizável.
-2. Corrigir o SVG/ícone da estação de arquivos que fica branco quando não está selecionado, garantindo consistência com a cor configurada da barra.
-3. Corrigir a cor do ícone/selo de verificação, que não acompanha a paleta definida, e reduzir seu tamanho excessivo sem prejudicar a legibilidade.
-4. Padronizar visualmente o controle de ativar/desativar de Repositórios Remotos com o mesmo componente, dimensões, alinhamento e comportamento visual dos controles das demais extensões. Não deve parecer um controle de categoria diferente.
-5. Corrigir a animação de entrada dos ícones/controles da barra de ferramentas: quando a extensão de Repositórios Remotos for ativada e seu ícone for inserido, ele também deve executar a animação padrão de entrada, sem aparecer abruptamente. Aplicar a regra de forma uniforme a elementos inseridos dinamicamente.
-6. Corrigir as diferenças de borda do `main-content`, mantendo o padrão visual e a espessura/raio/alinhamento coerentes com os demais painéis.
-7. Na área de músicas, remover a ação/elemento literal de botão “Copiar dados”. Os dados de música devem permitir seleção normal de texto pelo usuário, exibindo o realce de seleção azul nativo, em vez de oferecer um botão de cópia.
-8. Remover a largura máxima que limita o chat da IA. Quando Options estiver expandido e o espaço horizontal ficar insuficiente, o editor deve ser ocultado/recolhido para priorizar o chat; deve ser possível trazer o editor de volta reduzindo a largura do chat ou usando os atalhos disponíveis.
-9. Aplicar a mesma lógica de distribuição de espaço ao painel Options: ao expandi-lo/esticá-lo até consumir o espaço disponível, o editor deve ceder espaço e ser ocultado/recolhido; deve voltar quando Options for reduzido/recolhido. Evitar lacunas, sobreposições e saltos de layout.
-10. Validar visualmente a interação entre Options, chat da IA e editor em diferentes larguras, incluindo expansão máxima, redução, retorno do editor, alternância de painéis e uso dos atalhos.
-11. Validar visualmente todos os itens desta frente que afetem aparência ou posicionamento: cores dos SVGs, selo de verificação, controles de extensões, animações da barra, bordas, seleção de texto e responsividade. Corrigir regressões encontradas antes de concluir.
+
+Itens visuais 1–11 concluídos na branch `opencode-ajustes-visuais`, com validação por estilos computados, geometria e interação em desktop e mobile; permanecem apenas as pendências funcionais do ChatGPT e a integração posterior das branches.
 
 **Regras de integração e aceite**
 - As duas IAs devem trabalhar exclusivamente nas respectivas branches: ChatGPT em `chatgpt-ajustes-funcionais` e OpenCode em `opencode-ajustes-visuais`.
@@ -420,16 +411,6 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 
 | Data e hora | Modelo | Resumo | Referência |
 | --- | --- | --- | --- |
-| 2026/12/14 10:50 -03:00 | GPT [6 - GPT-6] | Registrou a frente de correções de interface, configurações e estabilidade, dividiu responsabilidades entre ChatGPT e OpenCode e definiu branches paralelas sem implementar as funcionalidades. | Branch `Fix-Design` |
-| 2026/12/14 11:00 -03:00 | GPT [6 - GPT-6] | Padronizou os controles de extensões com Material Web, generalizou a entrada sequencial da barra de ferramentas e documentou a preparação para Crowdin sem alterar o motor i18n. | Branch `Fix-Design` |
-| 2026/12/14 00:05 -03:00 | GPT [6 - GPT-6] | Separou extensões integradas das instaladas pelo usuário, finalizou a extensão remota controlável, adicionou prévias e status de verificação, preservou o Cookie7Sided com o SVG solicitado e removeu o blur do texto. | Branch `Fix-Design` |
-| 2026/12/14 11:00 -03:00 | GPT [6 - GPT-6] | Separou catálogo informativo de extensões e gerenciamento em Options; adicionou suporte a descrições detalhadas e galerias de capturas. | Branch `Fix-Design` |
-| 2026/12/14 00:36 -03:00 | GPT [6 - GPT-6] | Adiciona extração local de paleta da capa do Now Playing e ajuste condicional de contraste para o título e artista. | Branch `Fix-Design` |
-| 2026/12/14 11:00 -03:00 | ChatGPT [6 - GPT-6] | Corrigiu o encaminhamento das funções GitHub no Electron e o retorno do OAuth ao aplicativo. | Branch `chatgpt-ajustes-funcionais`; commit `5bf35db` |
-| 2026/12/14 11:00 -03:00 | ChatGPT [6 - GPT-6] | Corrigiu o estado persistido da extensão remota e adicionou `Ctrl+K U` para fechar abas salvas sem descartar alterações remotas. | Branch `chatgpt-ajustes-funcionais`; commit `328e3f9` |
-| 2026/12/14 11:00 -03:00 | ChatGPT [6 - GPT-6] | Corrigiu o encaminhamento da sessão OAuth no Desktop e expôs o estado responsivo dos painéis para a interface. | Branch `chatgpt-ajustes-funcionais`; commits `8358820`, `454c1f4` |
-| 2026/12/14 00:36 -03:00 | GPT [6 - GPT-6] | Renomeia GitLens para DarkLens, trata ferramentas internas como extensões, remove o selo da assinatura, libera seleção de texto, adiciona cópia dos dados de mídia e melhora o espaçamento das configurações. | Branch `Fix-Design` |
-| 2026/12/13 23:18 -03:00 | Big Pickle [opencode - big-pickle] | Corrigiu a capa vazia do Now Playing, moveu a arte para o canto inferior esquerdo da página e as informações para a faixa livre acima da aba de linguagem, sem sobreposições; estabilizou o espaçamento pós-inicialização do rodapé. | Branch `Fix-no-reprodutor-de-musica` |
 | 2026/12/14 | ChatGPT [GPT-6] | Tornou a detecção automática de CSS dependente de seletores e declarações válidas, evitando classificar textos comuns como CSS. | Branch `chatgpt-ajustes-funcionais` |
 | 2026/12/14 | ChatGPT [GPT-6] | Amplia o indicador Code Language com contagem de problemas, linguagem, caracteres, arquivo e linhas, usando rótulos traduzidos nos catálogos disponíveis. | Branch `chatgpt-ajustes-funcionais` |
 | 2026/12/14 | ChatGPT [GPT-6] | Moveu o manifesto de versão para `Extras/Assets/version.json` e preparou os arquivos canônicos `settings.json` e `keys.json` em `Extras/settings/`. | Branch `chatgpt-ajustes-funcionais` |
@@ -437,5 +418,6 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 | 2026/12/14 | ChatGPT [GPT-6] | Corrige a renomeação inline de arquivos: Espaço é digitado normalmente, Enter confirma e Escape cancela sem propagação para o botão pai. | Branch `chatgpt-ajustes-funcionais` |
 | 2026/12/14 | OpenCode | Adiciona espaçamento entre `main-content` e o painel de notificações no desktop sem alterar a coluna ou posição do `options`; validar visualmente em desktop e mobile. | Branch `opencode-ajustes-visuais` |
 | 2026/12/15 | Big Pickle [opencode - big-pickle] | Ajustou cores dos ícones da barra para seguir o tema (SVGs com currentColor), substituiu ícone quebrado de Repositórios Remotos e fez merge das branches chatgpt-ajustes-funcionais e Fix-Design na opencode-ajustes-visuais. | Branch `opencode-ajustes-visuais` |
+| 2026/12/16 11:43 -03:00 | Big Pickle [opencode - big-pickle] | Padronizou ícones e selo com a paleta configurável, unificou o switch de Repositórios Remotos, removeu o botão de cópia de mídia, ajustou bordas e a distribuição Options/chat/editor, corrigiu bloqueios de inicialização e validou desktop e mobile por estilos computados, geometria e interação. | Branch `opencode-ajustes-visuais`; alterações não commitadas |
 
 

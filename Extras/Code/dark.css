@@ -7,7 +7,7 @@
   --primary-color: #5d00ff;
   --secondary-color: #5d00ff;
   --secondary-rgb: 93, 0, 255;
-  --ds-toolbar-active-icon-color: #111;
+  --ds-toolbar-active-icon-color: var(--secondary-color, #5d00ff);
   --text: #e6e6e6;
 }
 
@@ -3793,13 +3793,13 @@ body {
 }
 .workspace-launcher:hover,
 .workspace-launcher:focus-visible {
-  color: #fff;
+  color: var(--ds-toolbar-active-icon-color, var(--secondary-color, #5d00ff));
   background: rgba(var(--secondary-rgb, 93, 0, 255), .18);
   border-color: rgba(var(--secondary-rgb, 93, 0, 255), .55);
   outline: none;
 }
 .workspace-launcher.is-active {
-  color: #fff;
+  color: var(--ds-toolbar-active-icon-color, var(--secondary-color, #5d00ff));
   background: rgba(var(--secondary-rgb, 93, 0, 255), .3);
   border-color: var(--secondary-color, #5d00ff);
 }
@@ -3940,7 +3940,7 @@ body {
 
 #workspace-launcher-rail #file-gutter-icon.is-active,
 #workspace-launcher-rail #debugger-launcher.is-active {
-  color: #fff;
+  color: var(--ds-toolbar-active-icon-color, var(--secondary-color, #5d00ff));
   background: rgba(var(--secondary-rgb, 93, 0, 255), .3);
 }
 
@@ -4276,18 +4276,11 @@ body {
   color: var(--secondary-color, #a855f7);
 }
 
+/* O ícone ativo herda a cor configurada; a forma do SVG permanece intacta. */
 #workspace-launcher-rail .workspace-launcher.is-active > svg,
 #workspace-launcher-rail .workspace-launcher[aria-pressed="true"] > svg,
 #Website-Container.settings-active #workspace-footer #Config-SVG {
-  color: var(--ds-toolbar-active-icon-color, #111) !important;
-  fill: var(--ds-toolbar-active-icon-color, #111) !important;
-}
-
-#workspace-launcher-rail .workspace-launcher.is-active > svg *,
-#workspace-launcher-rail .workspace-launcher[aria-pressed="true"] > svg *,
-#Website-Container.settings-active #workspace-footer #Config-SVG * {
-  fill: currentColor !important;
-  stroke: currentColor;
+  color: var(--ds-toolbar-active-icon-color, var(--secondary-color, #5d00ff)) !important;
 }
 
 #workspace-launcher-rail .workspace-launcher.is-active::before,
@@ -4391,13 +4384,7 @@ body {
   }
 }
 
-/* O contraste ativo altera somente a cor herdada pelo SVG.
-   Paths e formas internas preservam seus preenchimentos e traços originais. */
-#workspace-launcher-rail .workspace-launcher.is-active > svg,
-#workspace-launcher-rail .workspace-launcher[aria-pressed="true"] > svg,
-#Website-Container.settings-active #workspace-footer #Config-SVG {
-  color: oklch(from var(--secondary-color, #a855f7) calc(1 - l) c h);
-}
+/* Sem inversão de contraste: a cor ativa é a mesma paleta escolhida pelo usuário. */
 
 
 /* Mantém a forma Material You perfeitamente circular, mesmo quando
@@ -5070,15 +5057,12 @@ html:not(.desktop-app) #system-now-playing-option {
   display: none !important;
 }
 
-#workspace-launcher-rail .workspace-launcher.is-active > svg,
-#workspace-launcher-rail .workspace-launcher[aria-pressed="true"] > svg,
-#workspace-launcher-rail .workspace-launcher.is-active > svg *,
-#workspace-launcher-rail .workspace-launcher[aria-pressed="true"] > svg *,
-#Website-Container.settings-active #workspace-footer #Config-SVG,
-#Website-Container.settings-active #workspace-footer #Config-SVG * {
-  color: var(--ds-toolbar-active-icon-color, #111) !important;
-  fill: var(--ds-toolbar-active-icon-color, #111) !important;
-  stroke: var(--ds-toolbar-active-icon-color, #111) !important;
+/* Estados normal e selecionado seguem a mesma cor configurável da barra. */
+#workspace-launcher-rail .workspace-launcher,
+#workspace-launcher-rail .workspace-launcher > svg,
+#workspace-footer #config-toggle,
+#workspace-footer #config-toggle > svg {
+  color: var(--ds-toolbar-active-icon-color, var(--secondary-color, #5d00ff));
 }
 
 #workspace-launcher-rail .workspace-launcher::before,
@@ -5533,6 +5517,13 @@ html:not(.desktop-app) #system-now-playing-option {
   color: var(--secondary-color, #a855f7) !important;
 }
 .ds-extension-status[data-state="broken"] { color: #f87171 !important; }
+.ds-extension-options-hint {
+  display: block;
+  margin: 5px 0 0 !important;
+  font-size: 11px !important;
+  line-height: 1.4;
+  opacity: .72;
+}
 .ds-extension-controls {
   display: flex;
   align-items: center;
@@ -5559,9 +5550,9 @@ html:not(.desktop-app) #system-now-playing-option {
 /* Selo de perfil verificado: SVG oficial sobre a silhueta Cookie7Sided. */
 #workspace-footer #signature { display:inline-flex; align-items:center; gap:.28em; }
 .ds-verified-cookie {
-  position:relative; isolation:isolate; display:inline-grid; width:1em; height:1em;
+  position:relative; isolation:isolate; display:inline-grid; width:.86em; height:.86em;
   flex:0 0 auto; place-items:center; vertical-align:middle;
-  color:var(--ds-verified-check-color, var(--primary-color, #a855f7));
+  color:var(--ds-verified-check-color, var(--secondary-color, #a855f7));
 }
 .ds-verified-cookie::before,
 .ds-verified-cookie::after { content:""; position:absolute; inset:0; pointer-events:none; }
@@ -5575,7 +5566,7 @@ html:not(.desktop-app) #system-now-playing-option {
   -webkit-mask:var(--ds-cookie7-outline) center / 100% 100% no-repeat;
   mask:var(--ds-cookie7-outline) center / 100% 100% no-repeat;
 }
-.ds-verified-cookie svg { position:relative; z-index:1; display:block; width:58%; height:58%; color:inherit; }
+.ds-verified-cookie svg { position:relative; z-index:1; display:block; width:70%; height:70%; color:inherit; }
 .ds-extension-preview {
   display:block; width:min(100%,180px); max-height:112px; margin:0 0 10px;
   border:1px solid rgba(var(--secondary-rgb,93,0,255),.28); border-radius:10px;
@@ -5626,7 +5617,50 @@ html:not(.desktop-app) #system-now-playing-option {
 }
 
 
-/* Texto selecionável nas áreas informativas do aplicativo. */
-#messages, #messages *, #extensions-panel, #extensions-panel *, #config, #config *, #code-language, #code-language * { -webkit-user-select:text !important; user-select:text !important; }
-#ds-now-playing .ds-now-playing-copy-button { position:absolute; top:0; right:0; z-index:4; width:auto; min-width:0; min-height:22px; padding:2px 7px; border:1px solid color-mix(in srgb,var(--primary-color) 55%,transparent); border-radius:7px; background:rgba(9,9,9,.92); color:var(--text-color,#eee); font-size:10px; line-height:1.2; pointer-events:auto; cursor:pointer; }
-#ds-now-playing .ds-now-playing-copy-button[hidden] { display:none !important; }
+/* Texto selecionável nas áreas informativas, incluindo os dados de mídia. */
+#messages, #messages *, #extensions-panel, #extensions-panel *, #config, #config *, #code-language, #code-language *, #ds-now-playing, #ds-now-playing * { -webkit-user-select:text !important; user-select:text !important; }
+
+
+/* Distribuição de espaço: o editor cede lugar quando Options ou o chat expandem.
+   Os estados são fornecidos por panel-resizers.js; a camada visual apenas os consome. */
+/* No desktop o editor cede a coluna inteira; no mobile essa decisão
+   pertence ao drawer de Options, que controla a altura disponível. */
+@media (min-width: 701px) {
+  #Website-Container.ds-editor-space-constrained:not(.settings-active):not(.extensions-active) #main-content,
+  #Website-Container.ds-editor-space-constrained:not(.settings-active):not(.extensions-active) #mindmap-container {
+    display: none !important;
+  }
+}
+
+/* A rail permanece visível e a faixa do editor continua medindo o espaço livre:
+   quando Options ou o chat são reduzidos, o estado volta a ficar equilibrado e
+   o editor reaparece sem saltos. */
+#Website-Container.ds-editor-space-constrained:not(.settings-active):not(.extensions-active).no-chat {
+  grid-template-columns:
+    44px minmax(90px, var(--options-width, 120px)) minmax(0, 1fr) 0 !important;
+}
+#Website-Container.ds-editor-space-constrained:not(.settings-active):not(.extensions-active).with-chat:not(.chat-resize-hidden) {
+  grid-template-columns:
+    44px minmax(90px, var(--options-width, 120px)) minmax(0, 1fr)
+    minmax(310px, var(--chat-width, 350px)) !important;
+}
+#Website-Container.ds-editor-space-constrained:not(.settings-active):not(.extensions-active).chat-resize-hidden {
+  grid-template-columns:
+    44px minmax(90px, var(--options-width, 120px)) minmax(0, 1fr) 10px !important;
+}
+
+@media (max-width: 700px) {
+  #Website-Container.ds-editor-space-constrained:not(.settings-active):not(.extensions-active).no-chat {
+    grid-template-columns:
+      40px minmax(76px, var(--options-width, 90px)) minmax(0, 1fr) 0 !important;
+  }
+  #Website-Container.ds-editor-space-constrained:not(.settings-active):not(.extensions-active).with-chat:not(.chat-resize-hidden) {
+    grid-template-columns:
+      40px minmax(76px, var(--options-width, 90px)) minmax(0, 1fr)
+      minmax(310px, var(--chat-width, 320px)) !important;
+  }
+  #Website-Container.ds-editor-space-constrained:not(.settings-active):not(.extensions-active).chat-resize-hidden {
+    grid-template-columns:
+      40px minmax(76px, var(--options-width, 90px)) minmax(0, 1fr) 10px !important;
+  }
+}

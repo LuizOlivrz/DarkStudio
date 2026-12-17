@@ -12,21 +12,22 @@ export function setupPanelResizers(WebsiteContainer, onChatOpen = () => {}) {
   const chatDefault = compact ? 310 : 350;
   const rail = document.getElementById("workspace-launcher-rail");
   const railWidth = () => rail?.getBoundingClientRect().width || 44;
+  const current = variable => {
+    const value = Number.parseFloat(getComputedStyle(WebsiteContainer).getPropertyValue(variable));
+    return Number.isFinite(value) ? value : 0;
+  };
   const chatMax = () => Math.max(310, WebsiteContainer.clientWidth - current("--options-width") - railWidth() - 12);
   const optionsMax = () => Math.max(optionMin, WebsiteContainer.clientWidth - (WebsiteContainer.classList.contains("with-chat") ? current("--chat-width") : 0) - railWidth() - 12);
 
   WebsiteContainer.style.setProperty("--options-width", `${storedNumber("darkstudio-options-width", optionDefault, optionMin, 360)}px`);
-  WebsiteContainer.style.setProperty("--chat-width", `${storedNumber("darkstudio-chat-width", chatDefault, 310, 720)}px`);
+  // Sem teto fixo: o chat pode crescer até consumir o espaço disponível,
+  // respeitando a rail e o painel Options.
+  WebsiteContainer.style.setProperty("--chat-width", `${storedNumber("darkstudio-chat-width", chatDefault, 310, chatMax())}px`);
 
   const editor = document.getElementById("main-content");
   const options = document.getElementById("options");
   const chat = document.getElementById("chat");
   if (!editor || !options || !chat) return;
-
-  const current = variable => {
-    const value = Number.parseFloat(getComputedStyle(WebsiteContainer).getPropertyValue(variable));
-    return Number.isFinite(value) ? value : 0;
-  };
   const optionsHandle = document.createElement("div");
   optionsHandle.className = "panel-resize-bar";
   optionsHandle.setAttribute("aria-hidden", "true");

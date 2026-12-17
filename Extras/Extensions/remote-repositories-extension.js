@@ -81,9 +81,10 @@ export function registerRemoteRepositoriesExtension({ list, optionsList } = {}) 
   const optionsInfo=document.createElement("div"); optionsInfo.className="ds-extension-info";
   const optionsTitle=document.createElement("h3"),status=document.createElement("p"); status.className="ds-extension-status";
   const controls=document.createElement("div"); controls.className="ds-extension-controls";
-  const toggle=document.createElement("md-switch"); toggle.setAttribute("aria-label",t("remoteRepositoriesToggle"));
+  const toggle=document.createElement("md-switch"); toggle.dataset.extensionId=EXTENSION_ID;
+  toggle.setAttribute("aria-label",t("remoteRepositoriesToggle"));
   const hint=document.createElement("span"); hint.className="ds-extension-options-hint"; hint.textContent=t("extensionOptionsHint");
-  controls.append(toggle,hint); optionsInfo.append(optionsTitle,status); optionsCard.append(optionsInfo,controls); optionsList.appendChild(optionsCard);
+  controls.append(toggle); optionsInfo.append(optionsTitle,status,hint); optionsCard.append(optionsInfo,controls); optionsList.appendChild(optionsCard);
   const render=()=>{
     const enabled=isRemoteRepositoriesEnabled(),panic=localStorage.getItem("darkstudio.extensions.panic.v1")==="1";
     optionsTitle.textContent=t("remoteRepositoriesName"); toggle.selected=enabled; toggle.disabled=panic; toggle.setAttribute("aria-label",t("remoteRepositoriesToggle"));

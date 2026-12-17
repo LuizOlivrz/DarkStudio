@@ -5100,4 +5100,15 @@ html:not(.desktop-app) #system-now-playing-option {
 
 
 /* Texto selecionável nas áreas informativas do layout mobile. */
-#messages, #messages *, #extensions-panel, #extensions-panel *, #config, #config *, #code-language, #code-language * { -webkit-user-select:text !important; user-select:text !important; }
+#messages, #messages *, #extensions-panel, #extensions-panel *, #config, #config *, #code-language, #code-language *, #ds-now-playing, #ds-now-playing * { -webkit-user-select:text !important; user-select:text !important; }
+
+
+/* Em telas compactas o chat já cobre o editor; quando Options expande sem chat,
+   a coluna do editor é recolhida usando o estado exposto por panel-resizers.js. */
+#Website-Container.mobile-options-open.ds-editor-space-constrained:not(.settings-active):not(.extensions-active).no-chat {
+  grid-template-columns: minmax(76px, 1fr) 0 !important;
+}
+#Website-Container.mobile-options-open.ds-editor-space-constrained:not(.settings-active):not(.extensions-active).no-chat #main-content,
+#Website-Container.mobile-options-open.ds-editor-space-constrained:not(.settings-active):not(.extensions-active).no-chat #mindmap-container {
+  display: none !important;
+}
