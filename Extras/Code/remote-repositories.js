@@ -1,14 +1,7 @@
+import { isRemoteRepositoriesEnabled } from "../Extensions/remote-repositories-extension.js";
+
 const API = "/.netlify/functions/github-api";
 const AUTH = "/.netlify/functions/github-auth";
-
-const REMOTE_EXTENSION_ENABLED_KEY = "darkstudio.bundled-extension.remote-repositories.enabled";
-const EXTENSIONS_PANIC_KEY = "darkstudio.extensions.panic.v1";
-function isRemoteExtensionEnabled() {
-  try {
-    return localStorage.getItem(REMOTE_EXTENSION_ENABLED_KEY) !== "0" &&
-      localStorage.getItem(EXTENSIONS_PANIC_KEY) !== "1";
-  } catch { return true; }
-}
 const root = document.getElementById("remote-repositories");
 
 if (root) {
@@ -49,7 +42,7 @@ if (root) {
   }
 
   async function api(url, options) {
-    if (!isRemoteExtensionEnabled()) throw new Error("A extensão Repositórios remotos está desativada.");
+    if (!isRemoteRepositoriesEnabled()) throw new Error("A extensão Repositórios remotos está desativada.");
     const response = await fetch(url, {
       credentials: "same-origin",
       cache: "no-store",
@@ -96,7 +89,7 @@ if (root) {
   // Chamado pelo Workspace quando um nó remoto ainda precisa do conteúdo do
   // GitHub. Depois disso o arquivo é aberto normalmente, como qualquer outro.
   window.darkStudioLoadRemoteNode = async (node) => {
-    if (!isRemoteExtensionEnabled() || !node?.isRemote) return false;
+    if (!isRemoteRepositoriesEnabled() || !node?.isRemote) return false;
     const repo = node.remoteRepo || state.repo;
     const branch = node.remoteBranch || state.branch;
     if (!repo || !branch) return false;
@@ -534,12 +527,16 @@ if (root) {
     window.editor.onDidChangeModelContent(updateDirty);
   }
 
-  async function initialize() {
+  async function initialize(authStatusOverride = "") {
     const params = new URLSearchParams(location.search);
-    if (params.has("github")) {
-      const connected = params.get("github") === "connected";
-      message(connected ? "GitHub conectado." : "Não foi possível conectar ao GitHub.", connected ? "success" : "error");
-      history.replaceState({}, "", location.pathname + location.hash);
+    const authStatus = authStatusOverride || params.get("github") || "";
+    if (authStatus) {
+      const connected = authStatus === "connected";
+      message(
+        connected ? "GitHub conectado." : "Não foi possível conectar ao GitHub.",
+        connected ? "success" : "error",
+      );
+      if (params.has("github")) history.replaceState({}, "", location.pathname + location.hash);
     }
     try {
       const session = await api(query({ action: "status" }));
@@ -548,19 +545,40 @@ if (root) {
       logoutButton.hidden = !state.authenticated;
       syncControls();
       if (state.authenticated) await loadRepos();
-      else message("Conecte sua conta GitHub para começar.");
+      else if (!authStatus) message("Conecte sua conta GitHub para começar.");
     } catch (error) {
       message(error.message, "error");
     }
   }
 
-  connectButton.addEventListener("click", () => {
+  connectButton.addEventListener("click", async () => {
     if (state.busy) return;
+    if (window.darkStudioDesktop?.isDesktop === true) {
+      if (typeof window.darkStudioDesktop.startGithubOAuth !== "function") {
+        message("Atualize o aplicativo Desktop para usar a autenticação segura do GitHub.", "error");
+        return;
+      }
+      await runBusy("Aguardando autenticação do GitHub…", async () => {
+        try {
+          const result = await window.darkStudioDesktop.startGithubOAuth();
+          if (result?.cancelled) {
+            message("Autenticação cancelada.");
+            return;
+          }
+          if (!result?.ok) {
+            message(result?.message || "Não foi possível conectar ao GitHub.", "error");
+            return;
+          }
+          await initialize(result.status);
+        } catch (error) {
+          message(error.message || "Falha ao iniciar autenticação do GitHub.", "error");
+        }
+      });
+      return;
+    }
+
     const authUrl = new URL(AUTH, location.href);
     authUrl.searchParams.set("action", "login");
-    if (window.darkStudioDesktop?.isDesktop === true) {
-      authUrl.searchParams.set("return_to", "app://darkstudio/index.html");
-    }
     location.href = authUrl.toString();
   });
   logoutButton.addEventListener("click", async () => {
@@ -674,5 +692,5 @@ if (root) {
   window.addEventListener("darkstudio:editor-ready", bindEditor);
   bindEditor();
   syncControls();
-  if (isRemoteExtensionEnabled()) void initialize();
+  if (isRemoteRepositoriesEnabled()) void initialize();
 }

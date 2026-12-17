@@ -102,6 +102,9 @@ if (!blockWeb) {
     }
     WebsiteContainer?.classList.remove("with-chat", "chat-resize-hidden");
     WebsiteContainer?.classList.add("no-chat");
+    if (!document.getElementById("options")?.hidden) {
+      window.darkStudioPanelLayout?.setPriority?.("options");
+    }
     chatOpen = false;
     syncNightCoderLauncher(false);
     return wasOpen;
@@ -125,6 +128,7 @@ if (!blockWeb) {
     }
     WebsiteContainer?.classList.remove("no-chat", "chat-resize-hidden");
     WebsiteContainer?.classList.add("with-chat");
+    window.darkStudioPanelLayout?.setPriority?.("chat");
     chatOpen = true;
     syncNightCoderLauncher(true);
     document.getElementById("input")?.focus();
@@ -145,6 +149,7 @@ if (!blockWeb) {
     inlineChat.classList.add("is-open");
     WebsiteContainer?.classList.remove("no-chat", "chat-resize-hidden");
     WebsiteContainer?.classList.add("with-chat");
+    window.darkStudioPanelLayout?.setPriority?.("chat");
     chatOpen = true;
     syncNightCoderLauncher(false);
     return true;
@@ -2118,10 +2123,27 @@ ${code}
   let settingsJsonDirty = false;
   let keysJsonDirty = false;
   const hasSettingsPendingChanges = () =>
-    hasPendingSettingsChanges() || settingsJsonDirty || keysJsonDirty;
+    hasPendingSettingsChanges() ||
+    settingsJsonDirty ||
+    keysJsonDirty ||
+    Boolean(window.darkStudioHasSpecialEditorChanges?.());
+
+  const syncDesktopSettingsDirty = () => {
+    window.darkStudioDesktop?.setSettingsDirty?.(hasSettingsPendingChanges());
+  };
+  window.darkStudioSyncSettingsDirty = syncDesktopSettingsDirty;
 
   async function applyPendingJsonEditors() {
-    if (!settingsJsonDirty && !keysJsonDirty) return;
+    if (window.darkStudioHasSpecialEditorChanges?.()) {
+      const savedSpecialFiles = await window.darkStudioSaveSpecialEditorFiles?.();
+      if (savedSpecialFiles === false) {
+        throw new Error("Não foi possível salvar settings.json ou keys.json no editor.");
+      }
+    }
+    if (!settingsJsonDirty && !keysJsonDirty) {
+      syncDesktopSettingsDirty();
+      return;
+    }
     const applySettings = settingsJsonDirty;
     const applyKeys = keysJsonDirty;
     const settingsText = document.getElementById("settings-json-editor")?.value || "";
@@ -2140,13 +2162,17 @@ ${code}
   }
 
   window.addEventListener("beforeunload", (event) => {
-    if (!settingsJsonDirty && !keysJsonDirty) return;
+    if (!hasSettingsPendingChanges()) return;
     event.preventDefault();
     event.returnValue = "";
   });
 
   async function config() {
     const opening = !WebsiteContainer.classList.contains("settings-active");
+    if (opening && window.darkStudioHasSpecialEditorChanges?.()) {
+      const resolved = await window.darkStudioResolveSpecialEditorFiles?.();
+      if (resolved === false) return;
+    }
     if (opening) beginSettingsSession();
     else if (hasSettingsPendingChanges()) {
       const choice = await window.darkStudioNotify?.choose?.(
@@ -2170,6 +2196,8 @@ ${code}
         settingsJsonDirty = false;
         keysJsonDirty = false;
         discardSettingsSession();
+        window.darkStudioDiscardSpecialEditorFiles?.();
+        syncDesktopSettingsDirty();
       } else return;
     } else if (!opening) {
       settingsJsonDirty = false;
@@ -2367,6 +2395,8 @@ ${code}
       settingsJsonDirty = false;
       keysJsonDirty = false;
       discardSettingsSession();
+      window.darkStudioDiscardSpecialEditorFiles?.();
+      syncDesktopSettingsDirty();
     } else return;
     await window.darkStudioDesktop.resolveSettingsClose?.();
   });
@@ -2400,9 +2430,16 @@ ${code}
     if (aiSettingsDetails.open) void window.darkStudioLoadNightCoder?.();
   });
 
-  setupPanelResizers(WebsiteContainer, () => {
-    chatOpen = true;
-  });
+  setupPanelResizers(
+    WebsiteContainer,
+    () => {
+      chatOpen = true;
+      window.dispatchEvent(new Event("darkstudio:chat-opening"));
+      void window.darkStudioLoadNightCoder?.();
+      syncNightCoderLauncher(true);
+    },
+    () => closeChatPanel(),
+  );
 
   // ─────────────────────────────────────────────
   // ⚙️ Shortcuts / Atalhos
@@ -2512,10 +2549,12 @@ ${code}
     true,
   );
 
-  document.addEventListener("keydown", (e) => {
+  document.addEventListener("keydown", async (e) => {
     if (matchesShortcut(e, getShortcut("saveCode"))) {
       e.preventDefault();
       e.stopPropagation();
+      const specialSave = await window.darkStudioSaveSpecialEditorFile?.();
+      if (specialSave !== null && specialSave !== undefined) return;
       downloadCurrentCode();
       return;
     }

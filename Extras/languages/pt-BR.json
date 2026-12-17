@@ -27,6 +27,7 @@
   "upload": "Enviar arquivo",
   "clear": "Limpar editor",
   "settings": "Configurações",
+  "openInEditor": "Abrir no editor",
   "execute": "Executar código",
   "download": "Baixar código",
   "mathResult": "Resultado:",

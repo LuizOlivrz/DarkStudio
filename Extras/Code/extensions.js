@@ -31,6 +31,7 @@ const catalogEmptyState = document.getElementById("extensions-catalog-empty");
 const fileInput = document.getElementById("extensions-file-input");
 const folderInput = document.getElementById("extensions-folder-input");
 const records = new Map();
+let remoteRepositoriesExtension = null;
 let nextElementHandle = 0;
 function getExtensionPreview(assets = {}) {
   const candidates = [
@@ -572,8 +573,22 @@ async function setExtensionEnabled(extension, enabled) {
 
 function renderExtensions() {
   if (!list || !optionsList || !emptyState) return;
-  emptyState.hidden = records.size > 0;
-  if (catalogEmptyState) catalogEmptyState.hidden = records.size > 0;
+  // Extensões integradas (como Repositórios Remotos) são registradas em uma
+  // lista própria, fora de records. Considere-as ao decidir se o catálogo está vazio.
+  const integratedCount = integratedList?.querySelectorAll("[data-extension-id]").length || 0;
+  const hasAnyExtensions = records.size > 0 || integratedCount > 0;
+  emptyState.hidden = hasAnyExtensions;
+  if (catalogEmptyState) catalogEmptyState.hidden = hasAnyExtensions;
+  if (panel) {
+    panel.dataset.integratedExtensionCount = String(integratedCount);
+    panel.dataset.extensionCount = String(records.size + integratedCount);
+    const integratedEnabledCount =
+      optionsIntegratedList?.querySelectorAll('.ds-extension-status[data-state="enabled"]').length || 0;
+    panel.dataset.enabledExtensionCount = String(
+      [...records.values()].filter(item => item.enabled && !item.manifest.broken).length +
+      integratedEnabledCount
+    );
+  }
   const panic = localStorage.getItem(PANIC_KEY) === "1";
   const restartAllButton = document.getElementById("extensions-restart-all-button");
   const panicButton = document.getElementById("extensions-panic-button");
@@ -744,14 +759,21 @@ async function initializeExtensions() {
       }
       renderExtensions();
     },
-  }).catch((error) => console.warn("DarkStudio: extensões desktop não carregadas.", error));
+  }).then(renderExtensions).catch((error) => console.warn("DarkStudio: extensões desktop não carregadas.", error));
 }
 
 void initializeExtensions();
 
 
 window.addEventListener("message", handleExtensionMessage);
-registerRemoteRepositoriesExtension({ list: integratedList, optionsList: optionsIntegratedList });
+remoteRepositoriesExtension = registerRemoteRepositoriesExtension({
+  list: integratedList,
+  optionsList: optionsIntegratedList,
+});
+window.addEventListener("darkstudio:extension-panic", event => {
+  void remoteRepositoriesExtension?.setPanic?.(Boolean(event.detail?.active));
+});
+window.addEventListener("darkstudio:extensions-changed", renderExtensions);
 renderExtensions();
 
 

@@ -217,6 +217,7 @@ DarkStudio/
 - `Extras/Assets/version.json`: manifesto oficial de versão.
 - `Extras/settings/settings.json`: modelo e formato das preferências editáveis do aplicativo. No Desktop empacotado, a cópia ativa fica em `userData/Extras/settings/` para permitir gravação sem modificar o ASAR; na Web, a cópia ativa usa o armazenamento privado de arquivos do navegador.
 - `Extras/settings/keys.json`: modelo e formato dos atalhos. A cópia ativa acompanha o armazenamento de `settings.json`.
+- `settings.json` e `keys.json` também podem ser abertos no Monaco Editor como abas especiais pelo botão **Abrir no editor** na seção de arquivos JSON das Configurações; eles não são adicionados à árvore do Workspace.
 - `Extras/Code/config.js`: inicialização, idiomas, configuração e verificação de origem.
 - `Extras/Code/main.js`: funcionalidades centrais do editor.
 - `Extras/Code/monaco.js`: integração com o Monaco Editor e personalização dos temas.

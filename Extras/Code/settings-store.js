@@ -91,7 +91,11 @@ const activeSettings=()=>editing&&draft?draft:settings;
 const activeKeys=()=>editing&&draftKeys?draftKeys:keys;
 function dispatchChange(source="application") {
   window.dispatchEvent(new CustomEvent("darkstudio:settingschange",{detail:{source,settings:structuredClone(activeSettings()),keys:structuredClone(activeKeys()),dirty}}));
-  window.darkStudioDesktop?.setSettingsDirty?.(dirty);
+  if (typeof window.darkStudioSyncSettingsDirty === "function") {
+    window.darkStudioSyncSettingsDirty();
+  } else {
+    window.darkStudioDesktop?.setSettingsDirty?.(dirty);
+  }
 }
 function parseValue(key,raw) {
   const fallback=DEFAULT_PREFERENCES[key];
@@ -204,6 +208,8 @@ export function resetShortcuts(){
 }
 window.darkStudioSettingsFiles = Object.freeze({
   getSnapshot:getSettingsSnapshot,
+  getSettingsJsonText,
+  getKeysJsonText,
   replaceSettingsFromJson,
   replaceKeysFromJson,
   getShortcut,
@@ -211,6 +217,12 @@ window.darkStudioSettingsFiles = Object.freeze({
   resetShortcuts,
   updateCodeLanguage,
 });
+export function getSettingsJsonText() {
+  return JSON.stringify(activeSettings(), null, 2) + "\n";
+}
+export function getKeysJsonText() {
+  return JSON.stringify(activeKeys(), null, 2) + "\n";
+}
 export async function replaceSettingsFromJson(text) {
   if(typeof text!=="string"||text.length>20_000_000)throw new Error("settings.json excede o limite permitido.");
   const raw=JSON.parse(text);
@@ -218,7 +230,11 @@ export async function replaceSettingsFromJson(text) {
   if(language.code!==undefined&&!validTemplate(language.code,["problems","language","lines"]))throw new Error("O modelo de código precisa conter {problems}, {language} e {lines}, uma vez cada.");
   if(language.text!==undefined&&!validTemplate(language.text,["characters","filename","lines"]))throw new Error("O modelo de texto precisa conter {characters}, {filename} e {lines}, uma vez cada.");
   const parsed=normalizeSettings(raw);
-  if(editing){draft=parsed;dirty=true;}else{settings=parsed;await writeFiles();}
+  if(editing){draft=parsed;dirty=true;}else{
+    const previous=settings;
+    settings=parsed;
+    try{await writeFiles();}catch(error){settings=previous;throw error;}
+  }
   dispatchChange("json-editor");
 }
 export async function replaceKeysFromJson(text) {
@@ -233,7 +249,11 @@ export async function replaceKeysFromJson(text) {
     seen.set(normalized,action);
   }
   const parsed=normalizeKeys(raw);
-  if(editing){draftKeys=parsed;dirty=true;}else{keys=parsed;await writeFiles();}
+  if(editing){draftKeys=parsed;dirty=true;}else{
+    const previous=keys;
+    keys=parsed;
+    try{await writeFiles();}catch(error){keys=previous;throw error;}
+  }
   dispatchChange("keys-editor");
 }
 async function reloadSettingsFiles() {

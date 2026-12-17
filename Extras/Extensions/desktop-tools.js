@@ -24,6 +24,11 @@ export async function registerDesktopTools({ list, catalogList, panicButton, cus
   let panic = localStorage.getItem(PANIC_KEY) === "1";
   const cardNodes = new Map();
   const tools = new Map();
+  const notifyIntegratedExtensionChange = () => {
+    window.dispatchEvent(new CustomEvent("darkstudio:extensions-changed", {
+      detail: { source: "desktop-tools" },
+    }));
+  };
   const syncToolTabs = () => {
     if (!isDesktop) return;
     const terminal = document.getElementById("desktop-terminal");
@@ -68,6 +73,7 @@ export async function registerDesktopTools({ list, catalogList, panicButton, cus
     }
     syncToolTabs();
     for (const [id, card] of cardNodes) renderCard(id, card);
+    notifyIntegratedExtensionChange();
   };
   window.addEventListener("darkstudio:extension-panic", (event) => setPanic(Boolean(event.detail?.active)));
   panicButton?.addEventListener("click", () => setPanic(!panic));
@@ -113,6 +119,7 @@ export async function registerDesktopTools({ list, catalogList, panicButton, cus
       syncToolTabs();
       if (state[definition.id]) await tool.start();
       else tool.stop();
+      notifyIntegratedExtensionChange();
     });
     controls.appendChild(toggle);
     info.appendChild(status);

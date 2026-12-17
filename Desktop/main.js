@@ -667,27 +667,61 @@ app.whenReady().then(async () => {
 
   await protocol.handle("app", async (request) => {
     const requestUrl = new URL(request.url);
-    const functionMatch = requestUrl.pathname.match(/^\\/\\.netlify\\/functions\\/(github-auth|github-api)$/);
+    if (requestUrl.hostname !== "darkstudio") {
+      return new Response("Not found", { status: 404 });
+    }
+
+    let decodedPath;
+    try {
+      decodedPath = decodeURIComponent(requestUrl.pathname || "/index.html");
+    } catch {
+      return new Response("Invalid path", { status: 400 });
+    }
+
+    const isNetlifyFunctionPath = /^\/\.netlify\/functions(?:\/|$)/i.test(decodedPath);
+    const functionMatch = decodedPath.match(/^\/\.netlify\/functions\/(github-auth|github-api)\/?$/i);
+    if (isNetlifyFunctionPath && !functionMatch) {
+      return new Response(JSON.stringify({ error: "Função Netlify não disponível no aplicativo Desktop." }), {
+        status: 404,
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
+
     if (functionMatch) {
-      const upstream = new URL(requestUrl.pathname + requestUrl.search, "https://darkstudio-code.netlify.app");
+      if (!["GET", "HEAD", "POST"].includes(request.method)) {
+        return new Response(JSON.stringify({ error: "Método não permitido." }), {
+          status: 405,
+          headers: { "Content-Type": "application/json; charset=utf-8", Allow: "GET, HEAD, POST" },
+        });
+      }
+
+      const upstream = new URL(decodedPath + requestUrl.search, "https://darkstudio-code.netlify.app");
       const headers = new Headers(request.headers);
       headers.delete("host");
-      // A sessão OAuth pertence ao domínio Netlify, não ao protocolo app://.
-      // Deixe o Chromium gerenciar os cookies do upstream e não encaminhe
-      // cookies eventualmente associados à origem local do aplicativo.
       headers.delete("cookie");
       headers.set("origin", "https://darkstudio-code.netlify.app");
       headers.set("referer", "https://darkstudio-code.netlify.app/");
-      const options = { method: request.method, headers, redirect: "manual", credentials: "include" };
+      const options = {
+        method: request.method,
+        headers,
+        redirect: "manual",
+        credentials: "include",
+      };
       if (request.method !== "GET" && request.method !== "HEAD") {
         options.body = await request.arrayBuffer();
       }
+
       try {
         const response = await net.fetch(upstream.toString(), options);
-        return new Response(response.body, {
+        const responseHeaders = new Headers(response.headers);
+        // Os cookies pertencem à sessão Netlify do Electron e não à origem app://.
+        responseHeaders.delete("set-cookie");
+        responseHeaders.delete("set-cookie2");
+        responseHeaders.set("Cache-Control", "no-store");
+        return new Response(request.method === "HEAD" ? null : response.body, {
           status: response.status,
           statusText: response.statusText,
-          headers: response.headers,
+          headers: responseHeaders,
         });
       } catch (error) {
         console.error("DarkStudio: falha ao acessar função Netlify no Desktop.", error);
@@ -698,30 +732,35 @@ app.whenReady().then(async () => {
       }
     }
 
-    const requestedPath = decodeURIComponent(requestUrl.pathname || "/index.html");
-    const relativePath = requestedPath.replace(/^[/\\]+/, "");
+    const relativePath = (decodedPath === "/" ? "/index.html" : decodedPath).replace(/^[/\\]+/, "");
     const safeRelativePath = path.normalize(relativePath);
     if (safeRelativePath.startsWith("..") || path.isAbsolute(safeRelativePath)) {
       return new Response("Not found", { status: 404 });
     }
 
+    const serveExistingFile = async (candidate, root) => {
+      const resolved = path.resolve(candidate);
+      if (resolved !== root && !resolved.startsWith(root + path.sep)) return null;
+      try {
+        const stat = await fs.stat(resolved);
+        if (!stat.isFile()) return null;
+        return await net.fetch(pathToFileURL(resolved).toString());
+      } catch {
+        return null;
+      }
+    };
+
     const active = await readActiveUpdate();
     if (active) {
-      const overlayRoot = path.join(UPDATE_ROOT(), active.directory);
-      const overlayPath = path.resolve(overlayRoot, safeRelativePath);
-      if (overlayPath.startsWith(overlayRoot + path.sep) || overlayPath === overlayRoot) {
-        try {
-          const stat = await fs.stat(overlayPath);
-          if (stat.isFile()) return net.fetch(pathToFileURL(overlayPath).toString());
-        } catch {}
-      }
+      const overlayRoot = path.resolve(UPDATE_ROOT(), active.directory);
+      const overlayResponse = await serveExistingFile(path.join(overlayRoot, safeRelativePath), overlayRoot);
+      if (overlayResponse) return overlayResponse;
     }
 
-    const bundledPath = path.resolve(PROJECT_ROOT, safeRelativePath);
-    if (bundledPath !== PROJECT_ROOT && !bundledPath.startsWith(PROJECT_ROOT + path.sep)) {
-      return new Response("Not found", { status: 404 });
-    }
-    return net.fetch(pathToFileURL(bundledPath).toString());
+    const bundledRoot = path.resolve(PROJECT_ROOT);
+    const bundledResponse = await serveExistingFile(path.join(bundledRoot, safeRelativePath), bundledRoot);
+    if (bundledResponse) return bundledResponse;
+    return new Response("Not found", { status: 404 });
   });
   Menu.setApplicationMenu(null);
   watchSettingsDirectory();
@@ -747,6 +786,102 @@ function isTrustedTerminalEvent(event) {
   return !event.sender.isDestroyed() &&
     String(event.senderFrame?.url || "").startsWith("app://darkstudio/");
 }
+
+const githubOAuthTasks = new Map();
+const GITHUB_OAUTH_URL = "https://darkstudio-code.netlify.app/.netlify/functions/github-auth?action=login&return_to=app%3A%2F%2Fdarkstudio%2Findex.html";
+const GITHUB_OAUTH_HOSTS = new Set(["darkstudio-code.netlify.app", "github.com"]);
+
+function openGithubOAuthWindow(parent) {
+  return new Promise((resolve) => {
+    const authWindow = new BrowserWindow({
+      ...(parent && !parent.isDestroyed() ? { parent } : {}),
+      width: 760,
+      height: 820,
+      minWidth: 520,
+      minHeight: 600,
+      title: "Conectar GitHub",
+      autoHideMenuBar: true,
+      backgroundColor: "#111111",
+      webPreferences: {
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+        webSecurity: true,
+      },
+    });
+    authWindow.setMenuBarVisibility(false);
+
+    let settled = false;
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
+      parent?.removeListener("closed", handleParentClosed);
+      if (!authWindow.isDestroyed()) authWindow.close();
+      resolve(result);
+    };
+    const handleParentClosed = () => finish({ ok: false, cancelled: true });
+
+    const handleNavigation = (event, rawUrl) => {
+      let target;
+      try {
+        target = new URL(rawUrl);
+      } catch {
+        event.preventDefault();
+        return;
+      }
+
+      if (
+        target.protocol === "app:" &&
+        target.hostname === "darkstudio" &&
+        target.pathname === "/index.html"
+      ) {
+        event.preventDefault();
+        const status = target.searchParams.get("github") || "auth-error";
+        finish({ ok: status === "connected", status });
+        return;
+      }
+
+      if (target.protocol === "https:" && GITHUB_OAUTH_HOSTS.has(target.hostname)) {
+        return;
+      }
+      event.preventDefault();
+    };
+
+    authWindow.webContents.on("will-navigate", handleNavigation);
+    authWindow.webContents.on("will-redirect", handleNavigation);
+    authWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    authWindow.webContents.on("did-fail-load", (event, errorCode, errorDescription, validatedURL, isMainFrame) => {
+      if (!isMainFrame || errorCode === -3) return;
+      finish({
+        ok: false,
+        message: "Não foi possível abrir a autenticação do GitHub (" + errorCode + ").",
+      });
+    });
+    authWindow.once("closed", () => finish({ ok: false, cancelled: true }));
+    parent?.once("closed", handleParentClosed);
+
+    authWindow.loadURL(GITHUB_OAUTH_URL).catch((error) => {
+      finish({ ok: false, message: String(error?.message || error) });
+    });
+  });
+}
+
+ipcMain.handle("darkstudio:github:oauth", async (event) => {
+  if (!isTrustedTerminalEvent(event)) {
+    throw new Error("Origem não autorizada para iniciar a autenticação GitHub.");
+  }
+  const ownerId = event.sender.id;
+  const pending = githubOAuthTasks.get(ownerId);
+  if (pending) return pending;
+
+  const task = openGithubOAuthWindow(BrowserWindow.fromWebContents(event.sender));
+  githubOAuthTasks.set(ownerId, task);
+  try {
+    return await task;
+  } finally {
+    if (githubOAuthTasks.get(ownerId) === task) githubOAuthTasks.delete(ownerId);
+  }
+});
 
 const SETTINGS_TEMPLATE_ROOT = path.join(PROJECT_ROOT, "Extras", "settings");
 const SETTINGS_USER_ROOT = () => app.isPackaged ? path.join(app.getPath("userData"), "Extras", "settings") : SETTINGS_TEMPLATE_ROOT;
