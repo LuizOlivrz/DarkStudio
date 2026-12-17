@@ -78,7 +78,7 @@
     panel.addEventListener("keydown", (event) => {
       if (event.key !== "Escape" || !active) return;
       event.preventDefault();
-      finish(active.kind === "confirm" ? false : true);
+      finish(active.kind === "confirm" ? false : active.kind === "choice" ? null : true);
     });
     if (window.ResizeObserver) {
       const observer = new ResizeObserver(() => {
@@ -119,6 +119,7 @@
 
     active = queue.shift();
     const isConfirm = active.kind === "confirm";
+    const isChoice = active.kind === "choice";
     const workspace = document.getElementById("Website-Container");
     workspace?.classList.add("ds-notifications-open");
 
@@ -129,8 +130,8 @@
     syncPanelPlacement();
     panel.hidden = false;
     panel.dataset.kind = active.kind;
-    panel.setAttribute("role", isConfirm ? "alertdialog" : "status");
-    if (isConfirm) panel.setAttribute("aria-modal", "false");
+    panel.setAttribute("role", isConfirm || isChoice ? "alertdialog" : "status");
+    if (isConfirm || isChoice) panel.setAttribute("aria-modal", "false");
     messageElement.textContent = active.message;
     actionsElement.replaceChildren();
 
@@ -144,7 +145,12 @@
       return button;
     };
 
-    if (isConfirm) {
+    if (isChoice) {
+      active.choices.forEach((choice, index) => {
+        const button = addAction(choice.label, choice.value, choice.className || (index === 0 ? "is-primary" : "is-secondary"));
+        if (choice.value === active.defaultValue) button.focus({ preventScroll: true });
+      });
+    } else if (isConfirm) {
       addAction(translate("notificationCancel", "Cancelar"), false, "is-secondary");
       const confirmButton = addAction(translate("notificationConfirm", "Confirmar"), true, "is-primary");
       confirmButton.focus({ preventScroll: true });
@@ -168,6 +174,12 @@
     });
   }
 
+  function choose(message, choices, defaultValue = null) {
+    return new Promise((resolve) => {
+      queue.push({ kind: "choice", message: String(message ?? ""), choices: Array.isArray(choices) ? choices : [], defaultValue, resolve });
+      renderNext();
+    });
+  }
   window.alert = notify;
-  window.darkStudioNotify = Object.freeze({ alert: notify, confirm });
+  window.darkStudioNotify = Object.freeze({ alert: notify, confirm, choose });
 })();

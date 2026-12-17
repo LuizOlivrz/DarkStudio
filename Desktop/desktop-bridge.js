@@ -396,6 +396,8 @@ async function hasBinaryContent(file) {
       clearTimeout(workspaceChordTimer);
       if (!event.ctrlKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === "o") {
         event.preventDefault(); event.stopImmediatePropagation(); void chooseWorkspaceFolder();
+      } else if (!event.ctrlKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === "u") {
+        event.preventDefault(); event.stopImmediatePropagation(); window.darkStudioCloseSavedEditorTabs?.();
       }
       return;
     }
@@ -671,6 +673,24 @@ async function hasBinaryContent(file) {
   const nowPlayingArtwork = nowPlaying.querySelector(".ds-now-playing-artwork");
   const nowPlayingTitle = nowPlaying.querySelector(".ds-now-playing-title");
   const nowPlayingArtist = nowPlaying.querySelector(".ds-now-playing-artist");
+  let nowPlayingArtworkFailed = false;
+  nowPlayingArtwork.decoding = "async";
+  nowPlayingArtwork.addEventListener("load", () => {
+    // Ignore a late load from a thumbnail that was already cleared.
+    if (!nowPlayingArtwork.getAttribute("src")) return;
+    nowPlayingArtworkFailed = false;
+    nowPlayingArtwork.hidden = false;
+    requestAnimationFrame(syncNowPlayingMarquees);
+    refreshWorkspaceLayout();
+  });
+  nowPlayingArtwork.addEventListener("error", () => {
+    // A malformed or unreachable thumbnail must not leave a broken image in
+    // the footer; hide it and let the music text use the footer.
+    nowPlayingArtworkFailed = true;
+    nowPlayingArtwork.hidden = true;
+    requestAnimationFrame(syncNowPlayingMarquees);
+    refreshWorkspaceLayout();
+  });
   const nowPlayingMarqueeLines = [
     {
       viewport: nowPlaying.querySelector(".ds-now-playing-title-viewport"),
@@ -708,6 +728,100 @@ async function hasBinaryContent(file) {
     nowPlayingMarqueeObserver.observe(viewport);
     nowPlayingMarqueeObserver.observe(content);
   });
+  // The main process owns the workspace height. Ask it to re-measure whenever
+  // the footer gains or loses the player, so the content never sits under it.
+  let layoutRefreshQueued = false;
+  const refreshWorkspaceLayout = () => {
+    if (layoutRefreshQueued) return;
+    layoutRefreshQueued = true;
+    requestAnimationFrame(() => {
+      layoutRefreshQueued = false;
+      window.dispatchEvent(new Event("darkstudio:workspace-layout"));
+    });
+  };
+  // Palette extraction runs locally from the album artwork; no service or library is required.
+  const resetNowPlayingColors = () => {
+    nowPlaying.style.removeProperty("--ds-now-playing-title-color");
+    nowPlaying.style.removeProperty("--ds-now-playing-artist-color");
+  };
+  const colorLuminance = ([r, g, b]) => {
+    const channel = (value) => {
+      const normalized = value / 255;
+      return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+  };
+  const contrastRatio = (first, second) => {
+    const values = [colorLuminance(first), colorLuminance(second)].sort((a, b) => b - a);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  };
+  const colorToCss = ([r, g, b]) => `rgb(${r} ${g} ${b})`;
+  const adjustForContrast = (color, background) => {
+    if (contrastRatio(color, background) >= 4.5) return color;
+    const target = colorLuminance(background) >= 0.5 ? 0 : 255;
+    let low = 0, high = 1, result = color;
+    for (let step = 0; step < 12; step++) {
+      const amount = (low + high) / 2;
+      const candidate = color.map((channel) => Math.round(channel + (target - channel) * amount));
+      if (contrastRatio(candidate, background) >= 4.5) {
+        result = candidate;
+        high = amount;
+      } else low = amount;
+    }
+    return result;
+  };
+  const extractArtworkPalette = (image) => {
+    if (!image?.naturalWidth || !image?.naturalHeight) return null;
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) return null;
+    const scale = Math.min(1, 48 / Math.max(image.naturalWidth, image.naturalHeight));
+    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    const histogram = new Map();
+    let totalR = 0, totalG = 0, totalB = 0, totalWeight = 0;
+    for (let index = 0; index < pixels.length; index += 4) {
+      const alpha = pixels[index + 3] / 255;
+      if (alpha < 0.5) continue;
+      const r = pixels[index], g = pixels[index + 1], b = pixels[index + 2];
+      const weight = alpha;
+      const key = [r >> 3, g >> 3, b >> 3].join(":");
+      const entry = histogram.get(key) || { count: 0, r: 0, g: 0, b: 0 };
+      entry.count += weight;
+      entry.r += r * weight; entry.g += g * weight; entry.b += b * weight;
+      histogram.set(key, entry);
+      totalR += r * weight; totalG += g * weight; totalB += b * weight; totalWeight += weight;
+    }
+    if (!totalWeight || !histogram.size) return null;
+    const ranked = [...histogram.values()].sort((a, b) => b.count - a.count);
+    const toColor = (entry) => [Math.round(entry.r / entry.count), Math.round(entry.g / entry.count), Math.round(entry.b / entry.count)];
+    const dominant = toColor(ranked[0]);
+    const secondaryEntry = ranked.find((entry) => {
+      const color = toColor(entry);
+      return Math.sqrt(color.reduce((sum, value, i) => sum + (value - dominant[i]) ** 2, 0)) >= 42;
+    });
+    const background = [totalR / totalWeight, totalG / totalWeight, totalB / totalWeight].map(Math.round);
+    return { background, title: adjustForContrast(dominant, background), artist: adjustForContrast(secondaryEntry ? toColor(secondaryEntry) : dominant, background) };
+  };
+  const updateNowPlayingPalette = (image) => {
+    try {
+      const palette = extractArtworkPalette(image);
+      if (!palette) { resetNowPlayingColors(); return; }
+      nowPlaying.style.setProperty("--ds-now-playing-title-color", colorToCss(palette.title));
+      nowPlaying.style.setProperty("--ds-now-playing-artist-color", colorToCss(palette.artist));
+    } catch (error) {
+      // Cross-origin artwork can be displayed but may not allow canvas sampling.
+      resetNowPlayingColors();
+    }
+  };
+  let requestedNowPlayingArtwork = "";
+  nowPlayingArtwork.addEventListener("load", () => {
+    if (nowPlayingArtwork.getAttribute("src") !== requestedNowPlayingArtwork) return;
+    updateNowPlayingPalette(nowPlayingArtwork);
+  });
+
   const renderNowPlaying = (snapshot) => {
     const hasTrack = Boolean(
       snapshot &&
@@ -717,20 +831,34 @@ async function hasBinaryContent(file) {
     nowPlaying.hidden = !hasTrack;
     workspaceFooter?.classList.toggle("has-now-playing", hasTrack);
     if (!hasTrack) {
+      resetNowPlayingColors();
+      nowPlayingArtworkFailed = false;
       nowPlayingArtwork.removeAttribute("src");
+      nowPlayingArtwork.hidden = true;
+      refreshWorkspaceLayout();
       return;
     }
     nowPlayingTitle.textContent = snapshot.title;
     nowPlayingArtist.textContent = snapshot.artist || "Artista desconhecido";
-    if (snapshot.artwork && snapshot.artwork !== nowPlayingArtwork.src) {
-      nowPlayingArtwork.src = snapshot.artwork;
-      nowPlayingArtwork.hidden = false;
-    } else if (!snapshot.artwork) {
+    const artwork = typeof snapshot.artwork === "string" ? snapshot.artwork : "";
+    if (artwork) {
+      if (artwork !== nowPlayingArtwork.getAttribute("src")) {
+        requestedNowPlayingArtwork = artwork;
+        resetNowPlayingColors();
+        nowPlayingArtworkFailed = false;
+        nowPlayingArtwork.src = artwork;
+      }
+      // The error listener hides the image again if it cannot be decoded.
+      nowPlayingArtwork.hidden = nowPlayingArtworkFailed;
+    } else {
+      resetNowPlayingColors();
+      nowPlayingArtworkFailed = false;
       nowPlayingArtwork.removeAttribute("src");
       nowPlayingArtwork.hidden = true;
     }
     nowPlaying.title = [snapshot.title, snapshot.artist, snapshot.album].filter(Boolean).join(" — ");
     requestAnimationFrame(syncNowPlayingMarquees);
+    refreshWorkspaceLayout();
   };
   const nowPlayingPreference = document.getElementById("system-now-playing-checkbox");
   const NOW_PLAYING_PREFERENCE_KEY = "darkstudio-system-now-playing-enabled";

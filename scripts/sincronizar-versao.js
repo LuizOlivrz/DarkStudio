@@ -3,16 +3,16 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..");
 const packagePath = path.join(root, "package.json");
-const versionPath = path.join(root, "assets", "version.json");
+const versionPath = path.join(root, "Extras", "Assets", "version.json");
 
 const manifest = JSON.parse(fs.readFileSync(versionPath, "utf8"));
 if (manifest.product !== "DarkStudio" || typeof manifest.version !== "string") {
-  throw new Error("assets/version.json não contém os metadados válidos do DarkStudio.");
+  throw new Error("Extras/Assets/version.json não contém os metadados válidos do DarkStudio.");
 }
 
 const match = manifest.version.match(/^(\d{2})\.(\d{2})\.(\d{2})$/);
 if (!match) {
-  throw new Error("A versão em assets/version.json deve usar o formato DD.MM.YY.");
+  throw new Error("A versão em Extras/Assets/version.json deve usar o formato DD.MM.YY.");
 }
 
 const [, dayText, monthText, yearText] = match;
@@ -26,7 +26,7 @@ if (
   date.getUTCMonth() !== month - 1 ||
   date.getUTCDate() !== day
 ) {
-  throw new Error("assets/version.json contém uma data inválida.");
+  throw new Error("Extras/Assets/version.json contém uma data inválida.");
 }
 
 // Electron Builder requires a numeric three-part version; derive it from the manifest.

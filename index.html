@@ -37,6 +37,14 @@
 </head>
 
 <body>
+  <!-- Shared verification mark: a cookielike container around the project's verified check. -->
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="svgrepo-520627" viewBox="0 -0.5 25 25" fill="none">
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M5.5 12.0002C5.50024 8.66068 7.85944 5.78639 11.1348 5.1351C14.4102 4.48382 17.6895 6.23693 18.9673 9.32231C20.2451 12.4077 19.1655 15.966 16.3887 17.8212C13.6119 19.6764 9.91127 19.3117 7.55 16.9502C6.23728 15.6373 5.49987 13.8568 5.5 12.0002Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M9 12.0002L11.333 14.3332L16 9.66724" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+
   <div id="Website-Container" class="no-chat">
 
     <!-- Full-page background element (controlled from Settings) -->
@@ -162,6 +170,63 @@
           <button type="button" id="reset-signature" data-i18n="reset">Reset</button>
         </details>
 
+
+
+
+        <details class="settings-tree">
+          <summary>Arquivos de configuração JSON</summary>
+          <label for="settings-json-editor">settings.json — preferências e modelos:</label>
+          <textarea id="settings-json-editor" rows="12" spellcheck="false"></textarea>
+          <button type="button" id="settings-json-apply">Aplicar settings.json</button>
+          <button type="button" id="settings-json-open-editor" data-i18n="openInEditor">Abrir no editor</button>
+          <label for="keys-json-editor">keys.json — atalhos:</label>
+          <textarea id="keys-json-editor" rows="8" spellcheck="false"></textarea>
+          <button type="button" id="keys-json-apply">Aplicar keys.json</button>
+          <button type="button" id="keys-json-open-editor" data-i18n="openInEditor">Abrir no editor</button>
+        </details>
+
+        <details class="settings-tree">
+          <summary>Atalhos de teclado</summary>
+          <p>Edite as combinações usando nomes como Ctrl, Shift, Alt e letras. Para sequências, separe as etapas por espaço.</p>
+          <label for="shortcut-toggle-settings">Abrir Configurações:</label>
+          <input id="shortcut-toggle-settings" type="text" data-shortcut="toggleSettings" spellcheck="false" />
+          <label for="shortcut-close-saved-tabs">Fechar abas salvas:</label>
+          <input id="shortcut-close-saved-tabs" type="text" data-shortcut="closeSavedTabs" spellcheck="false" />
+          <label for="shortcut-goto-line">Ir para linha:</label>
+          <input id="shortcut-goto-line" type="text" data-shortcut="gotoLine" spellcheck="false" />
+          <label for="shortcut-cycle-tabs">Alternar abas:</label>
+          <input id="shortcut-cycle-tabs" type="text" data-shortcut="cycleEditorTab" spellcheck="false" />
+          <label for="shortcut-close-tab">Fechar aba:</label>
+          <input id="shortcut-close-tab" type="text" data-shortcut="closeTab" spellcheck="false" />
+          <label for="shortcut-close-all-tabs">Fechar todas as abas:</label>
+          <input id="shortcut-close-all-tabs" type="text" data-shortcut="closeAllTabs" spellcheck="false" />
+          <label for="shortcut-save-code">Salvar código:</label>
+          <input id="shortcut-save-code" type="text" data-shortcut="saveCode" spellcheck="false" />
+          <label for="shortcut-open-map">Abrir mapa:</label>
+          <input id="shortcut-open-map" type="text" data-shortcut="openMindMap" spellcheck="false" />
+          <label for="shortcut-open-gitlens">Abrir DarkLens:</label>
+          <input id="shortcut-open-gitlens" type="text" data-shortcut="openGitLens" spellcheck="false" />
+          <label for="shortcut-open-debugger">Abrir depurador:</label>
+          <input id="shortcut-open-debugger" type="text" data-shortcut="openDebugger" spellcheck="false" />
+          <label for="shortcut-execute-code">Executar código:</label>
+          <input id="shortcut-execute-code" type="text" data-shortcut="executeCode" spellcheck="false" />
+          <label for="shortcut-toggle-terminal">Alternar terminal:</label>
+          <input id="shortcut-toggle-terminal" type="text" data-shortcut="toggleTerminal" spellcheck="false" />
+          <label for="shortcut-toggle-nightcoder">Alternar NightCoder:</label>
+          <input id="shortcut-toggle-nightcoder" type="text" data-shortcut="toggleNightCoder" spellcheck="false" />
+          <button type="button" id="reset-shortcuts">Restaurar atalhos padrão</button>
+        </details>
+
+        <details class="settings-tree">
+          <summary>Code Language</summary>
+          <label for="code-language-code-template">Modelo para código:</label>
+          <input id="code-language-code-template" type="text" spellcheck="false" autocomplete="off" />
+          <p>Variáveis: {problems}, {language}, {lines}. Você pode escrever o texto e reorganizar as variáveis.</p>
+          <label for="code-language-text-template">Modelo para texto:</label>
+          <input id="code-language-text-template" type="text" spellcheck="false" autocomplete="off" />
+          <p>Variáveis: {characters}, {filename}, {lines}. As chaves devem permanecer em inglês.</p>
+        </details>
+
         <details class="settings-tree">
           <summary data-i18n="aiHeading">AI (NightCoder)</summary>
           <button id="clearIAChat" data-action="clear-ai-chat" data-i18n="deleteAIChat">Delete AI Chat</button>
@@ -220,22 +285,17 @@
       </div>
 
       <section id="extensions-panel" aria-labelledby="extensions-heading" hidden>
-        <h1 id="extensions-heading" data-i18n="extensions">Extensions</h1>
-        <p data-i18n="extensionsIntro">Install isolated extensions that can inspect and customize the DarkStudio
-          interface, without access to editor contents.</p>
-        <button id="extensions-import-button" type="button" data-i18n="installExtension">Install extension file</button>
-        <button id="extensions-import-folder-button" type="button" data-i18n="installExtensionFolder">Install extension
-          folder</button>
-        <button id="extensions-panic-button" type="button" aria-pressed="false" data-i18n="extensionsDisableAll">Desativar todas as extensões</button>
-        <button id="extensions-restart-all-button" type="button" data-i18n="extensionsRestartAll">Reiniciar todas</button>
-        <input id="extensions-file-input" type="file" accept=".dsx.json,application/json,.json" hidden />
-        <input id="extensions-folder-input" type="file" webkitdirectory directory multiple hidden
-          aria-label="Select extension folder" />
-        <p id="extensions-empty" data-i18n="noExtensions">No extensions installed.</p>
-        <div id="extensions-list" aria-live="polite"></div>
-        <a href="Extras/Extensions/API.md" target="_blank" rel="noopener" data-i18n="extensionsDocs">Extension API and
-          commands</a>
-
+        <h1 id="extensions-heading" data-i18n="extensions">Extensões</h1>
+        <p data-i18n="extensionsCatalogIntro">Conheça as extensões disponíveis no DarkStudio, seus recursos e exemplos visuais de funcionamento.</p>
+        <section id="extensions-integrated" aria-labelledby="extensions-integrated-heading">
+          <h2 id="extensions-integrated-heading" data-i18n="integratedExtensions">Extensões integradas</h2>
+          <div id="extensions-integrated-list" aria-live="polite"></div>
+        </section>
+        <section id="extensions-installed" aria-labelledby="extensions-installed-heading">
+          <h2 id="extensions-installed-heading" data-i18n="installedExtensions">Extensões instaladas</h2>
+          <p id="extensions-catalog-empty" data-i18n="extensionCatalogEmpty">Nenhuma extensão personalizada instalada.</p>
+          <div id="extensions-list" aria-live="polite"></div>
+        </section>
       </section>
     </div>
 
@@ -268,7 +328,7 @@
       <button id="file-gutter-icon" class="workspace-launcher is-active" type="button" draggable="true"
         aria-label="File Station" data-i18n-aria-label="fileStation" aria-pressed="true" title="File Station"
         data-i18n-title="fileStation">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3" focusable="false" aria-hidden="true"><path d="M4,20q-0.82,0-1.41-0.59T2,18V6Q2,5.18 2.59,4.59T4,4h6l2,2h8q0.83,0 1.41,0.59Q22,7.18 22,8V18q0,0.82-0.59,1.41T20,20H4Zm0-2H20V8H11.18l-2-2H4V18Zm0,0V6V8V18Z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor" focusable="false" aria-hidden="true"><path d="M4,20q-0.82,0-1.41-0.59T2,18V6Q2,5.18 2.59,4.59T4,4h6l2,2h8q0.83,0 1.41,0.59Q22,7.18 22,8V18q0,0.82-0.59,1.41T20,20H4Zm0-2H20V8H11.18l-2-2H4V18Zm0,0V6V8V18Z"/></svg>
         <span class="workspace-launcher-label" data-i18n="fileStation">Arquivos</span>
       </button>
       <button id="workspace-map-launcher" class="workspace-launcher" type="button" draggable="true"
@@ -282,14 +342,14 @@
       <button id="debugger-launcher" class="workspace-launcher" type="button" draggable="true" aria-label="Depuração"
         hidden data-i18n-aria-label="debuggerHeading" aria-pressed="false" title="Depuração"
         data-i18n-title="debuggerHeading">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3" focusable="false" aria-hidden="true"><path d="M12,19q1.65,0 2.83-1.18T16,15V11q0-1.65-1.17-2.83T12,7T9.18,8.17T8,11v4q0,1.65 1.18,2.82T12,19Zm-2-3h4V14H10v2Zm0-4h4V10H10v2Zm2,1Zm0,8q-1.63,0-3.01-0.8T6.8,18H4V16H6.1q-0.08-0.5-0.09-1T6,14H4V12H6q0-0.5 0.01-1T6.1,10H4V8H6.8Q7.15,7.43 7.59,6.93T8.6,6.05L7,4.4L8.4,3l2.15,2.15q0.7-0.22 1.43-0.22T13.4,5.15L15.6,3L17,4.4L15.35,6.05q0.57,0.38 1.04,0.86T17.2,8H20v2H17.9q0.07,0.5 0.09,1T18,12h2v2H18q0,0.5-0.01,1T17.9,16H20v2H17.2q-0.8,1.4-2.19,2.2T12,21Z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor" focusable="false" aria-hidden="true"><path d="M12,19q1.65,0 2.83-1.18T16,15V11q0-1.65-1.17-2.83T12,7T9.18,8.17T8,11v4q0,1.65 1.18,2.82T12,19Zm-2-3h4V14H10v2Zm0-4h4V10H10v2Zm2,1Zm0,8q-1.63,0-3.01-0.8T6.8,18H4V16H6.1q-0.08-0.5-0.09-1T6,14H4V12H6q0-0.5 0.01-1T6.1,10H4V8H6.8Q7.15,7.43 7.59,6.93T8.6,6.05L7,4.4L8.4,3l2.15,2.15q0.7-0.22 1.43-0.22T13.4,5.15L15.6,3L17,4.4L15.35,6.05q0.57,0.38 1.04,0.86T17.2,8H20v2H17.9q0.07,0.5 0.09,1T18,12h2v2H18q0,0.5-0.01,1T17.9,16H20v2H17.2q-0.8,1.4-2.19,2.2T12,21Z"/></svg>
         <span class="workspace-launcher-label" data-i18n="debuggerHeading">Depuração</span>
       </button>
-      <!-- Ícone temporário: substituir pelo SVG oficial quando o usuário o fornecer. -->
-      <button id="remote-repositories-launcher" class="workspace-launcher" type="button" draggable="true"
-        aria-label="Repositórios remotos" aria-pressed="false" title="Repositórios remotos">
-        <span class="workspace-launcher-icon" aria-hidden="true">🔗</span>
-        <span class="workspace-launcher-label">Repositórios</span>
+      <button id="remote-repositories-launcher" class="workspace-launcher" type="button" draggable="true" hidden
+        aria-label="Repositórios remotos" data-i18n-aria-label="remoteRepositoriesName" aria-pressed="false"
+        title="Repositórios remotos" data-i18n-title="remoteRepositoriesName">
+        <svg class="workspace-launcher-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" focusable="false" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.61-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.04 1.53 1.04.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8c.85 0 1.71.12 2.51.34 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.85v2.74c0 .26.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+        <span class="workspace-launcher-label" data-i18n="remoteRepositoriesName">Repositórios remotos</span>
       </button>
       <button id="nightcoder-launcher" class="workspace-launcher" type="button" aria-label="NightCoder"
         aria-pressed="false" title="NightCoder">
@@ -374,6 +434,29 @@
           </div>
         </section>
       </section>
+
+      <section id="extensions-options-view" class="options-view" aria-labelledby="extensions-options-heading" hidden>
+        <h2 id="extensions-options-heading" class="options-view-heading" data-i18n="extensionsManagementTitle">Gerenciar extensões</h2>
+        <p data-i18n="extensionsManagementIntro">Ative, desative e reinicie extensões por aqui. A página Extensões fica reservada à descoberta e às informações detalhadas.</p>
+        <div class="ds-extension-management-actions">
+          <button id="extensions-import-button" type="button" data-i18n="installExtension">Instalar extensão</button>
+          <button id="extensions-import-folder-button" type="button" data-i18n="installExtensionFolder">Instalar pasta da extensão</button>
+          <button id="extensions-panic-button" type="button" aria-pressed="false" data-i18n="extensionsDisableAll">Desativar todas as extensões</button>
+          <button id="extensions-restart-all-button" type="button" data-i18n="extensionsRestartAll">Reiniciar todas</button>
+        </div>
+        <input id="extensions-file-input" type="file" accept=".dsx.json,application/json,.json" hidden />
+        <input id="extensions-folder-input" type="file" webkitdirectory directory multiple hidden aria-label="Selecionar pasta da extensão" />
+        <section id="extensions-options-integrated" aria-labelledby="extensions-options-integrated-heading">
+          <h3 id="extensions-options-integrated-heading" data-i18n="integratedExtensions">Extensões integradas</h3>
+          <div id="extensions-options-integrated-list" aria-live="polite"></div>
+        </section>
+        <section id="extensions-options-installed" aria-labelledby="extensions-options-installed-heading">
+          <h3 id="extensions-options-installed-heading" data-i18n="installedExtensions">Extensões instaladas</h3>
+          <p id="extensions-empty" data-i18n="noExtensions">Nenhuma extensão instalada.</p>
+          <div id="extensions-options-list" aria-live="polite"></div>
+        </section>
+        <a href="Extras/Extensions/Community/API.md" target="_blank" rel="noopener" data-i18n="extensionsDocs">API e comandos de extensões</a>
+      </section>
     </div>
 
     <!-- Stable, non-resizable footer controls -->
@@ -383,12 +466,14 @@
         <h4 data-i18n="startWriting">Comece a escrever ou desenvolver suas ideias depois confira as informações aqui...
         </h4>
       </div>
-      <h1 id="signature" data-action="focus-signature">LUIZzz</h1>
+      <h1 id="signature" data-action="focus-signature">
+        <span id="signature-text">LUIZzz</span>
+      </h1>
 
       <!-- ====== CONFIGURATION ICON / ÍCONE DE CONFIGURAÇÃO ====== -->
       <div id="config-toggle" role="button" tabindex="0" aria-label="Open settings" data-i18n-aria-label="settings"
         data-action="toggle-settings">
-        <svg id="Config-SVG" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#e3e3e3"><path d="M9.25,22l-0.4-3.2q-0.32-0.13-0.61-0.3T7.68,18.13L4.7,19.38L1.95,14.63l2.58-1.95Q4.5,12.5 4.5,12.34q0-0.16 0-0.34t0-0.34t0-0.34L1.95,9.38L4.7,4.63L7.68,5.88Q7.95,5.68 8.25,5.5t0.6-0.3L9.25,2h5.5l0.4,3.2q0.33,0.13 0.61,0.3t0.56,0.38L19.3,4.63l2.75,4.75l-2.57,1.95q0.02,0.18 0.02,0.34t0,0.34t0,0.34t-0.05,0.34l2.57,1.95l-2.75,4.75l-2.95-1.25q-0.27,0.2-0.57,0.38t-0.6,0.3L14.75,22H9.25ZM11,20h1.98l0.35-2.65q0.78-0.2 1.44-0.59t1.21-0.94l2.47,1.03l0.98-1.7l-2.15-1.63q0.13-0.35 0.17-0.74T17.5,12t-0.05-0.79q-0.05-0.39-0.17-0.74l2.15-1.63l-0.98-1.7L15.98,8.2q-0.55-0.57-1.21-0.96T13.33,6.65L13,4H11.03L10.68,6.65Q9.9,6.85 9.24,7.24T8.03,8.17L5.55,7.15L4.58,8.85l2.15,1.6Q6.6,10.83 6.55,11.2T6.5,12q0,0.4 0.05,0.77t0.17,0.75L4.58,15.15l0.98,1.7L8.03,15.8q0.55 0.58 1.21 0.96t1.44 0.59L11,20Zm1.05-4.5q1.45 0 2.47-1.03T15.55,12T14.53,9.52T12.05,8.5q-1.47 0-2.49 1.02T8.55,12t1.01,2.47t2.49 1.03ZM12,12Z"/></svg>
+        <svg id="Config-SVG" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="currentColor"><path d="M9.25,22l-0.4-3.2q-0.32-0.13-0.61-0.3T7.68,18.13L4.7,19.38L1.95,14.63l2.58-1.95Q4.5,12.5 4.5,12.34q0-0.16 0-0.34t0-0.34t0-0.34L1.95,9.38L4.7,4.63L7.68,5.88Q7.95,5.68 8.25,5.5t0.6-0.3L9.25,2h5.5l0.4,3.2q0.33,0.13 0.61,0.3t0.56,0.38L19.3,4.63l2.75,4.75l-2.57,1.95q0.02,0.18 0.02,0.34t0,0.34t0,0.34t-0.05,0.34l2.57,1.95l-2.75,4.75l-2.95-1.25q-0.27,0.2-0.57,0.38t-0.6,0.3L14.75,22H9.25ZM11,20h1.98l0.35-2.65q0.78-0.2 1.44-0.59t1.21-0.94l2.47,1.03l0.98-1.7l-2.15-1.63q0.13-0.35 0.17-0.74T17.5,12t-0.05-0.79q-0.05-0.39-0.17-0.74l2.15-1.63l-0.98-1.7L15.98,8.2q-0.55-0.57-1.21-0.96T13.33,6.65L13,4H11.03L10.68,6.65Q9.9,6.85 9.24,7.24T8.03,8.17L5.55,7.15L4.58,8.85l2.15,1.6Q6.6,10.83 6.55,11.2T6.5,12q0,0.4 0.05,0.77t0.17,0.75L4.58,15.15l0.98,1.7L8.03,15.8q0.55 0.58 1.21 0.96t1.44 0.59L11,20Zm1.05-4.5q1.45 0 2.47-1.03T15.55,12T14.53,9.52T12.05,8.5q-1.47 0-2.49 1.02T8.55,12t1.01,2.47t2.49 1.03ZM12,12Z"/></svg>
       </div>
     </div>
 
@@ -418,12 +503,12 @@
 
     <!-- ====== MAIN SCRIPTS / SCRIPTS PRINCIPAIS ====== -->
     <script src="Extras/Code/notifications.js"></script>
+    <script src="Extras/Code/toolbar-motion.js" type="module"></script>
     <script src="desktop/desktop-bridge.js"></script>
     <script src="Extras/Code/config.js" type="module"></script>
     <script src="Extras/Code/mindmap.js" type="module"></script>
     <script src="Extras/Code/html-events.js" type="module"></script>
     <script src="Extras/Code/options-panels.js" type="module"></script>
-    <script src="Extras/Code/remote-repositories.js" type="module"></script>
   </div>
 </body>
 

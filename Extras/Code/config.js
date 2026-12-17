@@ -1,3 +1,6 @@
+import { initializeSettingsStore } from "./settings-store.js";
+await initializeSettingsStore();
+
 // ─────────────────────────────────────────────
 // ⚙ DarkStudio — Config Script
 // ─────────────────────────────────────────────
@@ -22,7 +25,7 @@ const faviconDark = "Extras/Assets/Black Favicon.png";
 export let language = "en-US";
 let appVersion = "0.0.0";
 try {
-  const response = await fetch("assets/version.json", { cache: "no-store" });
+  const response = await fetch("Extras/Assets/version.json", { cache: "no-store" });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const metadata = await response.json();
   if (
@@ -34,7 +37,7 @@ try {
   }
   appVersion = metadata.version;
 } catch (error) {
-  console.error("DarkStudio: não foi possível carregar assets/version.json.", error);
+  console.error("DarkStudio: não foi possível carregar Extras/Assets/version.json.", error);
 }
 export const version = appVersion;
 
@@ -298,6 +301,7 @@ await loadLanguage(
   supportedLanguages.includes(savedLanguage) ? savedLanguage : detectedLanguage,
 );
 language = currentLang;
+if (!supportedLanguages.includes(savedLanguage)) localStorage.setItem("darkstudio-language", currentLang);
 document.documentElement.lang = currentLang;
 
 // ─────────────────────────────────────────────
@@ -600,6 +604,9 @@ if (!block) {
       root.classList.add("ds-reload-visible");
     }
     root.classList.add("ds-boot-complete");
+    // The boot animations transform the footer, so measurements taken before
+    // this point are wrong. Ask the workspace to measure the settled layout.
+    window.dispatchEvent(new Event("darkstudio:workspace-layout"));
     flushBootLogs();
   })();
 }

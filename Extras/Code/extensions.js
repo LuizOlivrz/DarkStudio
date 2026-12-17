@@ -1,5 +1,6 @@
 // DarkStudio extension host. Extension code executes in an opaque-origin sandbox.
 import { registerDesktopTools } from "../Extensions/desktop-tools.js";
+import { registerRemoteRepositoriesExtension } from "../Extensions/remote-repositories-extension.js";
 import "@material/web/switch/switch.js";
 const STORAGE_KEY = "darkstudio.extensions.v1";
 const PANIC_KEY = "darkstudio.extensions.panic.v1";
@@ -22,11 +23,44 @@ window.darkStudioExtensionsLoaded = true;
 const t = (key) => window.darkStudioTranslate?.(key) || key;
 const panel = document.getElementById("extensions-panel");
 const list = document.getElementById("extensions-list");
+const integratedList = document.getElementById("extensions-integrated-list");
+const optionsList = document.getElementById("extensions-options-list");
+const optionsIntegratedList = document.getElementById("extensions-options-integrated-list");
 const emptyState = document.getElementById("extensions-empty");
+const catalogEmptyState = document.getElementById("extensions-catalog-empty");
 const fileInput = document.getElementById("extensions-file-input");
 const folderInput = document.getElementById("extensions-folder-input");
 const records = new Map();
+let remoteRepositoriesExtension = null;
 let nextElementHandle = 0;
+function getExtensionPreview(assets = {}) {
+  const candidates = [
+    "Assets/demo/preview.webp", "Assets/demo/preview.png", "Assets/demo/preview.jpg",
+    "Assets/demo/preview.jpeg", "Assets/demo/preview.gif", "Assets/demo/demo.ico",
+  ];
+  for (const path of candidates) {
+    const value = assets[path];
+    if (typeof value === "string" &&
+        /^data:image\/(?:png|jpeg|webp|gif|x-icon|vnd\.microsoft\.icon);base64,/i.test(value)) return value;
+  }
+  return "";
+}
+
+function getExtensionGallery(assets = {}) {
+  const gallery = [];
+  const previews = ["Assets/demo/preview.webp","Assets/demo/preview.png","Assets/demo/preview.jpg","Assets/demo/preview.jpeg","Assets/demo/preview.gif"];
+  for (const path of previews) {
+    const value = assets[path];
+    if (typeof value === "string" && /^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(value)) { gallery.push({path,value}); break; }
+  }
+  for (const [path,value] of Object.entries(assets)) {
+    if (!/^Assets\/demo\/(?:screenshots|gallery)\/[\w .()\-]+\.(?:png|jpe?g|webp|gif)$/i.test(path)) continue;
+    if (typeof value !== "string" || !/^data:image\/(?:png|jpeg|webp|gif);base64,/i.test(value)) continue;
+    if (!gallery.some(item=>item.path===path)) gallery.push({path,value});
+  }
+  return gallery.sort((a,b)=>a.path.localeCompare(b.path));
+}
+
 let extensionsDBPromise = null;
 
 function openExtensionsDB() {
@@ -508,7 +542,7 @@ function getDemoMetadata(asset) {
       ? new TextDecoder("utf-8").decode(Uint8Array.from(atob(payload), (char) => char.charCodeAt(0)))
       : decodeURIComponent(payload);
     const lines = text.split(/\r?\n/).map((line) => line.trim()).filter((line) => line && !/^\{.*\}$/.test(line));
-    return { title: lines[0] || "", description: lines[1] || "" };
+    return { title: lines[0] || "", description: lines[1] || "", details: lines.slice(2).join("\n") };
   } catch {
     return { title: "", description: "" };
   }
@@ -538,78 +572,80 @@ async function setExtensionEnabled(extension, enabled) {
 }
 
 function renderExtensions() {
-  if (!list || !emptyState) return;
-  emptyState.hidden = records.size > 0;
+  if (!list || !optionsList || !emptyState) return;
+  // Extensões integradas (como Repositórios Remotos) são registradas em uma
+  // lista própria, fora de records. Considere-as ao decidir se o catálogo está vazio.
+  const integratedCount = integratedList?.querySelectorAll("[data-extension-id]").length || 0;
+  const hasAnyExtensions = records.size > 0 || integratedCount > 0;
+  emptyState.hidden = hasAnyExtensions;
+  if (catalogEmptyState) catalogEmptyState.hidden = hasAnyExtensions;
+  if (panel) {
+    panel.dataset.integratedExtensionCount = String(integratedCount);
+    panel.dataset.extensionCount = String(records.size + integratedCount);
+    const integratedEnabledCount =
+      optionsIntegratedList?.querySelectorAll('.ds-extension-status[data-state="enabled"]').length || 0;
+    panel.dataset.enabledExtensionCount = String(
+      [...records.values()].filter(item => item.enabled && !item.manifest.broken).length +
+      integratedEnabledCount
+    );
+  }
   const panic = localStorage.getItem(PANIC_KEY) === "1";
   const restartAllButton = document.getElementById("extensions-restart-all-button");
   const panicButton = document.getElementById("extensions-panic-button");
-  if (panicButton) panicButton.textContent = panic ? t("extensionsReenableAll") : t("extensionsDisableAll");
-  const enabledCount = [...records.values()].filter((extension) => extension.enabled && !extension.manifest.broken).length;
+  if (panicButton) {
+    panicButton.textContent = panic ? t("extensionsReenableAll") : t("extensionsDisableAll");
+    panicButton.setAttribute("aria-pressed", String(panic));
+    panicButton.classList.toggle("is-panic-active", panic);
+  }
+  const enabledCount = [...records.values()].filter(item=>item.enabled&&!item.manifest.broken).length;
   if (restartAllButton) restartAllButton.disabled = panic || enabledCount === 0;
-
   for (const extension of records.values()) {
-    if (!extension.card) {
-      const card = document.createElement("article");
-      card.className = "ds-extension-card";
-      const info = document.createElement("div");
-      info.className = "ds-extension-info";
-      const title = document.createElement("h2");
-      const detail = document.createElement("p");
-      const status = document.createElement("p");
-      status.className = "ds-extension-status";
-      const author = document.createElement("p");
-      author.className = "ds-extension-author";
-      const controls = document.createElement("div");
-      controls.className = "ds-extension-controls";
-      const toggle = document.createElement("md-switch");
-      toggle.dataset.extensionId = extension.manifest.id;
-      toggle.setAttribute("aria-label", `Ativar extensão ${extension.manifest.name}`);
-      toggle.addEventListener("change", () => void setExtensionEnabled(extension, toggle.selected));
-      const restart = document.createElement("button");
-      restart.type = "button";
-      restart.className = "ds-extension-restart";
-      restart.textContent = t("extensionRestart");
-      restart.addEventListener("click", () => {
-        if (restartExtension(extension)) renderExtensions();
-      });
-      controls.append(toggle, restart);
-      const titleText = document.createTextNode("");
-      const detailText = document.createTextNode("");
-      title.appendChild(titleText);
-      detail.appendChild(detailText);
-      info.append(title, detail, status, author);
-      card.append(info, controls);
-      list.appendChild(card);
-      extension.card = { card, titleText, detailText, status, author, toggle, restart };
+    const manifest=extension.manifest, metadata=getDemoMetadata(manifest.assets?.["Assets/demo/demo.txt"]);
+    const galleryItems=getExtensionGallery(manifest.assets);
+    if (!extension.catalogCard) {
+      const card=document.createElement("article"); card.className="ds-extension-card ds-extension-catalog-card"; card.dataset.extensionId=manifest.id;
+      const info=document.createElement("div"); info.className="ds-extension-info";
+      const title=document.createElement("h2"), description=document.createElement("p"), details=document.createElement("p");
+      description.className="ds-extension-description"; details.className="ds-extension-detailed-description";
+      const features=document.createElement("ul"); features.className="ds-extension-features";
+      const author=document.createElement("p"); author.className="ds-extension-author";
+      const trust=document.createElement("p"); trust.className="ds-extension-trust";
+      const gallery=document.createElement("div"); gallery.className="ds-extension-gallery"; gallery.setAttribute("aria-label",t("extensionsScreenshots"));
+      info.append(title,description,details,features,author,trust,gallery); card.append(info); list.appendChild(card);
+      extension.catalogCard={title,description,details,features,author,trust,gallery};
     }
-    const demoMetadata = getDemoMetadata(extension.manifest.assets?.["Assets/demo/demo.txt"]);
-    extension.card.titleText.data = demoMetadata.title || extension.manifest.name;
-    extension.card.detailText.data = extension.manifest.broken
-      ? `${t("extensionBroken")}: ${extension.manifest.error || "faltam arquivos obrigatórios"}`
-      : demoMetadata.description || extension.manifest.description || "";
-    extension.card.status.textContent = extension.manifest.broken
-      ? t("extensionStatusBroken")
-      : panic && extension.enabled ? t("extensionStatusPaused")
-        : extension.enabled ? t("extensionStatusEnabled") : t("extensionStatusDisabled");
-    extension.card.status.dataset.state = extension.manifest.broken ? "broken"
-      : panic && extension.enabled ? "paused" : extension.enabled ? "enabled" : "disabled";
-    extension.card.author.replaceChildren();
-    if (extension.manifest.author) {
-      if (extension.manifest.verified === true) extension.card.author.append(document.createTextNode("✓ "));
-      const email = String(extension.manifest.authorEmail || "");
-      const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-      if (validEmail) {
-        const authorLink = document.createElement("a");
-        authorLink.textContent = extension.manifest.author;
-        authorLink.href = `mailto:${email}`;
-        extension.card.author.append(authorLink, document.createTextNode(` · ${email}`));
-      } else extension.card.author.textContent = extension.manifest.author;
+    if (!extension.optionsCard) {
+      const card=document.createElement("article"); card.className="ds-extension-card ds-extension-control-card"; card.dataset.extensionId=manifest.id;
+      const info=document.createElement("div"); info.className="ds-extension-info";
+      const title=document.createElement("h3"), status=document.createElement("p"); status.className="ds-extension-status";
+      const controls=document.createElement("div"); controls.className="ds-extension-controls";
+      const toggle=document.createElement("md-switch"); toggle.dataset.extensionId=manifest.id;
+      toggle.addEventListener("change",()=>void setExtensionEnabled(extension,toggle.selected));
+      const restart=document.createElement("button"); restart.type="button"; restart.className="ds-extension-restart";
+      restart.addEventListener("click",()=>{if(restartExtension(extension))renderExtensions();});
+      controls.append(toggle,restart); info.append(title,status); card.append(info,controls); optionsList.appendChild(card);
+      extension.optionsCard={card,title,status,toggle,restart};
     }
-    extension.card.restart.textContent = t("extensionRestart");
-    extension.card.toggle.selected = extension.enabled;
-    extension.card.toggle.disabled = Boolean(extension.manifest.broken) || panic;
-    extension.card.toggle.setAttribute("aria-label", `${t(extension.enabled ? "extensionDisable" : "extensionEnable")} extensão ${extension.manifest.name}`);
-    extension.card.restart.disabled = !extension.enabled || Boolean(extension.manifest.broken) || panic;
+    const c=extension.catalogCard;
+    c.title.textContent=metadata.title||manifest.name;
+    c.description.textContent=metadata.description||manifest.description||"";
+    const detailsText=metadata.details||manifest.longDescription||manifest.details||"";
+    c.details.textContent=detailsText; c.details.hidden=!detailsText;
+    c.features.replaceChildren();
+    if(Array.isArray(manifest.features)) for(const feature of manifest.features.filter(x=>typeof x==="string"&&x.trim()).slice(0,20)){const li=document.createElement("li");li.textContent=feature.trim();c.features.appendChild(li);}
+    c.features.hidden=!c.features.childElementCount; c.author.textContent=manifest.author||""; c.trust.textContent=t("extensionUnverified");
+    if(manifest.broken)c.author.append(document.createTextNode(" · "+t("extensionStatusBroken")));
+    c.gallery.replaceChildren();
+    if(galleryItems.length) for(const item of galleryItems){const figure=document.createElement("figure"),image=document.createElement("img");image.src=item.value;image.alt=manifest.name+" · "+t("extensionsScreenshots");image.loading="lazy";image.decoding="async";figure.appendChild(image);c.gallery.appendChild(figure);}
+    else {const empty=document.createElement("p");empty.className="ds-extension-gallery-empty";empty.textContent=t("extensionsNoScreenshots");c.gallery.appendChild(empty);}
+    const o=extension.optionsCard;
+    o.title.textContent=metadata.title||manifest.name;
+    o.status.textContent=manifest.broken?t("extensionStatusBroken"):panic&&extension.enabled?t("extensionStatusPaused"):extension.enabled?t("extensionStatusEnabled"):t("extensionStatusDisabled");
+    o.status.dataset.state=manifest.broken?"broken":panic&&extension.enabled?"paused":extension.enabled?"enabled":"disabled";
+    o.toggle.selected=extension.enabled; o.toggle.disabled=Boolean(manifest.broken)||panic;
+    o.toggle.setAttribute("aria-label",t(extension.enabled?"extensionDisable":"extensionEnable")+" extensão "+manifest.name);
+    o.restart.textContent=t("extensionRestart"); o.restart.disabled=!extension.enabled||Boolean(manifest.broken)||panic;
+    o.card.classList.toggle("is-extension-disabled",!extension.enabled);
   }
 }
 
@@ -702,7 +738,8 @@ async function initializeExtensions() {
     });
   }
   void registerDesktopTools({
-    list,
+    list: optionsIntegratedList,
+    catalogList: integratedList,
     panicButton: null,
     customExtensions: (panic) => {
       for (const extension of records.values()) {
@@ -722,76 +759,23 @@ async function initializeExtensions() {
       }
       renderExtensions();
     },
-  }).catch((error) => console.warn("DarkStudio: extensões desktop não carregadas.", error));
+  }).then(renderExtensions).catch((error) => console.warn("DarkStudio: extensões desktop não carregadas.", error));
 }
 
 void initializeExtensions();
 
-async function renderBundledCatalog() {
-  if (!panel) return;
-  const section = document.createElement("section");
-  section.id = "extensions-catalog";
-  section.setAttribute("aria-labelledby", "extensions-catalog-heading");
-  const heading = document.createElement("h2");
-  heading.id = "extensions-catalog-heading";
-  heading.textContent = "Contribuições da comunidade";
-  const description = document.createElement("p");
-  description.textContent = "Esta área organiza propostas de extensões enviadas pela comunidade. Os arquivos aqui não são executados nem instalados automaticamente: o mantenedor revisará cada contribuição e só publicará as aprovadas no catálogo oficial.";
-  const catalogList = document.createElement("div");
-  catalogList.className = "ds-extension-catalog";
-  section.append(heading, description, catalogList);
-  panel.appendChild(section);
-
-  try {
-    const catalogURL = new URL("../Extensions/Community/Catalogo.json", import.meta.url);
-    const response = await fetch(catalogURL, { cache: "no-cache" });
-    if (!response.ok) throw new Error("Não foi possível carregar o índice de contribuições.");
-    const entries = await response.json();
-    if (!Array.isArray(entries)) throw new Error("Formato de índice inválido.");
-
-    for (const entry of entries) {
-      const folderPath = typeof entry?.path === "string" && /^[\wÀ-ÿ ._-]+$/i.test(entry.path) && !entry.path.includes("..")
-        ? entry.path
-        : "";
-      // Compatibilidade com entradas antigas baseadas em arquivos .dsx.json.
-      const legacyFile = typeof entry?.file === "string" && /^[\wÀ-ÿ ._-]+\.dsx\.json$/i.test(entry.file)
-        ? entry.file
-        : "";
-      if ((!folderPath && !legacyFile) || typeof entry.name !== "string" || typeof entry.description !== "string") continue;
-      const card = document.createElement("article");
-      card.className = "ds-extension-card ds-extension-catalog-card";
-      const info = document.createElement("div");
-      const title = document.createElement("h3");
-      title.textContent = entry.name;
-      const detail = document.createElement("p");
-      detail.textContent = entry.description;
-      const filename = document.createElement("p");
-      filename.textContent = folderPath
-        ? `Pasta da extensão: Extras/Extensions/Community/${folderPath}/`
-        : `Arquivo legado: ${legacyFile}`;
-      const status = document.createElement("p");
-      status.textContent = "Status: aguardando revisão do mantenedor";
-      status.setAttribute("role", "status");
-      info.append(title, detail, filename, status);
-      card.append(info);
-      catalogList.appendChild(card);
-    }
-    if (!catalogList.childElementCount) {
-      const empty = document.createElement("p");
-      empty.textContent = "Nenhuma contribuição publicada nesta lista. Consulte Extras/Extensions/Community/LEIA-ME.md para enviar uma proposta.";
-      catalogList.appendChild(empty);
-    }
-  } catch (error) {
-    console.warn("DarkStudio: índice de contribuições indisponível.", error);
-    const message = document.createElement("p");
-    message.textContent = "Não foi possível carregar a lista de contribuições no momento.";
-    catalogList.appendChild(message);
-  }
-}
 
 window.addEventListener("message", handleExtensionMessage);
+remoteRepositoriesExtension = registerRemoteRepositoriesExtension({
+  list: integratedList,
+  optionsList: optionsIntegratedList,
+});
+window.addEventListener("darkstudio:extension-panic", event => {
+  void remoteRepositoriesExtension?.setPanic?.(Boolean(event.detail?.active));
+});
+window.addEventListener("darkstudio:extensions-changed", renderExtensions);
 renderExtensions();
-renderBundledCatalog();
+
 
 document.getElementById("extensions-import-button")?.addEventListener("click", () => fileInput?.click());
 document.getElementById("extensions-import-folder-button")?.addEventListener("click", () => folderInput?.click());
@@ -944,6 +928,7 @@ function setExtensionsView(open) {
   const editorInput = document.getElementById("Editor-Input");
   const settingsPanel = document.getElementById("config");
   const optionsPanel = document.getElementById("options");
+  const optionsManagementView = document.getElementById("extensions-options-view");
 
   container?.classList.remove("settings-active");
   container?.classList.toggle("extensions-active", open);
@@ -951,6 +936,7 @@ function setExtensionsView(open) {
   if (settingsPanel) settingsPanel.hidden = true;
   if (editorInput) editorInput.hidden = open;
   if (optionsPanel) optionsPanel.hidden = false;
+  if (optionsManagementView) optionsManagementView.hidden = !open;
   if (editor) editor.style.display = "flex";
 
   requestAnimationFrame(() => window.editor?.layout());

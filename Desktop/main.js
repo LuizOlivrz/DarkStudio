@@ -20,16 +20,16 @@ protocol.registerSchemesAsPrivileged([{
 
 // Public update manifest; the desktop client never accesses the private source repository.
 const UPDATE_MANIFEST_URLS = [
-  "https://raw.githubusercontent.com/LuizOlivrz/DarkStudio/main/assets/version.json",
-  "https://cdn.jsdelivr.net/gh/LuizOlivrz/DarkStudio@main/assets/version.json",
+  "https://raw.githubusercontent.com/LuizOlivrz/DarkStudio/main/Extras/Assets/version.json",
+  "https://cdn.jsdelivr.net/gh/LuizOlivrz/DarkStudio@main/Extras/Assets/version.json",
 ];
 const UPDATE_ROOT = () => path.join(app.getPath("userData"), "official-updates");
 const ACTIVE_VERSION_FILE = () => path.join(UPDATE_ROOT(), "active.json");
 const PROJECT_ROOT = path.resolve(__dirname, "..");
-const VERSION_MANIFEST_PATH = path.join(PROJECT_ROOT, "assets", "version.json");
+const VERSION_MANIFEST_PATH = path.join(PROJECT_ROOT, "Extras", "Assets", "version.json");
 
 async function readVersionManifest(root = PROJECT_ROOT) {
-  const manifestPath = root === PROJECT_ROOT ? VERSION_MANIFEST_PATH : path.join(root, "assets", "version.json");
+  const manifestPath = root === PROJECT_ROOT ? VERSION_MANIFEST_PATH : path.join(root, "Extras", "assets", "version.json");
   const manifest = JSON.parse(await fs.readFile(manifestPath, "utf8"));
   if (
     manifest?.product !== "DarkStudio" ||
@@ -491,6 +491,12 @@ ipcMain.handle("darkstudio:media-session:start", async (event) => {
   const senderId = event.sender.id;
   mediaSessionSubscribers.set(senderId, (mediaSessionSubscribers.get(senderId) || 0) + 1);
   await ensureMediaSessionMonitor();
+  // A renderer that reloads while a track is already playing misses the last
+  // broadcast because the monitor only emits on changes. Hand it the current
+  // snapshot so the player renders immediately.
+  if (latestMediaSessionSnapshot && !event.sender.isDestroyed()) {
+    event.sender.send("darkstudio:media-session", latestMediaSessionSnapshot);
+  }
   return latestMediaSessionSnapshot;
 });
 
@@ -587,7 +593,12 @@ function createWindow() {
   win.on("move", saveWindowState);
   win.on("maximize", saveWindowState);
   win.on("unmaximize", saveWindowState);
-  win.on("close", () => {
+  win.on("close", (event) => {
+    if (settingsDirtyWindows.has(win.webContents.id) && !settingsCloseApproved.has(win)) {
+      event.preventDefault();
+      win.webContents.send("darkstudio:settings:close-requested");
+      return;
+    }
     clearTimeout(saveWindowStateTimer);
     // Persist synchronously so closing the app immediately does not lose the last bounds.
     try {
@@ -638,6 +649,7 @@ function createWindow() {
         session.child.kill();
       }
     }
+    settingsDirtyWindows.delete(terminalOwnerId);
     mediaSessionSubscribers.delete(terminalOwnerId);
     void stopMediaSessionMonitorWhenUnused();
   });
@@ -650,37 +662,108 @@ app.whenReady().then(async () => {
     process.env.DARKSTUDIO_VERSION = (await readVersionManifest()).version;
   } catch (error) {
     process.env.DARKSTUDIO_VERSION = "0.0.0";
-    console.error("DarkStudio: não foi possível carregar assets/version.json.", error);
+    console.error("DarkStudio: não foi possível carregar Extras/Assets/version.json.", error);
   }
 
   await protocol.handle("app", async (request) => {
     const requestUrl = new URL(request.url);
-    const requestedPath = decodeURIComponent(requestUrl.pathname || "/index.html");
-    const relativePath = requestedPath.replace(/^[/\\]+/, "");
+    if (requestUrl.hostname !== "darkstudio") {
+      return new Response("Not found", { status: 404 });
+    }
+
+    let decodedPath;
+    try {
+      decodedPath = decodeURIComponent(requestUrl.pathname || "/index.html");
+    } catch {
+      return new Response("Invalid path", { status: 400 });
+    }
+
+    const isNetlifyFunctionPath = /^\/\.netlify\/functions(?:\/|$)/i.test(decodedPath);
+    const functionMatch = decodedPath.match(/^\/\.netlify\/functions\/(github-auth|github-api)\/?$/i);
+    if (isNetlifyFunctionPath && !functionMatch) {
+      return new Response(JSON.stringify({ error: "Função Netlify não disponível no aplicativo Desktop." }), {
+        status: 404,
+        headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
+
+    if (functionMatch) {
+      if (!["GET", "HEAD", "POST"].includes(request.method)) {
+        return new Response(JSON.stringify({ error: "Método não permitido." }), {
+          status: 405,
+          headers: { "Content-Type": "application/json; charset=utf-8", Allow: "GET, HEAD, POST" },
+        });
+      }
+
+      const upstream = new URL(decodedPath + requestUrl.search, "https://darkstudio-code.netlify.app");
+      const headers = new Headers(request.headers);
+      headers.delete("host");
+      headers.delete("cookie");
+      headers.set("origin", "https://darkstudio-code.netlify.app");
+      headers.set("referer", "https://darkstudio-code.netlify.app/");
+      const options = {
+        method: request.method,
+        headers,
+        redirect: "manual",
+        credentials: "include",
+      };
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        options.body = await request.arrayBuffer();
+      }
+
+      try {
+        const response = await net.fetch(upstream.toString(), options);
+        const responseHeaders = new Headers(response.headers);
+        // Os cookies pertencem à sessão Netlify do Electron e não à origem app://.
+        responseHeaders.delete("set-cookie");
+        responseHeaders.delete("set-cookie2");
+        responseHeaders.set("Cache-Control", "no-store");
+        return new Response(request.method === "HEAD" ? null : response.body, {
+          status: response.status,
+          statusText: response.statusText,
+          headers: responseHeaders,
+        });
+      } catch (error) {
+        console.error("DarkStudio: falha ao acessar função Netlify no Desktop.", error);
+        return new Response(JSON.stringify({ error: "Não foi possível acessar o serviço GitHub." }), {
+          status: 502,
+          headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+        });
+      }
+    }
+
+    const relativePath = (decodedPath === "/" ? "/index.html" : decodedPath).replace(/^[/\\]+/, "");
     const safeRelativePath = path.normalize(relativePath);
     if (safeRelativePath.startsWith("..") || path.isAbsolute(safeRelativePath)) {
       return new Response("Not found", { status: 404 });
     }
 
+    const serveExistingFile = async (candidate, root) => {
+      const resolved = path.resolve(candidate);
+      if (resolved !== root && !resolved.startsWith(root + path.sep)) return null;
+      try {
+        const stat = await fs.stat(resolved);
+        if (!stat.isFile()) return null;
+        return await net.fetch(pathToFileURL(resolved).toString());
+      } catch {
+        return null;
+      }
+    };
+
     const active = await readActiveUpdate();
     if (active) {
-      const overlayRoot = path.join(UPDATE_ROOT(), active.directory);
-      const overlayPath = path.resolve(overlayRoot, safeRelativePath);
-      if (overlayPath.startsWith(overlayRoot + path.sep) || overlayPath === overlayRoot) {
-        try {
-          const stat = await fs.stat(overlayPath);
-          if (stat.isFile()) return net.fetch(pathToFileURL(overlayPath).toString());
-        } catch {}
-      }
+      const overlayRoot = path.resolve(UPDATE_ROOT(), active.directory);
+      const overlayResponse = await serveExistingFile(path.join(overlayRoot, safeRelativePath), overlayRoot);
+      if (overlayResponse) return overlayResponse;
     }
 
-    const bundledPath = path.resolve(PROJECT_ROOT, safeRelativePath);
-    if (bundledPath !== PROJECT_ROOT && !bundledPath.startsWith(PROJECT_ROOT + path.sep)) {
-      return new Response("Not found", { status: 404 });
-    }
-    return net.fetch(pathToFileURL(bundledPath).toString());
+    const bundledRoot = path.resolve(PROJECT_ROOT);
+    const bundledResponse = await serveExistingFile(path.join(bundledRoot, safeRelativePath), bundledRoot);
+    if (bundledResponse) return bundledResponse;
+    return new Response("Not found", { status: 404 });
   });
   Menu.setApplicationMenu(null);
+  watchSettingsDirectory();
   createWindow();
   // O monitor de mídia só inicia quando um renderer solicita leitura/assinatura.
   // Atualizações automáticas são exclusivas do executável desktop Windows empacotado.
@@ -702,6 +785,172 @@ const terminalSessions = new Map();
 function isTrustedTerminalEvent(event) {
   return !event.sender.isDestroyed() &&
     String(event.senderFrame?.url || "").startsWith("app://darkstudio/");
+}
+
+const githubOAuthTasks = new Map();
+const GITHUB_OAUTH_URL = "https://darkstudio-code.netlify.app/.netlify/functions/github-auth?action=login&return_to=app%3A%2F%2Fdarkstudio%2Findex.html";
+const GITHUB_OAUTH_HOSTS = new Set(["darkstudio-code.netlify.app", "github.com"]);
+
+function openGithubOAuthWindow(parent) {
+  return new Promise((resolve) => {
+    const authWindow = new BrowserWindow({
+      ...(parent && !parent.isDestroyed() ? { parent } : {}),
+      width: 760,
+      height: 820,
+      minWidth: 520,
+      minHeight: 600,
+      title: "Conectar GitHub",
+      autoHideMenuBar: true,
+      backgroundColor: "#111111",
+      webPreferences: {
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+        webSecurity: true,
+      },
+    });
+    authWindow.setMenuBarVisibility(false);
+
+    let settled = false;
+    const finish = (result) => {
+      if (settled) return;
+      settled = true;
+      parent?.removeListener("closed", handleParentClosed);
+      if (!authWindow.isDestroyed()) authWindow.close();
+      resolve(result);
+    };
+    const handleParentClosed = () => finish({ ok: false, cancelled: true });
+
+    const handleNavigation = (event, rawUrl) => {
+      let target;
+      try {
+        target = new URL(rawUrl);
+      } catch {
+        event.preventDefault();
+        return;
+      }
+
+      if (
+        target.protocol === "app:" &&
+        target.hostname === "darkstudio" &&
+        target.pathname === "/index.html"
+      ) {
+        event.preventDefault();
+        const status = target.searchParams.get("github") || "auth-error";
+        finish({ ok: status === "connected", status });
+        return;
+      }
+
+      if (target.protocol === "https:" && GITHUB_OAUTH_HOSTS.has(target.hostname)) {
+        return;
+      }
+      event.preventDefault();
+    };
+
+    authWindow.webContents.on("will-navigate", handleNavigation);
+    authWindow.webContents.on("will-redirect", handleNavigation);
+    authWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    authWindow.webContents.on("did-fail-load", (event, errorCode, errorDescription, validatedURL, isMainFrame) => {
+      if (!isMainFrame || errorCode === -3) return;
+      finish({
+        ok: false,
+        message: "Não foi possível abrir a autenticação do GitHub (" + errorCode + ").",
+      });
+    });
+    authWindow.once("closed", () => finish({ ok: false, cancelled: true }));
+    parent?.once("closed", handleParentClosed);
+
+    authWindow.loadURL(GITHUB_OAUTH_URL).catch((error) => {
+      finish({ ok: false, message: String(error?.message || error) });
+    });
+  });
+}
+
+ipcMain.handle("darkstudio:github:oauth", async (event) => {
+  if (!isTrustedTerminalEvent(event)) {
+    throw new Error("Origem não autorizada para iniciar a autenticação GitHub.");
+  }
+  const ownerId = event.sender.id;
+  const pending = githubOAuthTasks.get(ownerId);
+  if (pending) return pending;
+
+  const task = openGithubOAuthWindow(BrowserWindow.fromWebContents(event.sender));
+  githubOAuthTasks.set(ownerId, task);
+  try {
+    return await task;
+  } finally {
+    if (githubOAuthTasks.get(ownerId) === task) githubOAuthTasks.delete(ownerId);
+  }
+});
+
+const SETTINGS_TEMPLATE_ROOT = path.join(PROJECT_ROOT, "Extras", "settings");
+const SETTINGS_USER_ROOT = () => app.isPackaged ? path.join(app.getPath("userData"), "Extras", "settings") : SETTINGS_TEMPLATE_ROOT;
+const SETTINGS_FILES = ["settings.json", "keys.json"];
+const SETTINGS_MIGRATION_FILE = () => path.join(app.getPath("userData"), "settings-migrated.json");
+const settingsDirtyWindows = new Set();
+const settingsCloseApproved = new WeakSet();
+
+async function ensureSettingsFiles() {
+  const directory=SETTINGS_USER_ROOT();
+  await fs.mkdir(directory,{recursive:true});
+  let initialized=false;
+  try { await fs.access(SETTINGS_MIGRATION_FILE()); initialized=true; } catch {}
+  for(const name of SETTINGS_FILES){
+    const destination=path.join(directory,name);
+    try{await fs.access(destination);}catch{
+      initialized=false;
+      await fs.copyFile(path.join(SETTINGS_TEMPLATE_ROOT,name),destination);
+    }
+  }
+  return {directory,initialized};
+}
+async function readSettingsFiles(){
+  const {directory,initialized}=await ensureSettingsFiles();
+  const [settingsText,keysText]=await Promise.all(SETTINGS_FILES.map(name=>fs.readFile(path.join(directory,name),"utf8")));
+  const settings=JSON.parse(settingsText), keys=JSON.parse(keysText);
+  if(!settings||typeof settings!=="object"||!settings.preferences||typeof settings.preferences!=="object")throw new Error("settings.json inválido.");
+  if(!keys||typeof keys!=="object"||!keys.shortcuts||typeof keys.shortcuts!=="object")throw new Error("keys.json inválido.");
+  return {settings,keys,initialized};
+}
+ipcMain.handle("darkstudio:settings:read",async event=>{
+  if(!isTrustedTerminalEvent(event))throw new Error("Origem não autorizada para ler configurações.");
+  return readSettingsFiles();
+});
+ipcMain.handle("darkstudio:settings:write",async(event,payload={})=>{
+  if(!isTrustedTerminalEvent(event))throw new Error("Origem não autorizada para salvar configurações.");
+  const settingsText=JSON.stringify(payload.settings),keysText=JSON.stringify(payload.keys);
+  if(!settingsText||settingsText.length>20_000_000||!keysText||keysText.length>250_000)return {ok:false,message:"Arquivos de configuração inválidos ou muito grandes."};
+  const settings=JSON.parse(settingsText),keys=JSON.parse(keysText);
+  if(!settings||typeof settings!=="object"||!settings.preferences||typeof settings.preferences!=="object"||!keys||typeof keys!=="object"||!keys.shortcuts||typeof keys.shortcuts!=="object")return {ok:false,message:"Estrutura inválida em settings.json ou keys.json."};
+  const {directory}=await ensureSettingsFiles();
+  for(const [name,content] of [["settings.json",JSON.stringify(settings,null,2)+"\n"],["keys.json",JSON.stringify(keys,null,2)+"\n"]]){
+    const target=path.join(directory,name),temporary=target+".tmp";
+    await fs.writeFile(temporary,content,"utf8");await fs.rename(temporary,target);
+  }
+  await fs.mkdir(path.dirname(SETTINGS_MIGRATION_FILE()),{recursive:true});
+  await fs.writeFile(SETTINGS_MIGRATION_FILE(),JSON.stringify({version:1,completedAt:new Date().toISOString()}),"utf8");
+  return {ok:true};
+});
+ipcMain.handle("darkstudio:settings:dirty",(event,dirty)=>{
+  if(!isTrustedTerminalEvent(event))return false;
+  if(dirty)settingsDirtyWindows.add(event.sender.id);else settingsDirtyWindows.delete(event.sender.id);
+  return true;
+});
+ipcMain.handle("darkstudio:settings:resolve-close",event=>{
+  if(!isTrustedTerminalEvent(event))return false;
+  const win=BrowserWindow.fromWebContents(event.sender);if(!win||win.isDestroyed())return false;
+  settingsDirtyWindows.delete(event.sender.id);settingsCloseApproved.add(win);win.close();return true;
+});
+function watchSettingsDirectory(){
+  void ensureSettingsFiles().then(({directory})=>{
+    try{
+      const watcher=fsSync.watch(directory,(_event,filename)=>{
+        if(!filename||!SETTINGS_FILES.includes(String(filename)))return;
+        for(const win of BrowserWindow.getAllWindows())if(!win.isDestroyed()&&!win.webContents.isDestroyed())win.webContents.send("darkstudio:settings:changed");
+      });
+      watcher.on("error",()=>watcher.close());
+    }catch(error){console.warn("DarkStudio: não foi possível observar os arquivos de configuração.",error);}
+  }).catch(error=>console.error("DarkStudio: falha ao preparar arquivos de configuração.",error));
 }
 
 function terminalSessionKey(senderId, terminalId) {
@@ -875,7 +1124,7 @@ ipcMain.handle("darkstudio:git:status", async (event) => {
   if (repo.error) return { ok: false, ...repo };
 
   // Um único git status já informa branch, arquivos alterados e divergência
-  // do upstream; os comandos extras aumentavam a carga ao abrir o GitLens.
+  // do upstream; os comandos extras aumentavam a carga ao abrir o DarkLens.
   const status = await runLocalCommand(
     "git",
     ["-C", repo.root, "status", "--porcelain=v1", "-b", "--untracked-files=normal", "--ignore-submodules=all"],

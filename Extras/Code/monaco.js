@@ -10,9 +10,12 @@ if (!blockWeb) {
   // ─────────────────────────────────────────────
 
   const select = document.getElementById("theme-select");
+  const savedTheme = localStorage.getItem("theme");
+  const validSavedTheme = savedTheme && select?.querySelector(`option[value="${CSS.escape(savedTheme)}"]`) ? savedTheme : "dark";
+  if (select) select.value = validSavedTheme;
   let fontSize = 14; // Fonte padrão do editor / Default font size
   let initialTheme = "dark"; // Tema inicial / Default theme
-  let theme = "dark"; // Tema selecionado no dropdown / Selected theme from dropdown
+  let theme = validSavedTheme; // Tema selecionado no dropdown / Selected theme from dropdown
   let autoTheme = true; // Detectar tema automaticamente / Auto-detect theme
   let themeLoadRequest = 0;
   const inlineChat = document.getElementById("inline-chat");
@@ -123,6 +126,14 @@ if (!blockWeb) {
 
   select.addEventListener("change", function () {
     theme = this.value;
+    localStorage.setItem("theme", theme);
+  });
+  window.addEventListener("darkstudio:settingschange", (event) => {
+    const nextTheme = event.detail?.settings?.preferences?.theme;
+    if (typeof nextTheme === "string") {
+      theme = nextTheme;
+      if (select.value !== nextTheme) select.value = nextTheme;
+    }
   });
 
   // ─────────────────────────────────────────────

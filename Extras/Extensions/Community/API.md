@@ -24,3 +24,32 @@ Os métodos assíncronos retornam Promises. Use os handles retornados por `DS.qu
 - O campo `styles` do manifesto pode apontar para um arquivo CSS relativo, como `styles.css`. Recursos de `Assets/` são disponibilizados em `DS.assets` como URLs de dados.
 - Se um pacote estiver incompleto ou inválido, ele é mantido na lista como quebrado, mas permanece desativado e não pode ser ativado até que os arquivos obrigatórios sejam corrigidos.
 - Toda proposta deve passar por revisão de segurança antes de ser aprovada.
+
+
+## Prévia e verificação no gerenciador
+
+O gerenciador exibe uma imagem de exemplo quando o pacote inclui um destes arquivos opcionais em `Assets/demo/`:
+
+- `preview.webp`
+- `preview.png`
+- `preview.jpg`
+- `preview.jpeg`
+- `preview.gif`
+
+Na ausência de uma prévia, o ícone obrigatório `demo.ico` é exibido. A descrição pode ser informada no arquivo obrigatório `Assets/demo/demo.txt`.
+
+Extensões importadas são identificadas como **não verificadas**. O campo `verified` do manifesto não concede um selo de confiança. O selo de verificação (SVG Cookie7Sided com check) é reservado às extensões integradas criadas e mantidas pelo responsável pelo DarkStudio. Extensões importadas por usuários permanecem não verificadas; a assinatura pessoal não utiliza o selo.
+
+
+O catálogo da aba **Extensões** separa as extensões integradas do DarkStudio dos pacotes instalados pelo usuário. DarkLens, Serial Monitor e Circuit Studio também são extensões integradas e aparecem no catálogo. Seus recursos nativos ficam disponíveis somente no aplicativo Desktop. A mensagem de lista vazia refere-se aos pacotes instalados pelo usuário; extensões integradas continuam disponíveis na seção própria.
+
+
+## Catálogo e gerenciamento de extensões
+
+A página **Extensões** é um catálogo informativo: apresenta extensões integradas e instaladas, descrições completas, recursos e capturas de tela. Ela não contém controles de ativação, desativação ou reinicialização.
+
+O gerenciamento fica em **Options**, enquanto a aba Extensões estiver aberta. Nesse painel ficam os controles individuais, ações globais, instalação de arquivos/pastas e reinicialização.
+
+### Galeria de capturas
+
+Pacotes podem incluir imagens adicionais em `Assets/demo/screenshots/` ou `Assets/demo/gallery/`. São aceitos PNG, JPG/JPEG, WebP e GIF. A imagem opcional `Assets/demo/preview.webp` (ou PNG/JPG/JPEG/GIF) também pode aparecer na galeria. As imagens são exibidas como exemplos visuais e nunca são executadas como código.

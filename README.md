@@ -43,9 +43,13 @@ Entre as linguagens reconhecidas estão HTML, JavaScript, Python, Java, C, C++, 
 
 O suporte à execução varia conforme a linguagem: o reconhecimento e o realce de sintaxe não significam que todas as linguagens possam ser compiladas ou executadas pelo DarkStudio.
 
-### Workspace com repositórios remotos
+### Extensões integradas
 
-Na área de Repositórios remotos, conecte sua conta GitHub e selecione um repositório e uma branch. Ao confirmar, o Explorer passa a exibir os arquivos remotos, que são abertos no Monaco Editor. As alterações podem ser enviadas em commits pelo painel do Explorer ou com `Ctrl+S`. O workspace local não é apagado e pode ser restaurado pelo controle **Voltar ao workspace local**.
+Além de Repositórios remotos, o DarkStudio inclui **DarkLens** (Git e histórico do repositório), **Serial Monitor** (portas seriais e ferramentas Arduino) e **Circuit Studio** (protótipos 2D de placas e conexões). As três ferramentas são extensões integradas, aparecem no catálogo de Extensões e têm seus controles em **Options**. Dependem do aplicativo Desktop para acessar os recursos nativos.
+
+### Extensão Repositórios remotos
+
+**Repositórios remotos** é uma extensão integrada, identificada como verificada pelo DarkStudio. Sua descrição e exemplos visuais ficam na página **Extensões**; a ativação e desativação são feitas em **Options**, enquanto essa aba estiver aberta. Quando ativada, permite conectar sua conta GitHub, navegar por repositórios e branches, abrir arquivos no Monaco Editor e enviar commits. O workspace local é preservado ao alternar entre os ambientes.
 
 ### NightCoder — assistente de IA
 
@@ -71,7 +75,7 @@ Esse recurso complementa o editor tradicional e ajuda a organizar elementos de u
 
 ### Sistema de extensões
 
-O DarkStudio permite importar extensões personalizadas no formato `.dsx.json`.
+O DarkStudio permite importar extensões personalizadas em pastas de pacote. A página **Extensões** funciona como catálogo de descoberta, com descrições detalhadas e galerias de capturas; os controles de instalação, ativação, desativação e reinicialização ficam em **Options** durante a navegação nessa página.
 
 - Instalação de extensões pela própria interface.
 - Ativação e desativação individual.
@@ -172,7 +176,7 @@ Compilação:
 | `npm run dist:win` | Instaladores NSIS, MSI e versão portátil |
 | `npm run dist:linux` | Pacotes Linux |
 | `npm run dist:mac` | Pacotes macOS |
-| `npm run version:sync` | Sincroniza os metadados exigidos pelo Electron a partir de `assets/version.json` |
+| `npm run version:sync` | Sincroniza os metadados exigidos pelo Electron a partir de `Extras/Assets/version.json` |
 
 Os arquivos gerados ficam em `dist/`.
 
@@ -183,12 +187,15 @@ No desktop, `Ctrl+K` seguido de `O` abre o seletor de pasta. A pasta selecionada
 ```text
 DarkStudio/
 ├── index.html (html principal)
-├── assets/
-│   └── version.json (versão oficial do app/site)
 ├── help/
 │   └── Página de ajuda do app
 └── Extras/
     ├── Assets/
+    ├── assets/
+    │   └── version.json (manifesto de versão)
+    ├── settings/
+    │   ├── settings.json (preferências)
+    │   └── keys.json (atalhos)
     ├── Code/
     │   └── Código principal do app
     ├── Extensions/
@@ -206,7 +213,11 @@ DarkStudio/
 ### Principais arquivos
 
 - `index.html`: estrutura principal da interface.
-- `assets/version.json`: fonte única da versão oficial do app/site; a versão numérica do Electron é derivada automaticamente durante a inicialização e os builds.
+- `Extras/Assets/version.json`: fonte única da versão oficial do app/site; a versão numérica do Electron é derivada automaticamente durante a inicialização e os builds.
+- `Extras/Assets/version.json`: manifesto oficial de versão.
+- `Extras/settings/settings.json`: modelo e formato das preferências editáveis do aplicativo. No Desktop empacotado, a cópia ativa fica em `userData/Extras/settings/` para permitir gravação sem modificar o ASAR; na Web, a cópia ativa usa o armazenamento privado de arquivos do navegador.
+- `Extras/settings/keys.json`: modelo e formato dos atalhos. A cópia ativa acompanha o armazenamento de `settings.json`.
+- `settings.json` e `keys.json` também podem ser abertos no Monaco Editor como abas especiais pelo botão **Abrir no editor** na seção de arquivos JSON das Configurações; eles não são adicionados à árvore do Workspace.
 - `Extras/Code/config.js`: inicialização, idiomas, configuração e verificação de origem.
 - `Extras/Code/main.js`: funcionalidades centrais do editor.
 - `Extras/Code/monaco.js`: integração com o Monaco Editor e personalização dos temas.

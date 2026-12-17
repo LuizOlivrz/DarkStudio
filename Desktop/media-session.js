@@ -22,6 +22,44 @@ let windowsMediaApi = null;
 let stopped = false;
 let lastFingerprint = "";
 
+function normalizeArtwork(value) {
+  if (typeof value !== "string") return "";
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (!/^data:/i.test(trimmed)) {
+    // Some backends hand over raw base64 without the data URL prefix.
+    if (trimmed.length > 512 && /^[A-Za-z0-9+/=\s]+$/.test(trimmed)) {
+      return "data:image/jpeg;base64," + trimmed.replace(/\s+/g, "");
+    }
+    return "";
+  }
+  const base64Match = trimmed.match(/^data:([\s\S]*?);base64,([\s\S]*)$/i);
+  let metadata;
+  let payload;
+  let isBase64 = false;
+  if (base64Match) {
+    metadata = base64Match[1];
+    payload = base64Match[2];
+    isBase64 = true;
+  } else {
+    const separator = trimmed.indexOf(",");
+    if (separator === -1) return "";
+    metadata = trimmed.slice(5, separator);
+    payload = trimmed.slice(separator + 1);
+  }
+  if (!payload) return "";
+  // Windows may report several MIME types joined by commas, for example
+  // "image/jpeg,image/jpe,image/jpg;base64,...". Browsers reject that whole
+  // string as an image type, so keep only the first valid image MIME type.
+  const mimeTypes = metadata
+    .split(/[;,]/)
+    .map((type) => type.trim().toLowerCase())
+    .filter(Boolean);
+  const mime = mimeTypes.find((type) => /^image\/[a-z0-9.+-]+$/.test(type)) || "image/jpeg";
+  return "data:" + mime + (isBase64 ? ";base64" : "") + "," + payload;
+}
+
 function normalizeSession(session) {
   if (!session || typeof session !== "object") return null;
   const title = String(session.title || "").trim();
@@ -31,7 +69,7 @@ function normalizeSession(session) {
     title: title || "Mídia em reprodução",
     artist: artist || "Artista desconhecido",
     album: String(session.albumTitle || session.album || "").trim(),
-    artwork: typeof session.thumbnail === "string" ? session.thumbnail : "",
+    artwork: normalizeArtwork(session.thumbnail),
     source: String(session.sourceAppDisplayName || session.source || "").trim()
   };
 }

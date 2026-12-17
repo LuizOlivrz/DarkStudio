@@ -131,6 +131,28 @@ Reconhecimento de sintaxe não significa capacidade de executar ou compilar uma 
 - Preserve fallback e limites definidos pelo backend.
 - Nunca exponha chaves de API no cliente.
 
+### Internacionalização e futura migração para Crowdin
+
+A integração com Crowdin está planejada, mas ainda não deve alterar o motor de tradução.
+
+**Estado atual a preservar**
+- Os catálogos são arquivos JSON em `Extras/languages/`.
+- `Extras/languages/index.json` lista os idiomas disponíveis.
+- `Extras/Code/config.js` implementa `loadLanguage()`, `t()` e a leitura do manifesto de idiomas.
+- `Extras/Code/language-init.js` contém a lista inicial de idiomas aceitos durante a inicialização.
+- Os atributos `data-i18n*` e as chamadas a `t()` são contratos de interface e não devem ser removidos.
+
+**Quando a integração real com Crowdin for iniciada**
+1. Defina o idioma de origem, os idiomas de destino, os caminhos de origem/saída e o formato JSON no projeto Crowdin.
+2. Adicione a configuração e o fluxo de sincronização do Crowdin; mantenha tokens somente em secrets do CI, nunca no repositório.
+3. Faça os arquivos gerados pelo Crowdin continuarem compatíveis com `Extras/languages/*.json`, se possível. Assim, `loadLanguage()` e `t()` podem permanecer intactos.
+4. Remova a lista manual de idiomas de `language-init.js` somente se ela passar a ser gerada pelo catálogo sincronizado.
+5. Remova ou substitua o fallback manual de idiomas em `config.js` e o manifesto `Extras/languages/index.json` somente se o Crowdin/CI passar a fornecer essa descoberta de forma confiável.
+6. Migre o processo de edição manual dos catálogos para o fluxo Crowdin e documente como importar, traduzir, revisar e sincronizar.
+7. Não remova `loadLanguage()`, `t()`, os atributos `data-i18n*` nem os catálogos JSON sem uma substituição funcional validada.
+
+**Até essa etapa:** não adicionar `crowdin.yml`, dependências, tokens, chamadas de API ou automações do Crowdin; não modificar o carregamento, fallback, seleção ou aplicação das traduções atuais.
+
 ### Extensões
 
 - Respeite o contrato de `Extras/Extensions/API.md`, se aplicável.
@@ -230,6 +252,23 @@ A lista não é completa nem garante que todos os caminhos existam em todas as b
 - Não descarte commits, alterações locais ou reescreva histórico compartilhado.
 - Se a branch estiver desconectada, em conflito ou houver risco de perda de trabalho, interrompa a operação arriscada e explique.
 
+### Trabalho paralelo entre ChatGPT e OpenCode
+
+Quando uma solicitação for dividida entre os dois agentes, mantenha uma branch independente para cada um, criada a partir do mesmo commit-base:
+
+- **ChatGPT:** `chatgpt-ajustes-funcionais`.
+- **OpenCode:** `opencode-ajustes-visuais`.
+
+Regras para esse fluxo:
+1. As duas branches devem partir do mesmo commit de `Fix-Design`, depois do registro do escopo compartilhado.
+2. ChatGPT implementa lógica, arquitetura, persistência, integrações, tratamento de erros e funcionalidades que possam ser verificadas por código/testes, sem assumir validação visual.
+3. OpenCode implementa os ajustes de apresentação e interação visual e é responsável por validar visualmente posições, dimensões, alinhamentos, cores, animações, responsividade e sobreposições.
+4. Respeite os limites de responsabilidade definidos em cada pedido. Se uma mudança exigir trabalho dos dois agentes, documente o contrato entre a lógica e a interface antes de integrar.
+5. Não trabalhe na branch do outro agente, não faça cherry-pick, merge ou rebase entre elas durante a execução paralela.
+6. Preserve a branch-base e mantenha as duas entregas independentes até que ambas estejam concluídas e revisadas. A integração será feita posteriormente, sem merge automático ou antecipado.
+7. Evite editar as mesmas áreas/arquivos nas duas branches. Quando isso for inevitável, mantenha as alterações pequenas e registre claramente os pontos de integração.
+8. Cada agente deve validar sua própria parte e informar o que não conseguiu verificar. A validação visual fica sob responsabilidade do OpenCode.
+
 ### Fluxo de trabalho
 
 1. Examine `git status`, branch atual e diffs.
@@ -249,7 +288,7 @@ A lista não é completa nem garante que todos os caminhos existam em todas as b
 - Quando uma PR for solicitada, utilize a branch existente sempre que possível.
 - Nunca faça merge ou publicação sem a autorização correspondente.
 
-Exemplo: `GPT [6 - GPT-6] - Aprimora carregamento de extensões`. Identifique agente e modelo com honestidade; não invente versão.
+Exemplo: `ChatGPT [6 Luna] - Aprimora carregamento de extensões`. Identifique agente e modelo com honestidade; não invente versão.
 
 ## 13. Testes e verificação
 
@@ -299,7 +338,7 @@ Formato obrigatório:
 
 1. Utilize data e hora reais disponíveis no ambiente.
 2. Identifique o modelo com honestidade; use `modelo não identificado` se necessário.
-3. Para ChatGPT, utilize o modelo efetivamente disponível, por exemplo `GPT [6 - GPT-6]`.
+3. Para ChatGPT, utilize o modelo efetivamente disponível, por exemplo `ChatGPT [6 Luna]`.
 4. Inclua branch, commit ou PR quando disponível.
 5. Não invente links, commits, branches ou resultados.
 6. Mantenha somente registros dos últimos dois dias, considerando data e hora atuais do ambiente.
@@ -322,7 +361,60 @@ Abaixo ficam pedidos do usuário que devem ser tratados como pendências de trab
 
 ### Pedidos registrados
 
-Sem pedidos...
+#### Frente: correções de interface, configurações e estabilidade do aplicativo
+
+A execução desta frente deve ser dividida entre as duas IAs nas branches descritas em **Trabalho paralelo entre ChatGPT e OpenCode**. Não implemente estes pedidos durante a etapa de registro; eles permanecem pendentes até a execução nas branches designadas.
+
+### Contratos funcionais implementados pelo ChatGPT
+
+**Distribui??o responsiva de Options, NightCoder e editor**
+- `window.darkStudioWorkspaceSpaceState` cont?m o estado mais recente do layout.
+- `window.darkStudioGetWorkspaceSpaceState()` retorna uma c?pia do estado.
+- `window.darkStudioPanelLayout` exp?e `getState()`, `setPriority("options" | "chat")`, `resizeOptions(width)`, `resizeChat(width)` e `refresh()`.
+- O estado inclui `mode` (`balanced`, `options` ou `chat`), `priority`, `constrained`, `editorCollapsed`, `canRestoreEditor`, `preferredPanel`, `availableEditorWidth`, `minEditorWidth`, `containerWidth`, `innerContainerWidth`, `maxOptionsWidth`, `maxChatWidth`, `optionsWidth`, `chatWidth`, `optionsVisible` e `chatVisible`.
+- O cont?iner `#Website-Container` recebe as classes `.ds-editor-space-constrained`, `.ds-space-priority-options` e `.ds-space-priority-chat` conforme o estado; tamb?m recebe `data-editor-space-state` e `data-editor-space-priority`.
+- Vari?veis CSS dispon?veis: `--ds-editor-available-width`, `--ds-options-available-max-width` e `--ds-chat-available-max-width`. O limite do chat ? din?mico; n?o reintroduzir `max-width` fixo na camada visual.
+- O evento `darkstudio:workspace-space-change` envia o estado completo em `event.detail`. O OpenCode deve consumir esses contratos e n?o duplicar c?lculos, persist?ncia de larguras ou regras de prioridade.
+- As al?as de redimensionamento permanecem dispon?veis quando o editor est? recolhido, permitindo reduzir Options ou NightCoder para recuperar o espa?o do editor.
+
+**Arquivos de configura??o especiais**
+- Os IDs de aba s?o `@darkstudio/settings.json` e `@darkstudio/keys.json`. S?o abas especiais do editor, n?o n?s do Workspace/Explorer.
+- `window.darkStudioOpenSettingsJson()` e `window.darkStudioOpenKeysJson()` abrem os arquivos; `window.darkStudioGetRecentEditorFiles()` retorna os recentes e `window.darkStudioOpenRecentEditorFile(id)` reabre um item.
+- O evento `darkstudio:recent-editor-files-change` disponibiliza a lista atualizada em `event.detail.files`.
+- O atalho `Ctrl+S` salva a aba JSON especial ativa. Rascunhos inv?lidos permanecem marcados como alterados e bloqueiam o fechamento at? salvar ou descartar.
+- O salvamento/valida??o ? centralizado em `window.darkStudioSaveSpecialEditorFile()` e `window.darkStudioSaveSpecialEditorFiles()`. O OpenCode deve apenas apresentar os estados visuais existentes, como `is-dirty` e `data-dirty`, sem duplicar a l?gica de persist?ncia.
+
+**Extens?o integrada Reposit?rios Remotos**
+- O estado de ativa??o ? centralizado em `Extras/Extensions/remote-repositories-extension.js` e compartilhado por Options, pelo m?dulo da extens?o e pelo gerenciador.
+- O gerenciador coordena o ciclo de vida e o modo de p?nico. Os cart?es de cat?logo e de Options s?o representa??es da mesma extens?o; n?o criar um segundo toggle nem uma segunda chave de persist?ncia.
+
+### ChatGPT ? valida??o funcional pendente
+
+A implementa??o dos contratos funcionais acima j? est? presente nesta branch. N?o reimplementar recursos conclu?dos sem identificar uma regress?o. Antes de encerrar a frente, executar e registrar:
+
+1. Executar `npm run check:desktop` com Node.js 22.12 ou superior e corrigir eventuais falhas.
+2. Testar a persist?ncia de `settings.json` e `keys.json`, incluindo reinicializa??o e sincroniza??o entre JSON e controles da tela Configura??es.
+3. Testar as abas especiais de JSON: abrir, editar, salvar com `Ctrl+S`, descartar, reabrir e impedir fechamento com altera??es inv?lidas ou pendentes.
+4. Testar os atalhos configur?veis, incluindo detec??o de conflitos e persist?ncia.
+5. Testar os modelos Code Language para c?digo e texto, com todas as vari?veis suportadas.
+6. Testar a renomea??o no Explorer: Espa?o inserido no nome, Enter confirma, Escape cancela e perda de foco n?o confirma.
+7. Testar a revela??o progressiva do NightCoder em respostas curtas e longas, inclusive com prefer?ncia por movimento reduzido. N?o alterar provedores, modelos ou l?gica de gera??o.
+8. Verificar os contratos de estado/eventos de Options, NightCoder e editor por testes funcionais; a valida??o visual e os ajustes de apresenta??o permanecem sob responsabilidade do OpenCode.
+
+**OpenCode ? interface, intera??o visual e valida??o visual**
+
+Itens 1?11 conclu?dos na branch `opencode-ajustes-visuais`, com valida??o por estilos computados, geometria e intera??o em desktop e mobile.
+
+Pendente (validar na camada visual):
+12. Corrigir o espa?amento entre `main-content` e o painel de notifica??es/avisos no desktop, evitando que fiquem colados. Preservar rigorosamente a posi??o atual de `options` (coluna/linha e comportamento), sem desloc?-lo para criar o espa?amento. Manter o tratamento responsivo/mobile existente e validar visualmente em diferentes larguras.
+
+**Regras de integração e aceite**
+- As duas IAs devem trabalhar exclusivamente nas respectivas branches: ChatGPT em `chatgpt-ajustes-funcionais` e OpenCode em `opencode-ajustes-visuais`.
+- O ChatGPT deve fornecer ao OpenCode os estados, eventos, classes/atributos ou contratos necessários para conectar a interface às funcionalidades, sem tentar declarar validação visual concluída.
+- O OpenCode deve consumir os contratos funcionais definidos pelo ChatGPT e não duplicar persistência, lógica de atalhos ou regras de negócio na camada visual.
+- Não considerar a frente concluída até que ambas as partes estejam prontas, os testes funcionais tenham sido executados e a validação visual do OpenCode esteja registrada.
+- Não fazer merge entre as branches até solicitação explícita do usuário após a revisão das duas entregas.
+
 
 ## 17. Checklist final
 
@@ -352,13 +444,9 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 
 | Data e hora | Modelo | Resumo | Referência |
 | --- | --- | --- | --- |
-| 2026/12/13 17:33 -03:00 | GPT [6 - GPT-6] | Corrigiu a coluna do painel de avisos para posicioná-lo abaixo do conteúdo principal no desktop; removeu regra condicional conflitante. | Branch `Padronizar-alertas`; commit 6c020e4 |
-| 2026/12/12 11:01 -03:00 | Big Pickle [opencode - big-pickle] | Corrigiu a exibição e o posicionamento do painel de avisos no desktop, mobile e layout compacto; estabilizou a confirmação de pull dos repositórios remotos. | Branch `Padronizar-alertas` |
-| 2026/12/12 10:52 -03:00 | GPT [6 - GPT-6] | Integra os repositórios remotos ao Explorer e ao Monaco Editor, com confirmação para alternar o workspace e commits pelo editor. | Branch `Repositórios-Remotos` |
-| 2026/12/12 10:37 -03:00 | GPT [6 - GPT-6] | Padronizou alertas e confirmações em um painel integrado abaixo do conteúdo principal, com ações assíncronas e traduções. | Branch `Padronizar-alertas` |
-| 2026/12/12 10:12 -03:00 | Big Pickle [opencode - big-pickle] | Corrigiu sintaxe da API GitHub, callback OAuth por origem permitida, pull/trava de concorrência nos repositórios remotos e pequenos ajustes de UI. | Branch `main` |
-| 2026/12/12 09:18 -03:00 | GPT [6 - GPT-6] | Moveu os controles de repositórios remotos para Options, adicionou launcher com ícone temporário e corrigiu a inicialização do módulo remoto. | Branch `melhoria/centralizar-versao-assets`; PR #70 |
-| 2026/12/12 06:33 -03:00 | GPT [6 - GPT-6] | Corrigiu navegação mobile da Estação de Arquivos, rótulos da barra, abas e montagem do NightCoder. | Branch `melhoria/centralizar-versao-assets` |
-| 2026/12/11 23:40 -03:00 | GPT [6 - GPT-6] | Aprimorou o manual operacional de agentes, incluindo autonomia, plataformas, segurança, NightCoder, extensões, Git e validação. | Branch `melhoria/centralizar-versao-assets`; commit nesta branch |
-| 2026/12/11 23:00 -03:00 | ChatGPT [6 - GPT-6] | Iniciou a extensão universal de repositórios remotos com OAuth seguro, navegação de arquivos e commits GitHub via backend Netlify. | Branch `melhoria/centralizar-versao-assets`; PR #70 |
-| 2026/12/11 22:43 -03:00 | ChatGPT [6 - GPT-6] | Manteve Options aberto em Extensões, adicionou ativação/desativação e reinício individual/global com Material Web e preservou a rotação Cookie7Sided. | Branch `melhoria/centralizar-versao-assets`; PR #70 |
+| 2026/12/16 11:43 -03:00 | Big Pickle [opencode - big-pickle] | Padronizou ?cones e selo com a paleta configur?vel, unificou o switch de Reposit?rios Remotos, removeu o bot?o de c?pia de m?dia, ajustou bordas e a distribui??o Options/chat/editor, corrigiu bloqueios de inicializa??o e validou desktop e mobile por estilos computados, geometria e intera??o. | Branch `opencode-ajustes-visuais`; commit `31c138c` |
+| 2026/12/16 20:24 -03:00 | Big Pickle [opencode - big-pickle] | Fez merge de `origin/chatgpt-ajustes-funcionais` em `opencode-ajustes-visuais`, preservando contratos funcionais do ChatGPT e as corre??es visuais do OpenCode. | Branch `opencode-ajustes-visuais`; merge em andamento |
+| 2026/12/15 22:42 -03:00 | ChatGPT [GPT-6] | Registra pedido visual de espa?amento entre conte?do principal e notifica??es, preservando a posi??o de Options; nenhuma altera??o visual foi implementada nesta branch. | Branch `chatgpt-ajustes-funcionais` |
+| 2026/12/15 13:02 -03:00 | ChatGPT [6 Luna] | Conclui as frentes funcionais de extens?es integradas, abas JSON especiais e recentes, OAuth seguro no Electron e contrato responsivo dos pain?is; adiciona valida??es e corrige leitura do snapshot de atalhos. | Branch `chatgpt-ajustes-funcionais` |
+| 2026/12/15 12:26 -03:00 | ChatGPT [6 Luna] | Corrige o roteamento das fun??es GitHub no Electron, considera extens?es integradas no estado do cat?logo e amplia o contrato responsivo de Options, NightCoder e editor. | Branch `chatgpt-ajustes-funcionais` |
+| 2026/12/15 | Big Pickle [opencode - big-pickle] | Ajustou cores dos ?cones da barra para seguir o tema (SVGs com currentColor), substituiu ?cone quebrado de Reposit?rios Remotos e fez merge das branches chatgpt-ajustes-funcionais e Fix-Design na opencode-ajustes-visuais. | Branch `opencode-ajustes-visuais` |
