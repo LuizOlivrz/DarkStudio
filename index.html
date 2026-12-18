@@ -174,15 +174,21 @@
 
 
         <details class="settings-tree">
-          <summary>Arquivos de configuração JSON</summary>
-          <label for="settings-json-editor">settings.json — preferências e modelos:</label>
-          <textarea id="settings-json-editor" rows="12" spellcheck="false"></textarea>
-          <button type="button" id="settings-json-apply">Aplicar settings.json</button>
-          <button type="button" id="settings-json-open-editor" data-i18n="openInEditor">Abrir no editor</button>
-          <label for="keys-json-editor">keys.json — atalhos:</label>
-          <textarea id="keys-json-editor" rows="8" spellcheck="false"></textarea>
-          <button type="button" id="keys-json-apply">Aplicar keys.json</button>
-          <button type="button" id="keys-json-open-editor" data-i18n="openInEditor">Abrir no editor</button>
+          <summary data-i18n="configJsonFilesTitle">Arquivos de configuração JSON</summary>
+          <div class="settings-json-file-row">
+            <div class="settings-json-file-meta">
+              <strong>settings.json</strong>
+              <span data-i18n="settingsJsonDescription">Preferências e modelos do DarkStudio.</span>
+            </div>
+            <button type="button" id="settings-json-open-editor" data-i18n="edit">Editar</button>
+          </div>
+          <div class="settings-json-file-row">
+            <div class="settings-json-file-meta">
+              <strong>keys.json</strong>
+              <span data-i18n="keysJsonDescription">Atalhos de teclado personalizados.</span>
+            </div>
+            <button type="button" id="keys-json-open-editor" data-i18n="edit">Editar</button>
+          </div>
         </details>
 
         <details class="settings-tree">
@@ -218,13 +224,13 @@
         </details>
 
         <details class="settings-tree">
-          <summary>Code Language</summary>
-          <label for="code-language-code-template">Modelo para código:</label>
+          <summary data-i18n="dynamicPanelTitle">Painel Dinâmico</summary>
+          <label for="code-language-code-template" data-i18n="dynamicPanelCodeTemplateLabel">Modelo para código:</label>
           <input id="code-language-code-template" type="text" spellcheck="false" autocomplete="off" />
-          <p>Variáveis: {problems}, {language}, {lines}. Você pode escrever o texto e reorganizar as variáveis.</p>
-          <label for="code-language-text-template">Modelo para texto:</label>
+          <p data-i18n="dynamicPanelCodeTemplateHint">Variáveis: {problems}, {language}, {lines}. Você pode escrever o texto e reorganizar as variáveis.</p>
+          <label for="code-language-text-template" data-i18n="dynamicPanelTextTemplateLabel">Modelo para texto:</label>
           <input id="code-language-text-template" type="text" spellcheck="false" autocomplete="off" />
-          <p>Variáveis: {characters}, {filename}, {lines}. As chaves devem permanecer em inglês.</p>
+          <p data-i18n="dynamicPanelTextTemplateHint">Variáveis: {characters}, {filename}, {lines}. As chaves devem permanecer em inglês.</p>
         </details>
 
         <details class="settings-tree">

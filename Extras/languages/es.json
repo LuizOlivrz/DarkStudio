@@ -258,5 +258,19 @@
   "codeLanguageProblems": "Problemas encontrados",
   "codeLanguageLines": "Líneas",
   "codeLanguageCharacters": "Caracteres",
-  "codeLanguageUntitled": "Archivo sin nombre"
+  "codeLanguageUntitled": "Archivo sin nombre",
+  "edit": "Editar",
+  "configJsonFilesTitle": "Archivos de configuración JSON",
+  "settingsJsonDescription": "Preferencias y plantillas de DarkStudio.",
+  "keysJsonDescription": "Atajos de teclado personalizados.",
+  "dynamicPanelTitle": "Panel dinámico",
+  "dynamicPanelCodeTemplateLabel": "Plantilla para código:",
+  "dynamicPanelCodeTemplateHint": "Variables: {problems}, {language}, {lines}. Puedes escribir texto y reorganizar las variables.",
+  "dynamicPanelTextTemplateLabel": "Plantilla para texto:",
+  "dynamicPanelTextTemplateHint": "Variables: {characters}, {filename}, {lines}. Las claves deben permanecer en inglés.",
+  "settingsDescription": "Personaliza la apariencia, el comportamiento y las herramientas de DarkStudio.",
+  "backgroundSettings": "Fondo",
+  "systemNowPlaying": "Supervisar la reproducción de medios del sistema",
+  "extensionsDisableAll": "Desactivar todas las extensiones",
+  "extensionsRestartAll": "Reiniciar todas"
 }

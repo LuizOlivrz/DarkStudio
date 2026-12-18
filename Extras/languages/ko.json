@@ -258,5 +258,19 @@
   "codeLanguageProblems": "발견된 문제",
   "codeLanguageLines": "줄",
   "codeLanguageCharacters": "문자 수",
-  "codeLanguageUntitled": "이름 없는 파일"
+  "codeLanguageUntitled": "이름 없는 파일",
+  "edit": "편집",
+  "configJsonFilesTitle": "JSON 구성 파일",
+  "settingsJsonDescription": "DarkStudio 기본 설정 및 템플릿.",
+  "keysJsonDescription": "사용자 지정 키보드 단축키.",
+  "dynamicPanelTitle": "동적 패널",
+  "dynamicPanelCodeTemplateLabel": "코드 템플릿:",
+  "dynamicPanelCodeTemplateHint": "변수: {problems}, {language}, {lines}. 텍스트를 작성하고 변수 순서를 바꿀 수 있습니다.",
+  "dynamicPanelTextTemplateLabel": "텍스트 템플릿:",
+  "dynamicPanelTextTemplateHint": "변수: {characters}, {filename}, {lines}. 키는 영어로 유지해야 합니다.",
+  "settingsDescription": "DarkStudio의 모양, 동작 및 도구를 사용자 지정합니다.",
+  "backgroundSettings": "배경",
+  "systemNowPlaying": "시스템 미디어 재생 모니터링",
+  "extensionsDisableAll": "모든 확장 기능 비활성화",
+  "extensionsRestartAll": "모두 다시 시작"
 }

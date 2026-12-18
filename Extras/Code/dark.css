@@ -1032,6 +1032,40 @@ input[type="text"] {
   background: transparent;
 }
 
+#config .settings-json-file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary-color, #5d00ff) 28%, transparent);
+}
+
+#config .settings-json-file-row:last-child {
+  border-bottom: 0;
+}
+
+#config .settings-json-file-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#config .settings-json-file-meta strong {
+  color: var(--text-color, var(--text, #e6e6e6));
+  font-family: Consolas, "Courier New", monospace;
+}
+
+#config .settings-json-file-meta span {
+  font-size: 12px;
+  opacity: .72;
+}
+
+#config .settings-json-file-row button {
+  flex: 0 0 auto;
+}
+
 #options #mindmap-button {
   margin-top: auto;
 }

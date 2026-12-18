@@ -258,5 +258,19 @@
   "codeLanguageProblems": "发现的问题",
   "codeLanguageLines": "行数",
   "codeLanguageCharacters": "字符数",
-  "codeLanguageUntitled": "未命名文件"
+  "codeLanguageUntitled": "未命名文件",
+  "edit": "编辑",
+  "configJsonFilesTitle": "JSON 配置文件",
+  "settingsJsonDescription": "DarkStudio 偏好设置和模板。",
+  "keysJsonDescription": "自定义键盘快捷键。",
+  "dynamicPanelTitle": "动态面板",
+  "dynamicPanelCodeTemplateLabel": "代码模板：",
+  "dynamicPanelCodeTemplateHint": "变量：{problems}、{language}、{lines}。你可以编写文本并重新排列变量。",
+  "dynamicPanelTextTemplateLabel": "文本模板：",
+  "dynamicPanelTextTemplateHint": "变量：{characters}、{filename}、{lines}。键名必须保持英文。",
+  "settingsDescription": "自定义 DarkStudio 的外观、行为和工具。",
+  "backgroundSettings": "背景",
+  "systemNowPlaying": "监视系统媒体播放",
+  "extensionsDisableAll": "禁用所有扩展",
+  "extensionsRestartAll": "全部重启"
 }

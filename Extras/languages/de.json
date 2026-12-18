@@ -258,5 +258,19 @@
   "codeLanguageProblems": "Gefundene Probleme",
   "codeLanguageLines": "Zeilen",
   "codeLanguageCharacters": "Zeichen",
-  "codeLanguageUntitled": "Unbenannte Datei"
+  "codeLanguageUntitled": "Unbenannte Datei",
+  "edit": "Bearbeiten",
+  "configJsonFilesTitle": "JSON-Konfigurationsdateien",
+  "settingsJsonDescription": "DarkStudio-Einstellungen und Vorlagen.",
+  "keysJsonDescription": "Benutzerdefinierte Tastenkürzel.",
+  "dynamicPanelTitle": "Dynamisches Panel",
+  "dynamicPanelCodeTemplateLabel": "Vorlage für Code:",
+  "dynamicPanelCodeTemplateHint": "Variablen: {problems}, {language}, {lines}. Du kannst Text schreiben und die Variablen neu anordnen.",
+  "dynamicPanelTextTemplateLabel": "Vorlage für Text:",
+  "dynamicPanelTextTemplateHint": "Variablen: {characters}, {filename}, {lines}. Die Schlüssel müssen auf Englisch bleiben.",
+  "settingsDescription": "Passen Sie Darstellung, Verhalten und Werkzeuge von DarkStudio an.",
+  "backgroundSettings": "Hintergrund",
+  "systemNowPlaying": "Systemmedien-Wiedergabe überwachen",
+  "extensionsDisableAll": "Alle Erweiterungen deaktivieren",
+  "extensionsRestartAll": "Alle neu starten"
 }

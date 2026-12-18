@@ -2244,6 +2244,12 @@ body {
     box-sizing: border-box;
   }
 
+  #config .settings-json-file-row {
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 100%;
+  }
+
   #config h3 {
     margin: 14px 0 8px;
     font-size: 14px;

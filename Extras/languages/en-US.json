@@ -269,5 +269,14 @@
   "codeLanguageProblems": "Problems found",
   "codeLanguageLines": "Lines",
   "codeLanguageCharacters": "Characters",
-  "codeLanguageUntitled": "Untitled file"
+  "codeLanguageUntitled": "Untitled file",
+  "edit": "Edit",
+  "configJsonFilesTitle": "JSON configuration files",
+  "settingsJsonDescription": "DarkStudio preferences and templates.",
+  "keysJsonDescription": "Custom keyboard shortcuts.",
+  "dynamicPanelTitle": "Dynamic Panel",
+  "dynamicPanelCodeTemplateLabel": "Code template:",
+  "dynamicPanelCodeTemplateHint": "Variables: {problems}, {language}, {lines}. You can write text and rearrange the variables.",
+  "dynamicPanelTextTemplateLabel": "Text template:",
+  "dynamicPanelTextTemplateHint": "Variables: {characters}, {filename}, {lines}. Keys must remain in English."
 }

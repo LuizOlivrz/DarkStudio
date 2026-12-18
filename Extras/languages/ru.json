@@ -267,5 +267,14 @@
   "codeLanguageProblems": "Найдено проблем",
   "codeLanguageLines": "Строки",
   "codeLanguageCharacters": "Символы",
-  "codeLanguageUntitled": "Файл без имени"
+  "codeLanguageUntitled": "Файл без имени",
+  "edit": "Редактировать",
+  "configJsonFilesTitle": "Файлы конфигурации JSON",
+  "settingsJsonDescription": "Настройки и шаблоны DarkStudio.",
+  "keysJsonDescription": "Пользовательские сочетания клавиш.",
+  "dynamicPanelTitle": "Динамическая панель",
+  "dynamicPanelCodeTemplateLabel": "Шаблон для кода:",
+  "dynamicPanelCodeTemplateHint": "Переменные: {problems}, {language}, {lines}. Вы можете писать текст и менять порядок переменных.",
+  "dynamicPanelTextTemplateLabel": "Шаблон для текста:",
+  "dynamicPanelTextTemplateHint": "Переменные: {characters}, {filename}, {lines}. Ключи должны оставаться на английском."
 }

@@ -258,5 +258,19 @@
   "codeLanguageProblems": "検出された問題",
   "codeLanguageLines": "行",
   "codeLanguageCharacters": "文字数",
-  "codeLanguageUntitled": "名前のないファイル"
+  "codeLanguageUntitled": "名前のないファイル",
+  "edit": "編集",
+  "configJsonFilesTitle": "JSON 設定ファイル",
+  "settingsJsonDescription": "DarkStudio の設定とテンプレート。",
+  "keysJsonDescription": "カスタムキーボードショートカット。",
+  "dynamicPanelTitle": "ダイナミックパネル",
+  "dynamicPanelCodeTemplateLabel": "コード用テンプレート:",
+  "dynamicPanelCodeTemplateHint": "変数: {problems}, {language}, {lines}。テキストを書いたり、変数を並べ替えたりできます。",
+  "dynamicPanelTextTemplateLabel": "テキスト用テンプレート:",
+  "dynamicPanelTextTemplateHint": "変数: {characters}, {filename}, {lines}。キーは英語のままにする必要があります。",
+  "settingsDescription": "DarkStudio の外観、動作、ツールをカスタマイズします。",
+  "backgroundSettings": "背景",
+  "systemNowPlaying": "システムのメディア再生を監視",
+  "extensionsDisableAll": "すべての拡張機能を無効化",
+  "extensionsRestartAll": "すべて再起動"
 }

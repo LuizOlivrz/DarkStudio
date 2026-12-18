@@ -269,5 +269,14 @@
   "codeLanguageProblems": "Problemas encontrados",
   "codeLanguageLines": "Linhas",
   "codeLanguageCharacters": "Caracteres",
-  "codeLanguageUntitled": "Arquivo sem nome"
+  "codeLanguageUntitled": "Arquivo sem nome",
+  "edit": "Editar",
+  "configJsonFilesTitle": "Arquivos de configuração JSON",
+  "settingsJsonDescription": "Preferências e modelos do DarkStudio.",
+  "keysJsonDescription": "Atalhos de teclado personalizados.",
+  "dynamicPanelTitle": "Painel Dinâmico",
+  "dynamicPanelCodeTemplateLabel": "Modelo para código:",
+  "dynamicPanelCodeTemplateHint": "Variáveis: {problems}, {language}, {lines}. Você pode escrever o texto e reorganizar as variáveis.",
+  "dynamicPanelTextTemplateLabel": "Modelo para texto:",
+  "dynamicPanelTextTemplateHint": "Variáveis: {characters}, {filename}, {lines}. As chaves devem permanecer em inglês."
 }
