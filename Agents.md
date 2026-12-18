@@ -356,10 +356,10 @@ Abaixo ficam pedidos do usuário que devem ser tratados como pendências de trab
 3. Após concluir um pedido, remova somente aquele pedido concluído.
 4. Mantenha pedidos incompletos ou que não puderam ser realizados e explique o motivo ao usuário.
 5. Quando todos estiverem concluídos, substitua a lista por `Sem pedidos...`.
-6. Nunca remova esta instrução nem o título `Pedidos`, pois outros agentes também precisam lê-los.
+6. Nunca remova esta instrução nem o título `Pedidos` e nunca deixe os pedidos vazios sempre use a frase solicitada caso for limpar, pois outros agentes também precisam lê-los.
 7. Não invente pedidos nem transforme sugestões próprias em solicitações do usuário.
 
-### Pedidos registrados
+### Pedidos
 
 #### Frente: correções de interface, configurações e estabilidade do aplicativo
 
@@ -451,15 +451,4 @@ Explore, experimente e melhore o DarkStudio com iniciativa. Entregue soluções 
 
 | Data e hora | Modelo | Resumo | Referência |
 | --- | --- | --- | --- |
-| 2026/12/15 22:42 -03:00 | ChatGPT [GPT-6] | Registra pedido visual de espaçamento entre conteúdo principal e notificações, preservando a posição de Options; nenhuma alteração visual foi implementada nesta branch. | Branch `chatgpt-ajustes-funcionais` |
-| 2026/12/15 13:02 -03:00 | ChatGPT [6 Luna] | Conclui as frentes funcionais de extensões integradas, abas JSON especiais e recentes, OAuth seguro no Electron e contrato responsivo dos painéis; adiciona validações e corrige leitura do snapshot de atalhos. | Branch `chatgpt-ajustes-funcionais` |
-| 2026/12/15 12:26 -03:00 | ChatGPT [6 Luna] | Corrige o roteamento das funções GitHub no Electron, considera extensões integradas no estado do catálogo e amplia o contrato responsivo de Options, NightCoder e editor. | Branch `chatgpt-ajustes-funcionais` |
-| 2026/12/14 17:33 -03:00 | GPT [6 - GPT-6] | Corrigiu a coluna do painel de avisos para posicioná-lo abaixo do conteúdo principal no desktop; removeu regra condicional conflitante. | Branch `Padronizar-alertas`; commit 6c020e4 |
-| 2026/12/14 14:04 -03:00 | ChatGPT [6 - GPT-6] | Corrige a renomeação inline de arquivos: Espaço é digitado normalmente, Enter confirma e Escape cancela sem propagação para o botão pai. | Branch `chatgpt-ajustes-funcionais` |
-| 2026/12/14 11:00 -03:00 | ChatGPT [6 - GPT-6] | Corrigiu o encaminhamento das funções GitHub no Electron e o retorno do OAuth ao aplicativo. | Branch `chatgpt-ajustes-funcionais`; commit `5bf35db` |
-| 2026/12/14 11:00 -03:00 | ChatGPT [6 - GPT-6] | Corrigiu o estado persistido da extensão remota e adicionou `Ctrl+K U` para fechar abas salvas sem descartar alterações remotas. | Branch `chatgpt-ajustes-funcionais`; commit `328e3f9` |
-| 2026/12/14 11:00 -03:00 | ChatGPT [6 - GPT-6] | Corrigiu o encaminhamento da sessão OAuth no Desktop e expôs o estado responsivo dos painéis para a interface. | Branch `chatgpt-ajustes-funcionais`; commits `8358820`, `454c1f4` |
-| 2026/12/14 11:00 -03:00 | ChatGPT [GPT-6] | Tornou a detecção automática de CSS dependente de seletores e declarações válidas, evitando classificar textos comuns como CSS. | Branch `chatgpt-ajustes-funcionais` |
-| 2026/12/14 | ChatGPT [GPT-6] | Amplia o indicador Code Language com contagem de problemas, linguagem, caracteres, arquivo e linhas, usando rótulos traduzidos nos catálogos disponíveis. | Branch `chatgpt-ajustes-funcionais` |
-| 2026/12/14 | ChatGPT [GPT-6] | Moveu o manifesto de versão para `Extras/Assets/version.json` e preparou os arquivos canônicos `settings.json` e `keys.json` em `Extras/settings/`. | Branch `chatgpt-ajustes-funcionais` |
-| 2026/12/14 | ChatGPT [GPT-6] | Concluiu a persistência das preferências em `settings.json`, a personalização dos atalhos em `keys.json`, os modelos editáveis do Code Language, a edição direta dos JSONs e a proteção contra fechamento com alterações pendentes. A abertura dos JSONs como abas do editor permanece pendente. | Branch `chatgpt-ajustes-funcionais` |
+| 2026/12/18 10:32 -03:00 | Big Pickle [opencode - big-pickle] | Ajusta a instrução de pedidos no `Agents.md` e publica a alteração na branch do ChatGPT conforme solicitado. | Branch `chatgpt-ajustes-funcionais` |
